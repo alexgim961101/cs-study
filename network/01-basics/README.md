@@ -8,9 +8,9 @@
 
 | 순서 | 소주제 | 파일 | 우선 | 상태 |
 |---|---|---|---|---|
-| 1 | 계층 모델(OSI, TCP/IP) | `layer-model.md` | O | 예정 |
-| 2 | 캡슐화와 PDU | `encapsulation.md` |  | 예정 |
-| 3 | 지연과 대역폭 | `latency-bandwidth.md` |  | 예정 |
-| 4 | 네트워크 장비(스위치, 라우터) | `network-devices.md` | O | 예정 |
+| 1 | [계층 모델(OSI, TCP/IP)](layer-model.md) | `layer-model.md` | O | 정리 완료 |
+| 2 | [캡슐화와 PDU](encapsulation.md) | `encapsulation.md` |  | 정리 완료 |
+| 3 | [지연과 대역폭](latency-bandwidth.md) | `latency-bandwidth.md` |  | 정리 완료 |
+| 4 | [네트워크 장비(스위치, 라우터)](network-devices.md) | `network-devices.md` | O | 정리 완료 |
 
 우선 표시는 자주 다루는 핵심 주제입니다. 상태는 `예정`, `정리 완료`, `복습 필요` 중 하나입니다.
