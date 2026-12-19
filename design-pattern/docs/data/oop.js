@@ -6,5 +6,363 @@ QUIZ.register("oop", {
     "interface-abstract": "인터페이스와 추상 클래스",
     "coupling-cohesion": "결합도와 응집도",
   },
-  questions: [],
+  questions: [
+    // 객체지향의 특징
+    {
+      id: "oop-001",
+      topic: "oop-features",
+      level: 1,
+      type: "short",
+      q: "`PaymentMethod` 타입 변수로 `pay()`를 호출했다. 변수에 든 객체가 `Card`면 카드 결제가, `Point`면 포인트 결제가 실행된다. 객체지향의 네 가지 특징 가운데, 같은 호출이 실제 객체에 따라 다른 구현을 실행하는 이 성질의 이름은?",
+      answer: ["다형성", "polymorphism", "다형성(polymorphism)", "서브타입다형성", "subtypepolymorphism"],
+      explain: "다형성입니다. 호출하는 쪽은 `PaymentMethod`의 `pay()`만 알고, 어떤 구현이 실행될지는 실행 시점의 객체가 정합니다. 상속은 구현을 물려받는 방법이고, 이 성질 자체를 부르는 이름은 아닙니다.",
+    },
+    {
+      id: "oop-002",
+      topic: "oop-features",
+      level: 2,
+      type: "choice",
+      q: "운영 DB에서 결제 금액 검증 없이 `PAID`가 된 주문이 발견되었다. 코드를 검색하니 `order.status = \"PAID\"` 대입이 12개 파일에 있다. 재발을 막는 설계 변경으로 가장 알맞은 것은?",
+      choices: [
+        "모든 대입 위치 앞에 같은 금액 검증 코드를 복사해 넣는다",
+        "`status`를 숨기고, 검증 후 상태를 바꾸는 `pay(amount)`만 연다",
+        "`status`에 setter를 만들고 12개 파일이 setter를 호출하게 바꾼다",
+        "`status` 타입을 `\"PENDING\" | \"PAID\"` 유니언 타입으로 좁힌다",
+      ],
+      answer: 1,
+      explain: "캡슐화로 상태를 바꾸는 길을 `pay(amount)` 하나로 제한하면, 검증 규칙이 한곳에 모이고 다른 경로로 상태를 바꿀 수 없습니다. setter는 대입 위치를 setter 호출로 바꿀 뿐이라 검증을 건너뛰는 호출이 그대로 남습니다. 유니언 타입은 값의 종류만 제한하고, 어떤 조건에서 `PAID`로 바꿀 수 있는지는 정하지 못합니다. 검증 코드를 복사하면 새 대입 위치가 생길 때 다시 빠뜨립니다.",
+    },
+    {
+      id: "oop-003",
+      topic: "oop-features",
+      level: 3,
+      type: "choice",
+      q: "다음 코드를 Node.js 24로 실행했을 때 출력과 그 이유로 옳은 것은?",
+      code: `class Cart {
+  #items: string[] = [];
+  get items(): string[] {
+    return this.#items;
+  }
+  add(item: string): void {
+    if (this.#items.length >= 3) throw new Error("max 3");
+    this.#items.push(item);
+  }
+}
+
+const cart = new Cart();
+cart.add("a");
+cart.items.push("b", "c", "d", "e");
+console.log(cart.items.length);`,
+      choices: [
+        "`5`, getter가 내부 배열의 참조를 그대로 돌려주기 때문",
+        "`1`, `#items`는 클래스 밖에서 바꿀 수 없기 때문",
+        "`3`, `add`의 개수 검사가 `push`에도 적용되기 때문",
+        "`TypeError`, `#` 필드를 밖에서 읽을 수 없기 때문",
+      ],
+      answer: 0,
+      explain: "`#items` 필드 자체는 밖에서 접근할 수 없지만, getter가 반환한 배열은 내부와 같은 객체입니다. 바깥 코드가 그 배열에 `push`하면 `add`의 최대 개수 검사를 거치지 않고 내부 상태가 바뀝니다. 필드를 숨겨도 변경 가능한 내부 객체를 그대로 내보내면 캡슐화가 깨집니다. getter에서 `[...this.#items]` 같은 복사본을 돌려주거나, 반환 타입을 `readonly string[]`로 두어 타입 검사에서 막습니다.",
+    },
+    {
+      id: "oop-004",
+      topic: "oop-features",
+      level: 3,
+      type: "choice",
+      q: "운영 로그에 `console.log(account)`로 남긴 계정 객체에 비밀번호 해시가 그대로 찍혔다. 해당 필드는 `private passwordHash: string`으로 선언되어 있다. 원인과 대책으로 옳은 것은?",
+      choices: [
+        "`console.log`는 접근 제한을 무시한다. 운영에서는 로그 레벨을 올린다",
+        "Node의 타입 제거가 `private`을 무시했다. `tsc`로 빌드하면 숨겨진다",
+        "`private`은 타입 검사 단계의 제약이다. `#` 필드나 로그용 객체로 바꾼다",
+        "`private` 필드는 `JSON.stringify`에서만 빠진다. 로그를 JSON으로 남긴다",
+      ],
+      answer: 2,
+      explain: "TypeScript의 `private`은 타입 검사에서만 접근을 막고, 실행 중에는 일반 프로퍼티입니다. 그래서 `console.log`와 `JSON.stringify` 모두 값을 그대로 보여 줍니다. `tsc`로 빌드해도 `private` 필드는 일반 필드로 출력되므로 결과가 같습니다. 실행 시점에도 숨기려면 `#` 필드를 쓰거나, 로그와 응답에는 필요한 필드만 담은 객체를 따로 만듭니다.",
+    },
+    {
+      id: "oop-005",
+      topic: "oop-features",
+      level: 2,
+      type: "ox",
+      q: "결제 수단별 `if` 분기를 `PaymentMethod` 인터페이스와 구현 클래스로 바꾸면, 어떤 구현을 쓸지 고르는 분기도 코드에서 완전히 사라진다.",
+      answer: false,
+      explain: "호출하는 쪽의 분기는 사라지지만, 요청에 맞는 구현 객체를 고르는 분기는 객체를 만드는 곳에 남습니다. 달라지는 점은 결제, 환불, 정산에 흩어져 있던 같은 분기가 객체를 만드는 한곳으로 모인다는 것입니다. 새 결제 수단을 추가할 때는 구현 클래스와 그 한곳만 고치면 됩니다.",
+    },
+    {
+      id: "oop-006",
+      topic: "oop-features",
+      level: 2,
+      type: "choice",
+      q: "다음 코드의 출력으로 옳은 것은?",
+      code: `class Exporter {
+  run(): string {
+    return \`\${this.header()} | body\`;
+  }
+  header(): string {
+    return "plain";
+  }
+}
+class CsvExporter extends Exporter {
+  header(): string {
+    return "csv";
+  }
+}
+
+const e: Exporter = new CsvExporter();
+console.log(e.run());`,
+      choices: [
+        "`plain | body`, 변수 타입이 `Exporter`이므로 부모 구현이 실행된다",
+        "`plain | body`, `run`이 부모에 있으므로 부모의 `header`를 부른다",
+        "`csv | body`, 실제 객체의 재정의한 `header`가 실행된다",
+        "타입 오류, `Exporter` 타입 변수에는 자식 객체를 넣을 수 없다",
+      ],
+      answer: 2,
+      explain: "메서드 호출은 변수의 선언 타입이 아니라 실행 중인 실제 객체를 기준으로 구현을 찾습니다. `run` 안의 `this.header()`도 `this`가 `CsvExporter` 객체이므로 재정의한 `header`를 부릅니다. 변수 타입 `Exporter`는 타입 검사에서 호출할 수 있는 메서드를 정할 뿐, 실행될 구현을 정하지 않습니다.",
+    },
+
+    // 상속과 합성
+    {
+      id: "oop-007",
+      topic: "inheritance-composition",
+      level: 3,
+      type: "choice",
+      q: "쓰기 기록을 남기려고 `Map`을 상속했다. Node.js 24로 실행한 결과로 옳은 것은?",
+      code: `class AuditedMap<K, V> extends Map<K, V> {
+  writes: string[] = [];
+  set(key: K, value: V): this {
+    this.writes.push(String(key));
+    return super.set(key, value);
+  }
+}
+
+const m = new AuditedMap([["a", 1], ["b", 2]]);
+m.set("c", 3);
+console.log(m.size, m.writes.length);`,
+      choices: [
+        "`3 3`, 초깃값 2개와 `set` 1번이 모두 기록된다",
+        "`3 1`, 초깃값은 기록되지 않고 `set` 1번만 기록된다",
+        "`2 1`, 초깃값이 자식 필드 초기화 때 지워진다",
+        "`TypeError`, 생성자가 부른 `set`에서 `writes`가 아직 없다",
+      ],
+      answer: 3,
+      explain: "ECMAScript 명세의 `Map` 생성자는 초깃값을 넣을 때 `this`의 `set`을 꺼내 호출하므로, 재정의한 `set`이 실행됩니다. 자식 클래스의 필드는 `super()`가 끝난 뒤에 만들어지므로 이 시점의 `this.writes`는 `undefined`이고, `push`에서 `TypeError`가 납니다. 초깃값이 기록되지 않는다고 본 `3 1`은 생성자가 내부에서 `set`을 부른다는 사실을 모를 때 하는 예상입니다. 자식이 부모 생성자의 내부 동작에 기대는 상속의 위험을 보여 주는 예입니다.",
+    },
+    {
+      id: "oop-008",
+      topic: "inheritance-composition",
+      level: 2,
+      type: "choice",
+      q: "`ReportService`가 `StorageClient`를 상속해 `upload()`를 물려받아 쓴다. 테스트에서 실제 저장소를 호출하지 않고 `ReportService`를 검증하려 할 때 가장 알맞은 구조 변경은?",
+      choices: [
+        "업로드 객체를 생성자로 받아 필드에 두고 `upload` 호출을 위임한다",
+        "`ReportService`에서 `upload()`를 재정의해 테스트 환경인지 검사한다",
+        "`StorageClient`에 테스트 모드 플래그를 추가하고 자식이 확인하게 한다",
+        "테스트용 `StorageClient` 자식 클래스를 `ReportService`의 부모로 바꾼다",
+      ],
+      answer: 0,
+      explain: "합성으로 바꾸면 `ReportService`는 업로드 객체의 공개 메서드에만 의존하고, 테스트에서는 같은 형태의 가짜 객체를 생성자로 넣을 수 있습니다. 상속 관계는 클래스 선언에 고정되어 있어서, 부모를 바꾸려면 `ReportService`의 선언 자체를 고쳐야 합니다. 테스트 여부를 검사하는 코드나 플래그는 운영 코드에 테스트용 분기를 남깁니다.",
+    },
+    {
+      id: "oop-009",
+      topic: "inheritance-composition",
+      level: 2,
+      type: "ox",
+      q: "자식 클래스가 부모의 공개 메서드만 재정의하고 부모의 내부 필드에 접근하지 않았다면, 부모의 내부 구현이 바뀌어도 자식의 동작은 바뀌지 않는다.",
+      answer: false,
+      explain: "부모의 다른 메서드가 내부에서 재정의된 메서드를 부르는지는 공개 계약이 아니라 구현 세부입니다. 부모가 이 호출 방식을 바꾸면, 자식이 공개 메서드만 재정의했어도 결과가 달라집니다. 예를 들어 부모의 `addAll`이 내부에서 `add`를 부르다가 다음 버전에서 직접 저장하도록 바뀌면, `add`를 재정의해 개수를 세던 자식의 결과가 달라집니다. 이런 문제를 취약한 기반 클래스(fragile base class) 문제라고 합니다.",
+    },
+    {
+      id: "oop-010",
+      topic: "inheritance-composition",
+      level: 3,
+      type: "choice",
+      q: "모든 서비스가 상속하는 `BaseService`의 `execute()`에 조회 결과 캐시를 추가해 배포했다. 그 뒤 결제 서비스가 이미 취소된 주문을 결제 가능 상태로 읽는 장애가 났다. 이 장애가 보여 주는 상속의 문제로 가장 알맞은 것은?",
+      choices: [
+        "자식 클래스가 많아질수록 메서드 호출이 느려진다",
+        "부모 한 곳의 변경이 그 기능이 필요 없는 자식에게도 전파된다",
+        "자식 클래스가 부모의 `private` 필드를 직접 바꿀 수 있다",
+        "자식은 부모 메서드를 재정의할 수 없어 기능을 끌 방법이 없다",
+      ],
+      answer: 1,
+      explain: "상속하면 부모의 변경이 모든 자식에게 그대로 전달됩니다. 캐시가 필요 없는 결제 서비스도 캐시 로직을 물려받아 오래된 상태를 읽었습니다. 자식이 메서드를 재정의해 기능을 끌 수는 있지만, 부모가 바뀔 때마다 모든 자식을 검토해야 하는 구조 자체가 문제입니다. 합성으로 바꾸면 캐시가 필요한 서비스만 캐시 객체를 받습니다.",
+    },
+    {
+      id: "oop-011",
+      topic: "inheritance-composition",
+      level: 2,
+      type: "choice",
+      q: "다음 중 상속을 써도 무리가 적은 경우는?",
+      choices: [
+        "두 클래스는 is-a 관계가 아니지만 메서드 몇 개를 재사용하고 싶다",
+        "설정값에 따라 실행 중에 다른 구현으로 바꿔 끼워야 한다",
+        "이미 다른 클래스를 상속한 클래스에 두 번째 부모의 기능을 더하려 한다",
+        "부모가 확장용으로 설계되어 재정의 지점과 호출 시점이 문서화되어 있다",
+      ],
+      answer: 3,
+      explain: "자식이 실제로 부모의 한 종류이고 부모가 확장을 염두에 두고 설계되었다면, 상속의 위험이 작습니다. Josh Bloch는 이를 '상속을 위해 설계하고 문서화하라. 그렇지 않으면 상속을 금지하라'고 정리했습니다. 실행 중 구현 교체는 상속으로 할 수 없고, TypeScript 클래스는 `extends`로 부모를 하나만 가질 수 있습니다. 코드 재사용만이 목적이면 합성이 낫습니다.",
+    },
+    {
+      id: "oop-012",
+      topic: "inheritance-composition",
+      level: 1,
+      type: "short",
+      q: "GoF의 『Design Patterns』가 제시한 원칙 \"클래스 상속보다 객체 ○○을 우선하라\"에서 ○○에 들어갈 말은?",
+      answer: ["합성", "composition", "객체합성", "objectcomposition", "컴포지션", "구성", "객체구성"],
+      explain: "원문은 \"Favor object composition over class inheritance\"입니다. GoF는 상속을 부모의 내부가 자식에게 보이는 화이트박스 재사용, 합성을 공개 인터페이스로만 협력하는 블랙박스 재사용이라고 부릅니다. 위임(delegation)은 합성한 객체에 일을 넘기는 방식이고, 원칙의 이름에 들어간 말은 아닙니다.",
+    },
+
+    // 인터페이스와 추상 클래스
+    {
+      id: "oop-013",
+      topic: "interface-abstract",
+      level: 2,
+      type: "ox",
+      q: "TypeScript에서 `implements Clock`을 선언하지 않은 클래스라도 `now(): Date` 메서드가 있으면, 그 인스턴스를 `Clock` 인터페이스 타입 변수에 대입할 수 있다.",
+      answer: true,
+      explain: "TypeScript는 이름이 아니라 멤버의 구조로 타입 호환성을 판단합니다(structural typing). Java나 C#처럼 이름으로 판단하는 언어에서는 같은 코드가 오류입니다. `implements`는 클래스가 계약을 지키는지 선언한 곳에서 검사해 줄 뿐, 대입 가능 여부를 정하지 않습니다.",
+    },
+    {
+      id: "oop-014",
+      topic: "interface-abstract",
+      level: 3,
+      type: "choice",
+      q: "다음 코드를 타입 검사 없이 `node app.ts`로 실행했다(Node.js 24). 결과로 옳은 것은?",
+      code: `abstract class Notifier {
+  abstract send(to: string): void;
+  notify(to: string): void {
+    console.log(\`notify \${to}\`);
+    this.send(to);
+  }
+}
+
+const n = new Notifier();
+n.notify("ops");`,
+      choices: [
+        "타입 제거 단계에서 `TS2511` 오류가 나서 실행이 시작되지 않는다",
+        "`notify ops`를 출력한 뒤 `this.send is not a function` 오류가 난다",
+        "`new Notifier()`에서 추상 클래스를 생성할 수 없다는 `TypeError`가 난다",
+        "추상 메서드는 빈 함수로 바뀌므로 `notify ops`만 출력하고 끝난다",
+      ],
+      answer: 1,
+      explain: "Node는 타입 문법을 지우기만 하고 타입 검사를 하지 않습니다. `abstract` 키워드와 추상 메서드 선언이 지워지면 `Notifier`는 일반 클래스가 되어 생성에 성공하고, 없는 `send`를 호출하는 시점에 `TypeError`가 납니다. `TS2511`(Cannot create an instance of an abstract class)은 `tsc`로 타입 검사를 할 때만 나옵니다. 그래서 Node로 바로 실행하는 프로젝트도 CI에서 `tsc --noEmit`을 따로 실행해야 합니다.",
+    },
+    {
+      id: "oop-015",
+      topic: "interface-abstract",
+      level: 2,
+      type: "choice",
+      q: "알림 발송 구현이 이메일, SMS, 푸시 세 가지다. 셋 모두 '수신 거부 확인, 템플릿 렌더링, 발송, 결과 기록' 순서가 같고 발송 단계만 다르다. 보기 가운데 가장 알맞은 설계는?",
+      choices: [
+        "인터페이스에 네 단계를 모두 선언하고 구현마다 네 단계를 따로 쓴다",
+        "발송 방식마다 독립 클래스를 만들고 공통 단계는 각 클래스에 복사한다",
+        "공통 순서와 단계를 추상 클래스에 두고 발송 단계만 추상 메서드로 둔다",
+        "한 클래스가 `type` 인자를 받아 `switch`로 발송 방식을 나눈다",
+      ],
+      answer: 2,
+      explain: "여러 구현이 같은 처리 흐름과 공통 코드를 공유하고 일부 단계만 다를 때는 추상 클래스가 알맞습니다. 공통 단계를 한 번만 쓰고, 달라지는 발송 단계만 자식이 구현합니다. 인터페이스만 쓰면 공통 단계를 구현마다 반복하게 되고, `switch` 방식은 발송 방식을 추가할 때마다 같은 클래스를 고쳐야 합니다. 이 구조는 05장에서 다루는 템플릿 메서드 패턴입니다. 보기에는 없지만, 발송 단계만 인터페이스로 분리해 공통 흐름을 가진 클래스가 생성자로 받는 합성 방식(전략 패턴)도 같은 중복을 없앱니다.",
+    },
+    {
+      id: "oop-016",
+      topic: "interface-abstract",
+      level: 2,
+      type: "ox",
+      q: "여러 클래스가 `implements FileStore`로 구현한 인터페이스에 필수 메서드 `exists()`를 추가하면, `exists()`가 없는 구현 클래스마다 타입 오류가 난다.",
+      answer: true,
+      explain: "인터페이스는 구현을 담을 수 없으므로, 필수 메서드를 추가하면 모든 구현이 새 메서드를 직접 갖춰야 합니다(`TS2420`). 추상 클래스에 구현이 있는 메서드를 추가하면 자식은 그대로 물려받으므로 오류가 나지 않습니다. Erich Gamma는 이 차이를 두고, 인터페이스는 부모를 고를 자유를, 추상 클래스는 나중에 메서드를 추가할 자유를 준다고 설명합니다.",
+    },
+
+    // 결합도와 응집도
+    {
+      id: "oop-017",
+      topic: "coupling-cohesion",
+      level: 2,
+      type: "short",
+      q: "전역 설정 객체에 필드 10개가 있고, 모듈 4개가 이 객체를 함께 읽고 쓴다. 1974년 Structured Design 논문의 계산 방식으로, 변경과 오류가 번질 수 있는 경로는 몇 개인가?",
+      answer: ["120", "120개", "120가지"],
+      explain: "요소 N개를 모듈 M개가 공유하면 경로는 N × M × (M - 1)개이므로 10 × 4 × 3 = 120입니다. A가 B에 묶이는 것과 B가 A에 묶이는 것을 따로 세므로 모듈 순서쌍 M × (M - 1)을 씁니다. 논문은 모듈 3개가 변수 25개를 공유하면 경로가 150개라는 예를 듭니다. 모듈이 실제로 그 필드를 쓰는지와 상관없이 공유하는 모든 요소가 경로가 된다는 점이 전역 데이터의 문제입니다.",
+    },
+    {
+      id: "oop-018",
+      topic: "coupling-cohesion",
+      level: 3,
+      type: "choice",
+      q: "할인 계산 함수 `calcDiscount(req)`가 HTTP 요청 객체를 받아 `req.user.grade`와 `req.body.amount`만 쓴다. 같은 계산을 메시지 컨슈머에서도 쓰려 한다. 이 함수는 같은 팀이 관리하므로 고칠 수 있다. 결합도 관점에서 가장 알맞은 판단은?",
+      choices: [
+        "요청 객체는 참조로 넘어가므로 결합이 없다. 그대로 재사용한다",
+        "쓰는 필드가 두 개뿐이므로 결합은 이미 가장 약한 단계다",
+        "컨슈머에서 메시지를 HTTP 요청 형태로 바꾸는 변환 코드를 만든다",
+        "`grade`와 `amount`만 인자로 받게 바꿔 HTTP 계층과 분리한다",
+      ],
+      answer: 3,
+      explain: "함수가 쓰는 값은 두 개인데 요청 객체 전체에 의존하므로, 요청 구조가 바뀌거나 HTTP가 아닌 곳에서 부를 때마다 영향을 받습니다. 필요한 값만 인자로 받으면 데이터만 넘기는 가장 약한 결합이 됩니다. 메시지를 가짜 요청 객체로 바꾸는 방법은 동작은 하지만, 할인 계산이 계속 HTTP 구조에 묶여 있습니다. 함수를 고칠 수 없는 외부 코드라면 이런 변환 계층이 차선책입니다. 이런 형태는 뒤에 나온 결합도 분류에서 스탬프 결합(stamp coupling)이라고 부르며, 1974년 Structured Design 논문도 작업과 관계없는 요소가 연결에 섞이면 결합이 불필요하게 커진다고 설명합니다.",
+    },
+    {
+      id: "oop-019",
+      topic: "coupling-cohesion",
+      level: 3,
+      type: "choice",
+      q: "`User`, `sms`, `mail`은 다른 모듈에 선언되어 있다. 다음 함수의 결합 형태와 개선 방향으로 옳은 것은?",
+      code: `function notify(user: User, urgent: boolean, viaSms: boolean) {
+  const text = urgent ? \`[긴급] \${user.name}\` : user.name;
+  if (viaSms) sms.send(user.phone, text);
+  else mail.send(user.email, text);
+}
+
+notify(user, true, false);`,
+      choices: [
+        "제어 결합이다. 플래그 대신 목적별 함수로 나눠 호출자가 고르게 한다",
+        "데이터 결합이다. 불리언도 값이므로 더 고칠 것이 없다",
+        "내용 결합이다. 호출자가 함수 안의 지역 변수를 바꾸기 때문이다",
+        "제어 결합이다. 플래그 두 개를 숫자 코드 하나로 합치면 해결된다",
+      ],
+      answer: 0,
+      explain: "`urgent`, `viaSms`는 처리할 데이터가 아니라 함수 안의 실행 경로를 고르는 신호이므로 제어 결합입니다. 호출자가 함수 내부의 분기를 알아야 하고, 분기가 바뀌면 호출자도 영향을 받습니다. 플래그를 숫자 코드로 합쳐도 내부 흐름을 고르는 신호라는 점은 같습니다. 1974년 논문은 플래그로 묶인 기능을 기능별 모듈로 나누는 방법을 제시합니다.",
+    },
+    {
+      id: "oop-020",
+      topic: "coupling-cohesion",
+      level: 2,
+      type: "ox",
+      q: "잘 설계된 시스템이라면 모듈 사이의 결합을 0으로 만드는 것이 목표이다.",
+      answer: false,
+      explain: "모듈이 협력하려면 서로 호출하거나 데이터를 주고받아야 하므로 결합을 없앨 수 없습니다. Martin Fowler는 모듈 사이의 결합을 금지하면 모든 것을 큰 모듈 하나에 넣게 되고, 결합이 그 안에 숨을 뿐이라고 설명합니다. 목표는 결합의 수를 줄이고, 의존 방향을 정리하고, 순환 의존을 피하는 것입니다.",
+    },
+    {
+      id: "oop-021",
+      topic: "coupling-cohesion",
+      level: 2,
+      type: "choice",
+      q: "`bootstrap.ts`에 로그 설정 초기화, 메트릭 서버 시작, 크론 작업 등록, 임시 디렉터리 정리가 들어 있다. 네 작업은 서로 데이터를 주고받지 않고, 서버가 시작할 때 함께 실행된다는 점만 같다. 1974년 Structured Design 논문의 분류로 이 모듈의 응집 형태는?",
+      choices: [
+        "기능적 응집(functional)",
+        "순차적 응집(sequential)",
+        "시간적 응집(temporal)",
+        "우연적 응집(coincidental)",
+      ],
+      answer: 2,
+      explain: "같은 시점에 실행된다는 이유로 묶인 모듈은 시간적 응집입니다. 1974년 논문은 초기화(initialization), 정리(clean-up) 모듈을 대표 예로 듭니다. 한 작업의 출력이 다음 작업의 입력이 되면 순차적 응집인데, 이 네 작업은 데이터를 주고받지 않습니다. 실행 시점이라는 공통점이 있으므로, 아무 관계가 없는 우연적 응집보다 높은 단계로 봅니다.",
+    },
+    {
+      id: "oop-022",
+      topic: "coupling-cohesion",
+      level: 3,
+      type: "choice",
+      q: "주문 서비스와 정산 서비스가 같은 `orders` 테이블을 직접 읽고 쓴다. 주문 팀이 `amount` 컬럼 이름을 `total_amount`로 바꿔 배포하자 정산 배치가 실패했다. 구조적 원인과 개선 방향으로 가장 알맞은 것은?",
+      choices: [
+        "공유 데이터 결합이다. 테이블 소유 서비스를 하나로 두고 API로 제공한다",
+        "정산 배치의 응집도가 낮다. 정산 배치를 기능별로 더 잘게 나눈다",
+        "제어 결합이다. 정산 배치가 컬럼 이름을 플래그로 받게 바꾼다",
+        "배포 순서 문제다. 앞으로 정산 서비스를 항상 먼저 배포한다",
+      ],
+      answer: 0,
+      explain: "두 서비스가 같은 테이블을 직접 쓰면 테이블이 전역 데이터 역할을 해서, 한쪽의 스키마 변경이 다른 쪽을 바로 깨뜨립니다. 테이블을 한 서비스가 소유하고 다른 서비스는 그 서비스의 API나 이벤트로 데이터를 받으면, 내부 컬럼을 바꿔도 공개한 계약만 지키면 됩니다. 정산 서비스를 먼저 배포하면 아직 없는 `total_amount`를 읽게 되므로 순서로는 해결되지 않습니다. 서비스별 데이터 소유는 07장의 Database per Service에서 다룹니다.",
+    },
+    {
+      id: "oop-023",
+      topic: "coupling-cohesion",
+      level: 1,
+      type: "short",
+      q: "관계없는 함수들을 `utils.ts` 한 파일에 모아 둔 모듈처럼, 요소 사이에 의미 있는 관계가 없는 가장 낮은 단계의 응집 이름은?",
+      answer: ["우연적응집", "우연적", "우연응집", "우연적응집도", "coincidental", "coincidentalcohesion", "coincidentalbinding", "우연적응집(coincidental)"],
+      explain: "우연적 응집(coincidental cohesion)입니다. 1974년 논문은 응집도를 binding이라고 부르고, 이미 작성한 프로그램을 나중에 모듈로 쪼개거나 중복 코드를 한곳에 모을 때 이런 모듈이 생긴다고 설명합니다. 한 호출자를 위해 고치면 다른 호출자가 깨지기 쉽습니다. 가장 높은 단계는 모든 요소가 기능 하나를 위해 모인 기능적 응집입니다.",
+    },
+  ],
 });
