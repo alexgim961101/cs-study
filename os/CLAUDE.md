@@ -31,6 +31,7 @@
 - 문제는 데이터 파일로, 화면은 공통 렌더러로 분리합니다.
 - 빌드 도구 없이 HTML과 JavaScript만 씁니다. 파일을 직접 열어도 동작해야 합니다.
 - 풀이 기록은 브라우저 localStorage에 저장합니다.
+- 문제집 렌더러(`docs/assets/`, `docs/index.html`, `docs/quiz.html`)는 Network, DB, DesignPattern, AI repo에도 같은 코드가 들어 있습니다. 렌더러를 고치면 다른 과목 repo에도 같은 변경을 반영합니다.
 
 ## 구조
 
