@@ -64,8 +64,11 @@
         hasNote: m[5] !== "예정",
       });
     }
-    const intro = (text.split(/\n\s*\n/).find((p) => p.trim() && !/^[#[|]/.test(p.trim())) || "").trim();
-    return { intro, topics };
+    const intro = (text.split(/\n\s*\n/).find((p) => p.trim() && !/^[#[|!]/.test(p.trim())) || "").trim();
+    // 장 README에 장 폴더의 SVG 그림이 있으면 장 화면에 이야기 지도로 보여 줍니다.
+    const img = text.match(/^!\[([^\]]*)\]\((images\/[A-Za-z0-9-]+\.svg)\)\s*$/m);
+    const map = img ? { alt: img[1], src: img[2] } : null;
+    return { intro, topics, map };
   }
 
   async function loadOutline(subjectId, ch) {

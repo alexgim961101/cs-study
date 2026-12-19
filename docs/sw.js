@@ -26,6 +26,8 @@ const SHELL = [
   "assets/quiz.js",
   "assets/pwa.js",
   "assets/vendor/marked.umd.js",
+  "assets/sim.js",
+  "assets/sim.css",
   "data/chapters.js",
 ];
 
@@ -96,6 +98,7 @@ async function warm(urls) {
       // 잘못된 주소는 건너뜁니다.
     }
   });
+  const seen = new Set(targets);
   let next = 0;
   async function worker() {
     while (next < targets.length) {
@@ -103,7 +106,19 @@ async function warm(urls) {
       next += 1;
       try {
         const res = await fetch(url, { cache: "no-cache" });
-        if (res.ok) await cache.put(url, res);
+        if (!res.ok) continue;
+        // 노트 그림도 오프라인에서 보이도록, md가 가리키는 장 폴더의 SVG를 목록 뒤에 더합니다.
+        if (url.endsWith(".md")) {
+          const text = await res.clone().text();
+          for (const m of text.matchAll(/\]\((images\/[A-Za-z0-9-]+\.svg)\)/g)) {
+            const img = new URL(m[1], url).href;
+            if (!seen.has(img) && targets.length < WARM_LIMIT) {
+              seen.add(img);
+              targets.push(img);
+            }
+          }
+        }
+        await cache.put(url, res);
       } catch (e) {
         // 실패한 파일은 다음 방문 때 다시 받습니다.
       }

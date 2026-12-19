@@ -98,6 +98,15 @@
       QUIZ.renderText($("lead"), outline.intro);
       $("lead").hidden = false;
     }
+    if (outline.map && !$("chapter-map")) {
+      const img = document.createElement("img");
+      img.id = "chapter-map";
+      img.className = "chapter-map";
+      img.src = outline.base + outline.map.src;
+      img.alt = outline.map.alt;
+      img.decoding = "async";
+      $("lead").after(img);
+    }
 
     const list = $("topic-list");
     list.textContent = "";
@@ -128,11 +137,6 @@
       a.href = STUDY.noteUrl(sid, chapter.id, QUESTIONS);
       actions.appendChild(a);
     }
-    (subject.sims || []).filter((sim) => sim.chapter === chapter.id).forEach((sim) => {
-      const a = el("a", "secondary", `시뮬레이터: ${sim.title}`);
-      a.href = sim.path;
-      actions.appendChild(a);
-    });
     $("outline").hidden = false;
 
     const notes = outline.topics.filter((t) => t.hasNote);
@@ -218,6 +222,7 @@
   }
 
   function fixDocument(root, path, base) {
+    embedSims(root, path);
     root.querySelectorAll("a[href]").forEach((a) => {
       const target = resolveHref(a.getAttribute("href"), path);
       if (!target) {
@@ -251,6 +256,37 @@
     });
   }
 
+  // 인터랙티브 화면(docs/sim/) 링크 하나만 있는 문단은 노트 안에 화면을 넣습니다. 글 중간의 링크는 그대로 둡니다.
+  function embedSims(root, path) {
+    root.querySelectorAll("p").forEach((p) => {
+      const links = p.querySelectorAll("a[href]");
+      if (links.length !== 1 || p.textContent.trim() !== links[0].textContent.trim()) return;
+      const target = resolveHref(links[0].getAttribute("href"), path);
+      if (!target || !target.sim) return;
+      const figure = el("figure", "sim-embed");
+      const frame = document.createElement("iframe");
+      frame.src = `${target.url}?embed=1`;
+      frame.title = links[0].textContent;
+      frame.loading = "lazy";
+      const caption = document.createElement("figcaption");
+      const open = el("a", "", "전체 화면으로 열기");
+      open.href = target.url;
+      caption.appendChild(open);
+      figure.append(frame, caption);
+      p.replaceWith(figure);
+    });
+  }
+
+  // 인터랙티브 화면이 알려 준 내용 높이로 iframe 높이를 맞춥니다. 같은 origin의 메시지만 받습니다.
+  window.addEventListener("message", (e) => {
+    if (e.origin !== window.location.origin || !e.data || e.data.type !== "sim-height") return;
+    const height = Number(e.data.height);
+    if (!Number.isFinite(height)) return;
+    document.querySelectorAll(".sim-embed iframe").forEach((frame) => {
+      if (frame.contentWindow === e.source) frame.style.height = `${Math.min(Math.max(height, 160), 2400)}px`;
+    });
+  });
+
   // md 안의 상대 링크를 사이트 주소로 바꿉니다. 노트 링크는 note.html로, 나머지 repo 파일은 GitHub로 보냅니다.
   // path는 지금 노트가 있는 장 폴더의 repo 경로입니다(예: os/01-overview). 다른 과목 노트로 가는 링크도 같은 방식으로 바꿉니다.
   function resolveHref(href, path) {
@@ -265,6 +301,8 @@
       return null;
     }
     const target = decodeURIComponent(url.pathname);
+    const sim = target.match(/^\/docs\/sim\/([a-z0-9-]+)\/([a-z0-9-]+)\.html$/);
+    if (sim && QUIZ.getSubject(sim[1])) return { url: `sim/${sim[1]}/${sim[2]}.html`, sim: true };
     const m = target.match(/^\/([a-z0-9-]+)\/(\d\d-[a-z0-9-]+)\/(?:([A-Za-z0-9-]+)\.md)?$/);
     const found = m ? STUDY.findByPath(m[1], m[2]) : null;
     if (found) {

@@ -197,6 +197,12 @@
       const a = document.createElement("a");
       a.href = sim.path;
       a.textContent = sim.title;
+      const ch = subject.chapters.find((c) => c.id === sim.chapter);
+      if (ch) {
+        const meta = document.createElement("small");
+        meta.textContent = `${ch.no}장 ${ch.title}`;
+        a.appendChild(meta);
+      }
       li.appendChild(a);
       list.appendChild(li);
     });
@@ -232,6 +238,7 @@
         if (notes.length) urls.push(`${o.base}questions.md`);
         notes.forEach((x) => urls.push(o.base + x.file));
       });
+      (s.sims || []).forEach((sim) => urls.push(sim.path));
     });
     if (navigator.serviceWorker.controller) STUDY.warm(urls);
     else navigator.serviceWorker.addEventListener("controllerchange", () => STUDY.warm(urls), { once: true });
