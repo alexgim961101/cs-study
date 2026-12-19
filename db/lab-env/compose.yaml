@@ -12,6 +12,13 @@ services:
       - "127.0.0.1:3306:3306"
     volumes:
       - mysql-data:/var/lib/mysql
+    # 첫 실행 때 이미지가 띄우는 초기화용 임시 서버는 TCP를 열지 않습니다.
+    # TCP(127.0.0.1)로 확인해야 실제 서버가 뜬 뒤에만 healthy가 됩니다.
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-plab"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
 
   postgres:
     image: postgres:18
@@ -22,11 +29,21 @@ services:
       - "127.0.0.1:5432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
 
   redis:
     image: redis:8
     ports:
       - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
 
 volumes:
   mysql-data:

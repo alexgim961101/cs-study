@@ -5,8 +5,10 @@ MySQL, PostgreSQL, Redis를 Docker Compose로 실행합니다. 포트는 `127.0.
 ## 실행
 
 ```bash
-docker compose -f lab-env/compose.yaml up -d
+docker compose -f lab-env/compose.yaml up -d --wait
 ```
+
+`--wait`는 세 DB가 모두 접속 가능한 상태(healthy)가 될 때까지 기다립니다. MySQL은 첫 실행 때 초기화에 시간이 걸리므로, `--wait` 없이 바로 접속하면 실패할 수 있습니다.
 
 ## 접속
 
