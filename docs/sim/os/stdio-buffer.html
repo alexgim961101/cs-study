@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>printf와 write의 출력 순서 · 운영체제</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/sim.css">
+  <style>
+    .code { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+    .code li { padding: 1px 6px; border-radius: 4px; }
+    .code li.is-on { background: color-mix(in srgb, var(--accent) 18%, transparent); outline: 0; box-shadow: none; }
+    #stage.has-focus .code li { opacity: 1; }
+  </style>
+</head>
+<body class="sim-page">
+  <div class="wrap">
+    <header class="sim-head">
+      <nav class="crumb"><a href="../../note.html?s=os&amp;ch=overview&amp;t=system-call">시스템 콜</a></nav>
+      <h1>printf와 write의 출력 순서</h1>
+    </header>
+
+    <div class="sim-card" id="sim">
+      <div class="sim-top">
+        <p class="sim-title">인터랙티브 · 왜 world가 먼저 나올까</p>
+      </div>
+      <div id="stage">
+        <div class="lane user">
+          <span class="lane-label">hw.out (사용자 모드)</span>
+          <div class="node" data-k="prog">
+            <ol class="code mono">
+              <li data-k="l1">printf("hello\n");</li>
+              <li data-k="l2">write(1, "world\n", 6);</li>
+              <li data-k="l3">return 0;  // exit()</li>
+            </ol>
+          </div>
+          <div class="node" data-k="buf" style="margin-top: 6px">glibc의 stdout 버퍼<small data-v="mode">버퍼링 방식 ?</small><small class="mono" data-v="buf">비어 있음</small></div>
+        </div>
+        <div class="lane kernel">
+          <span class="lane-label">커널</span>
+          <div class="node" data-k="sys">write() 시스템 콜<small data-v="sys">0번 호출</small></div>
+        </div>
+        <div class="lane hw">
+          <div class="node row-node" data-k="out"><span data-v="outname">터미널</span><span class="term" data-v="out" style="white-space: pre-line"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/sim.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const scenarios = {
+        tty: [
+          { text: "`./hw.out`처럼 실행하면 stdout이 터미널에 연결됩니다. 이때 glibc는 stdout을 줄 단위로 버퍼링합니다.", on: ["buf"], set: { outname: "터미널", mode: "줄 단위", buf: "비어 있음", sys: "0번 호출", out: "" } },
+          { text: "`printf()`는 시스템 콜이 아닙니다. `hello\\n`을 버퍼에 넣는데, 줄바꿈을 만났으므로 바로 `write()`를 불러 버퍼를 비웁니다.", on: ["prog", "l1", "buf", "sys", "out"], set: { buf: "hello\\n → 바로 내보냄", sys: "1번 호출", out: "hello" } },
+          { text: "`write()`는 버퍼를 거치지 않고 바로 커널에 요청합니다.", on: ["prog", "l2", "sys", "out"], set: { buf: "비어 있음", sys: "2번 호출", out: "hello\nworld" } },
+          { text: "종료할 때 버퍼가 비어 있어 더 쓸 것이 없습니다. 코드 순서대로 hello, world가 나옵니다.", on: ["prog", "l3"], ok: ["out"] },
+        ],
+        file: [
+          { text: "`./hw.out > out.txt`처럼 실행하면 stdout이 파일에 연결됩니다. 이때 glibc는 stdout을 블록 단위로 버퍼링합니다. 버퍼가 차거나 프로그램이 끝날 때 내보냅니다.", on: ["buf"], set: { outname: "out.txt", mode: "블록 단위", buf: "비어 있음", sys: "0번 호출", out: "" } },
+          { text: "`printf()`가 `hello\\n`을 버퍼에 넣고 그대로 돌아옵니다. 버퍼가 차지 않았으므로 시스템 콜은 없습니다.", on: ["prog", "l1", "buf"], set: { buf: "hello\\n" } },
+          { text: "`write()`는 버퍼를 거치지 않으므로 world가 먼저 파일에 기록됩니다.", on: ["prog", "l2", "sys", "out"], set: { sys: "1번 호출", out: "world" } },
+          { text: "`main()`이 끝나면 `exit()`가 stdio 버퍼를 비우며 `write()`를 부릅니다. 이때 비로소 hello가 기록됩니다.", on: ["prog", "l3", "buf", "sys", "out"], set: { buf: "비어 있음", sys: "2번 호출", out: "world\nhello" } },
+          { text: "파일에는 world, hello 순서로 남습니다. `printf()`와 `write()`를 섞어 써야 한다면 `write()` 전에 `fflush(stdout)`을 부릅니다. stderr는 버퍼링하지 않으므로 이런 일이 없습니다.", bad: ["out"] },
+        ],
+      };
+
+      SIM.run({
+        axes: [{ id: "to", label: "stdout 연결 대상", options: [{ id: "tty", label: "터미널" }, { id: "file", label: "파일 (> out.txt)" }] }],
+        scenarios,
+        footnote: "glibc 기준입니다. 버퍼링 방식은 stdout이 처음 쓰일 때 연결 대상을 보고 정합니다.",
+      });
+    })();
+  </script>
+</body>
+</html>

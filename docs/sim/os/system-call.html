@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>write() 따라가기 · 운영체제</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/sim.css">
+</head>
+<body class="sim-page">
+  <div class="wrap">
+    <header class="sim-head">
+      <nav class="crumb"><a href="../../note.html?s=os&amp;ch=overview&amp;t=system-call">시스템 콜</a></nav>
+      <h1>write() 따라가기</h1>
+    </header>
+
+    <div class="sim-card" id="sim">
+      <div class="sim-top">
+        <p class="sim-title">인터랙티브 · write() 따라가기</p>
+        <span class="badge mode" data-v="mode">사용자 모드</span>
+      </div>
+      <div id="stage">
+        <div class="lane user">
+          <span class="lane-label">사용자 공간</span>
+          <div class="cols">
+            <div class="node" data-k="prog">프로그램<small class="mono" data-v="call">write(1, buf, 3)</small><small>반환값 <span class="mono" data-v="ret">?</span></small></div>
+            <div class="node" data-k="glibc">glibc 래퍼<small>레지스터 준비, 결과 해석</small><small>errno <span class="mono" data-v="errno">?</span></small></div>
+          </div>
+        </div>
+
+        <div class="regs" data-k="regs">
+          <div class="reg" data-k="r0"><b><span data-v="n0">rax</span> <span data-v="l0">번호</span></b><span class="mono" data-v="v0">?</span></div>
+          <div class="reg" data-k="r1"><b><span data-v="n1">rdi</span> <span data-v="l1">fd</span></b><span class="mono" data-v="v1">?</span></div>
+          <div class="reg" data-k="r2"><b><span data-v="n2">rsi</span> 버퍼</b><span class="mono" data-v="v2">?</span></div>
+          <div class="reg" data-k="r3"><b><span data-v="n3">rdx</span> 길이</b><span class="mono" data-v="v3">?</span></div>
+        </div>
+
+        <div class="lane kernel">
+          <span class="lane-label">커널</span>
+          <div class="cols" style="--n: 3">
+            <div class="node" data-k="entry">진입점<small>레지스터 저장</small></div>
+            <div class="node" data-k="table">시스템 콜 표<small class="mono" data-v="table">1 → sys_write</small></div>
+            <div class="node" data-k="sys">sys_write<small data-v="sysnote">fd 확인, 복사</small></div>
+          </div>
+        </div>
+
+        <div class="lane hw">
+          <div class="node row-node" data-k="tty"><span>터미널</span><span class="term" data-v="term"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/sim.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const ARCH = {
+        x86: { names: ["rax", "rdi", "rsi", "rdx"], nr: "1", trap: "syscall", back: "sysret", ret: "rax", retIndex: 0 },
+        arm: { names: ["x8", "x0", "x1", "x2"], nr: "64", trap: "svc #0", back: "eret", ret: "x0", retIndex: 1 },
+      };
+
+      function scenario(archId, fail) {
+        const a = ARCH[archId];
+        const fd = fail ? "99" : "1";
+        const names = { n0: a.names[0], n1: a.names[1], n2: a.names[2], n3: a.names[3] };
+        const retKey = `v${a.retIndex}`;
+        const steps = [
+          {
+            text: `프로그램이 \`write(${fd}, buf, 3)\`을 부릅니다. 여기까지는 사용자 모드에서 glibc 함수를 부르는 평범한 함수 호출입니다.`,
+            on: ["prog"],
+            set: { ...names, call: `write(${fd}, buf, 3)`, table: `${a.nr} → sys_write`, mode: "사용자 모드" },
+            attr: { mode: "user" },
+          },
+          {
+            text: `glibc 래퍼가 시스템 콜 번호를 \`${a.names[0]}\`에, 인자를 \`${a.names[1]}\`, \`${a.names[2]}\`, \`${a.names[3]}\`에 넣습니다. \`write\`의 번호는 이 아키텍처에서 ${a.nr}번입니다.`,
+            on: ["glibc", "r0", "r1", "r2", "r3"],
+            set: { v0: a.nr, v1: fd, v2: "buf 주소", v3: "3" },
+          },
+          {
+            text: `래퍼가 \`${a.trap}\` 명령을 실행합니다. CPU가 커널 모드로 바뀌고, 커널이 부팅할 때 등록해 둔 진입점으로 갑니다. 사용자 코드가 진입점을 고를 수는 없습니다.`,
+            on: ["entry"],
+            set: { mode: "커널 모드" },
+            attr: { mode: "kernel" },
+          },
+          {
+            text: "진입점이 사용자 레지스터를 커널 스택에 저장합니다. 돌아갈 때 이 값으로 프로그램을 멈춘 곳부터 이어서 실행합니다.",
+            on: ["entry", "regs"],
+          },
+          {
+            text: `커널이 번호 ${a.nr}로 시스템 콜 표를 찾아 \`sys_write\`를 부릅니다. 번호가 아키텍처마다 달라서 같은 \`write\`도 x86-64는 1번, arm64는 64번입니다.`,
+            on: ["table", "r0"],
+          },
+        ];
+        if (fail) {
+          steps.push(
+            {
+              text: "`sys_write`가 fd 99를 찾지 못합니다. 커널은 오류를 음수 오류 번호로 돌려줍니다. 여기서는 `-EBADF`, 곧 -9입니다.",
+              bad: ["sys"],
+              set: { sysnote: "fd 99 없음" },
+            },
+            {
+              text: `커널이 -9를 \`${a.ret}\`에 넣고 \`${a.back}\` 명령으로 사용자 모드에 돌아갑니다. 터미널에는 아무것도 쓰지 않았습니다.`,
+              on: [`r${a.retIndex}`],
+              set: { [retKey]: "-9", [`l${a.retIndex}`]: "반환값", mode: "사용자 모드" },
+              attr: { mode: "user" },
+            },
+            {
+              text: "래퍼가 -4095부터 -1 사이의 값을 오류로 판단합니다. 부호를 바꾼 9(`EBADF`)를 `errno`에 넣고 -1을 돌려줍니다. 그래서 실패 원인은 반환값이 아니라 `errno`로 확인합니다.",
+              on: ["glibc"],
+              bad: ["prog"],
+              set: { errno: "9 (EBADF)", ret: "-1" },
+            },
+          );
+        } else {
+          steps.push(
+            {
+              text: "`sys_write`가 fd 1이 가리키는 터미널을 찾고, 사용자 버퍼의 3바이트를 커널로 복사해 터미널에 씁니다.",
+              on: ["sys", "tty"],
+              set: { term: "hi", sysnote: "fd 1 = 터미널" },
+            },
+            {
+              text: `커널이 쓴 바이트 수 3을 \`${a.ret}\`에 넣고 \`${a.back}\` 명령으로 사용자 모드에 돌아갑니다.`,
+              on: [`r${a.retIndex}`],
+              set: { [retKey]: "3", [`l${a.retIndex}`]: "반환값", mode: "사용자 모드" },
+              attr: { mode: "user" },
+            },
+            {
+              text: "래퍼는 값이 0 이상이므로 3을 그대로 돌려줍니다. 프로그램 입장에서는 함수 하나를 부르고 돌아온 것과 같습니다.",
+              ok: ["prog"],
+              on: ["glibc"],
+              set: { ret: "3" },
+            },
+          );
+        }
+        return steps;
+      }
+
+      SIM.run({
+        attr: { mode: "user" },
+        axes: [
+          { id: "arch", label: "아키텍처", options: [{ id: "x86", label: "x86-64" }, { id: "arm", label: "arm64" }] },
+          { id: "case", label: "결과", options: [{ id: "ok", label: "성공" }, { id: "fail", label: "실패" }] },
+        ],
+        scenarios: {
+          "x86/ok": scenario("x86", false),
+          "x86/fail": scenario("x86", true),
+          "arm/ok": scenario("arm", false),
+          "arm/fail": scenario("arm", true),
+        },
+        footnote: "Linux 기준입니다. 커널 안의 함수 호출은 줄여서 보여 줍니다.",
+      });
+    })();
+  </script>
+</body>
+</html>

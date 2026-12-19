@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CPU 하나를 나눠 쓰기 · 운영체제</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/sim.css">
+</head>
+<body class="sim-page">
+  <div class="wrap">
+    <header class="sim-head">
+      <nav class="crumb"><a href="../../note.html?s=os&amp;ch=overview&amp;t=os-role">운영체제의 역할</a></nav>
+      <h1>CPU 하나를 나눠 쓰기</h1>
+    </header>
+
+    <div class="sim-card" id="sim">
+      <div class="sim-top">
+        <p class="sim-title">인터랙티브 · CPU 하나를 나눠 쓰기</p>
+        <span class="badge mode" data-v="mode">사용자 모드</span>
+      </div>
+      <div id="stage">
+        <div class="lane user">
+          <span class="lane-label">프로세스</span>
+          <div class="cols">
+            <div class="node" data-k="a">A: 무한 루프<small>시스템 콜을 부르지 않음</small><small>비자발적 전환 <b class="mono" data-v="ainv">0</b></small></div>
+            <div class="node" data-k="b">B: 요청 처리<small data-v="bstate">처리 뒤 read()로 대기</small><small>자발적 전환 <b class="mono" data-v="bvol">0</b></small></div>
+          </div>
+        </div>
+        <div class="lane kernel">
+          <span class="lane-label">커널</span>
+          <div class="cols">
+            <div class="node" data-k="sched">스케줄러<small data-v="sched">다음에 실행할 프로세스 선택</small></div>
+            <div class="node" data-k="timer">타이머<small data-v="timer">설정 안 함</small></div>
+          </div>
+        </div>
+        <div class="lane hw">
+          <span class="lane-label">CPU 0이 실행한 순서</span>
+          <div class="timeline" style="--n: 12">
+            <span class="slot reveal" data-k="t1">1</span><span class="slot reveal" data-k="t2">2</span><span class="slot reveal" data-k="t3">3</span>
+            <span class="slot reveal" data-k="t4">4</span><span class="slot reveal" data-k="t5">5</span><span class="slot reveal" data-k="t6">6</span>
+            <span class="slot reveal" data-k="t7">7</span><span class="slot reveal" data-k="t8">8</span><span class="slot reveal" data-k="t9">9</span>
+            <span class="slot reveal" data-k="t10">10</span><span class="slot reveal" data-k="t11">11</span><span class="slot reveal" data-k="t12">12</span>
+          </div>
+          <div class="legend" style="margin-top: 6px"><span><i style="background:#c26b3a"></i>A</span><span><i style="background:#3a6fb0"></i>B</span><span><i style="background:var(--accent)"></i>커널</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/sim.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const coop = [
+        {
+          text: "CPU 하나는 한 순간에 실행 흐름 하나만 실행합니다. 지금은 B가 요청을 처리하고 있습니다.",
+          on: ["b", "t1"], show: ["t1"], set: { mode: "사용자 모드" }, attr: { mode: "user", order: "bkaaaaaaaaaa" },
+        },
+        {
+          text: "B가 다음 요청을 기다리려고 `read()` 시스템 콜을 부릅니다. CPU가 커널로 넘어오고, 스케줄러가 기다리는 B 대신 A를 고릅니다. B가 스스로 CPU를 내놓았으므로 자발적 전환입니다.",
+          on: ["b", "sched", "t2"], show: ["t2"], set: { mode: "커널 모드", bvol: "1", bstate: "다음 요청 대기", sched: "B 대기, A 실행" }, attr: { mode: "kernel" },
+        },
+        {
+          text: "A가 실행됩니다. A는 시스템 콜을 한 번도 부르지 않는 무한 루프입니다.",
+          on: ["a", "t3", "t4"], show: ["t3", "t4"], set: { mode: "사용자 모드" }, attr: { mode: "user" },
+        },
+        {
+          text: "그 사이 B에게 처리할 요청이 왔습니다. 하지만 협력 방식에서 커널은 프로그램이 시스템 콜을 부르거나 잘못된 동작을 할 때만 CPU를 돌려받습니다.",
+          on: ["a", "t5", "t6", "t7", "t8"], show: ["t5", "t6", "t7", "t8"], set: { bstate: "요청 도착, CPU 기다림" },
+        },
+        {
+          text: "A는 끝나지 않으므로 B는 계속 기다립니다. 무한 루프 하나가 CPU를 독점했고, 재부팅 말고는 CPU를 되찾을 방법이 없습니다.",
+          on: ["a", "t9", "t10", "t11", "t12"], bad: ["b"], show: ["t9", "t10", "t11", "t12"],
+        },
+      ];
+
+      const timer = [
+        {
+          text: "커널이 부팅할 때 타이머를 설정합니다. 이제 정해진 간격(보통 수 밀리초)마다 타이머 인터럽트가 CPU를 커널로 데려옵니다.",
+          on: ["timer"], set: { timer: "주기적으로 인터럽트", mode: "커널 모드" }, attr: { mode: "kernel", order: "aakbkakakbbb" },
+        },
+        {
+          text: "A가 실행됩니다. A는 시스템 콜을 부르지 않는 무한 루프입니다.",
+          on: ["a", "t1", "t2"], show: ["t1", "t2"], set: { mode: "사용자 모드" }, attr: { mode: "user" },
+        },
+        {
+          text: "타이머 인터럽트가 옵니다. A가 원하지 않아도 CPU가 커널로 넘어가고, 스케줄러가 A를 내리고 B를 고릅니다. 빼앗긴 전환이므로 A의 비자발적 전환이 1 늘어납니다.",
+          on: ["timer", "sched", "t3"], show: ["t3"], set: { mode: "커널 모드", ainv: "1", sched: "A를 내리고 B 실행" }, attr: { mode: "kernel" },
+        },
+        {
+          text: "B가 요청을 처리합니다.",
+          on: ["b", "t4"], show: ["t4"], set: { mode: "사용자 모드" }, attr: { mode: "user" },
+        },
+        {
+          text: "B가 `read()`로 다음 요청을 기다리며 스스로 CPU를 내놓습니다. 이것은 자발적 전환입니다. 스케줄러가 다시 A를 고릅니다.",
+          on: ["b", "sched", "t5"], show: ["t5"], set: { mode: "커널 모드", bvol: "1", bstate: "다음 요청 대기", sched: "B 대기, A 실행" }, attr: { mode: "kernel" },
+        },
+        {
+          text: "A가 다시 실행됩니다. 중간에 타이머 인터럽트가 와도, B가 기다리는 중이면 스케줄러는 A를 계속 실행합니다.",
+          on: ["a", "t6", "t7", "t8"], show: ["t6", "t7", "t8"], set: { mode: "사용자 모드", sched: "B 대기, A 계속" }, attr: { mode: "user" },
+        },
+        {
+          text: "B에게 요청이 도착해 B가 다시 실행할 수 있게 됩니다. 커널이 A를 내리고 B를 실행합니다. A의 비자발적 전환이 2가 됩니다.",
+          on: ["sched", "t9"], show: ["t9"], set: { mode: "커널 모드", ainv: "2", bstate: "요청 도착", sched: "A를 내리고 B 실행" }, attr: { mode: "kernel" },
+        },
+        {
+          text: "무한 루프가 있어도 B는 요청이 올 때마다 CPU를 받습니다. `/proc/<PID>/status`의 `nonvoluntary_ctxt_switches`가 A가 CPU를 빼앗긴 이 횟수입니다.",
+          on: ["b", "t10", "t11", "t12"], ok: ["b"], show: ["t10", "t11", "t12"], set: { mode: "사용자 모드" }, attr: { mode: "user" },
+        },
+      ];
+
+      SIM.run({
+        attr: { mode: "user" },
+        axes: [{ id: "way", label: "CPU를 되찾는 방식", options: [{ id: "coop", label: "협력 방식" }, { id: "timer", label: "타이머 인터럽트" }] }],
+        scenarios: { coop, timer },
+        // 칸마다 누가 CPU를 썼는지(a, b, k=커널)를 attr.order 글자로 정하고, 단계마다 색과 글자를 다시 칠합니다.
+        onStep(step, index, stage) {
+          const order = stage.closest("#sim").dataset.order || "";
+          stage.querySelectorAll(".timeline .slot").forEach((slot, i) => {
+            const who = order[i];
+            slot.classList.remove("p-a", "p-b", "p-k");
+            if (!who) return;
+            slot.classList.add(`p-${who}`);
+            slot.textContent = who === "k" ? "K" : who.toUpperCase();
+          });
+        },
+        footnote: "협력 방식은 프로그램이 시스템 콜을 부르거나 잘못된 동작을 할 때만 커널이 CPU를 돌려받는 방식입니다(OSTEP 6장). 그림은 단순화했습니다.",
+      });
+    })();
+  </script>
+</body>
+</html>

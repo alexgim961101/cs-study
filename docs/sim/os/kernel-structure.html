@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>커널 구조 비교 · 운영체제</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/sim.css">
+  <style>
+    /* 구조를 바꾸면 같은 자리에 다른 상자를 보여 줍니다. */
+    #sim[data-arch="mono"] .only-micro,
+    #sim[data-arch="micro"] .only-mono { display: none; }
+    /* 모듈 상자는 적재하는 단계 전에는 자리도 차지하지 않게 합니다. */
+    #sim [data-k="mod"].reveal:not(.is-shown) { display: none; }
+    .counters { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .counters .node { text-align: center; }
+    .counters b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="sim-page">
+  <div class="wrap">
+    <header class="sim-head">
+      <nav class="crumb"><a href="../../note.html?s=os&amp;ch=overview&amp;t=kernel-structure">커널 구조와 커널 모듈</a></nav>
+      <h1>커널 구조 비교</h1>
+    </header>
+
+    <div class="sim-card" id="sim">
+      <div class="sim-top">
+        <p class="sim-title">인터랙티브 · 커널 안에 무엇을 둘까</p>
+      </div>
+      <div id="stage">
+        <div class="lane user" data-k="userlane">
+          <span class="lane-label">사용자 공간</span>
+          <div class="cols only-mono" style="--n: 1">
+            <div class="node" data-k="app"><span data-v="app">앱</span><small data-v="appnote">read()로 파일 읽기</small></div>
+          </div>
+          <div class="cols only-micro" style="--n: 3">
+            <div class="node" data-k="app"><span data-v="app">앱</span><small data-v="appnote">파일 읽기 요청</small></div>
+            <div class="node" data-k="fsu">파일 시스템<small>서버 프로세스</small></div>
+            <div class="node" data-k="drvu">드라이버<small data-v="drvu">서버 프로세스</small></div>
+          </div>
+        </div>
+        <div class="lane kernel" data-k="kernlane">
+          <span class="lane-label only-mono">커널: 모두 한 주소 공간, 함수 호출로 협력</span>
+          <span class="lane-label only-micro">마이크로커널: 최소 기능만</span>
+          <div class="cols only-mono" style="--n: 3">
+            <div class="node" data-k="fsm">파일 시스템</div>
+            <div class="node" data-k="drvm">디스크 드라이버</div>
+            <div class="node" data-k="corem">스케줄러, 메모리</div>
+          </div>
+          <div class="node reveal only-mono" data-k="mod" style="margin-top: 6px">적재한 모듈<small>커널 권한으로 실행</small></div>
+          <div class="cols only-micro" style="--n: 1">
+            <div class="node" data-k="coreu">IPC, 스케줄링, 주소 공간<small>메시지를 서버 사이에 전달</small></div>
+          </div>
+        </div>
+        <div class="lane hw">
+          <div class="node row-node" data-k="disk"><span>디스크</span></div>
+        </div>
+        <div class="counters">
+          <div class="node" data-k="ccross">사용자와 커널 경계 넘기<b data-v="cross">0</b></div>
+          <div class="node" data-k="cipc">IPC 메시지<b data-v="ipc">0</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/sim.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const base = { cross: "0", ipc: "0", app: "앱", drvu: "서버 프로세스" };
+      const scenarios = {
+        "mono/read": [
+          { text: "앱이 `read()` 시스템 콜을 부릅니다. CPU가 커널 모드로 바뀝니다(경계 넘기 1번).", on: ["app", "ccross"], set: { ...base, appnote: "read()로 파일 읽기", cross: "1" }, attr: { arch: "mono" } },
+          { text: "커널 안에서 파일 시스템이 디스크 드라이버 함수를 바로 부릅니다. 모두 같은 주소 공간에 있어서 함수 호출만으로 협력합니다.", on: ["fsm", "drvm"] },
+          { text: "드라이버가 디스크에서 데이터를 읽어 옵니다.", on: ["drvm", "disk"] },
+          { text: "커널이 데이터를 앱의 버퍼에 복사하고 사용자 모드로 돌아갑니다(경계 넘기 2번). IPC 없이 끝나므로 빠릅니다.", ok: ["app"], on: ["ccross"], set: { cross: "2" } },
+        ],
+        "micro/read": [
+          { text: "앱이 파일 시스템 서버에 읽기 요청 메시지를 보냅니다. 메시지는 마이크로커널의 IPC를 거쳐 전달됩니다(경계 넘기 2번).", on: ["app", "coreu", "fsu"], set: { ...base, appnote: "파일 읽기 요청", cross: "2", ipc: "1" }, attr: { arch: "micro" } },
+          { text: "파일 시스템 서버가 드라이버 서버에 블록을 읽어 달라는 메시지를 보냅니다. 다시 커널을 거칩니다.", on: ["fsu", "coreu", "drvu"], set: { cross: "4", ipc: "2" } },
+          { text: "드라이버 서버가 디스크를 읽습니다. 이 서버는 커널이 허락한 장치에만 접근할 수 있습니다.", on: ["drvu", "disk"] },
+          { text: "결과가 같은 길을 거꾸로 돌아옵니다. 드라이버 서버에서 파일 시스템 서버로, 다시 앱으로 메시지가 갑니다.", on: ["drvu", "fsu", "app", "coreu"], set: { cross: "8", ipc: "4" } },
+          { text: "IPC 메시지 4번, 경계 넘기 8번이 들었습니다. 메시지마다 다른 프로세스로 실행이 넘어가므로 모놀리식의 함수 호출보다 비용이 큽니다.", ok: ["app"], on: ["ccross", "cipc"] },
+        ],
+        "mono/bug": [
+          { text: "디스크 드라이버에 버그가 있어 잘못된 주소에 값을 씁니다.", bad: ["drvm"], set: { ...base, appnote: "평소처럼 실행 중" }, attr: { arch: "mono" } },
+          { text: "드라이버는 커널 주소 공간에서 커널 권한으로 실행됩니다. 이 쓰기를 막는 경계가 없어서 파일 시스템이나 스케줄러의 자료구조도 망가질 수 있습니다.", bad: ["drvm", "fsm", "corem"] },
+          { text: "커널이 잘못된 접근을 발견하면 oops를 내고, `kernel.panic_on_oops`가 1이면 바로 panic으로 멈춥니다. 이 커널 위의 모든 프로세스가 영향을 받습니다.", bad: ["kernlane", "app"] },
+        ],
+        "micro/bug": [
+          { text: "드라이버 서버에 같은 버그가 있어 잘못된 주소에 값을 씁니다.", bad: ["drvu"], set: { ...base, appnote: "평소처럼 실행 중" }, attr: { arch: "micro" } },
+          { text: "드라이버 서버는 자기 주소 공간만 쓸 수 있는 사용자 프로세스입니다. 잘못된 쓰기는 이 서버 안의 폴트로 끝납니다. 커널은 이 폴트를 관리 서버에 메시지로 알리고, 관리 서버가 이 서버만 정리합니다.", bad: ["drvu"], on: ["coreu"], set: { drvu: "종료됨" } },
+          { text: "마이크로커널, 파일 시스템 서버, 앱은 계속 동작합니다. 드라이버 서버를 다시 시작하면 복구할 수 있습니다. 장애가 한 서버 안에 갇힙니다.", ok: ["coreu", "fsu", "app"], set: { drvu: "다시 시작" } },
+        ],
+        "mono/module": [
+          { text: "Linux는 모놀리식이지만 기능을 모듈로 더할 수 있습니다. 관리자가 `modprobe`로 드라이버 모듈을 적재합니다. `CAP_SYS_MODULE` 권한이 필요합니다.", on: ["app"], set: { ...base, app: "modprobe", appnote: "모듈 적재 요청" }, attr: { arch: "mono" } },
+          { text: "모듈 코드가 커널 주소 공간에 올라가 커널 권한으로 실행됩니다. 재부팅 없이 기능이 늘어납니다.", on: ["mod"], show: ["mod"] },
+          { text: "편리하지만 격리는 없습니다. 모듈의 버그도 드라이버 버그와 똑같이 커널 전체의 장애로 번질 수 있습니다. 컨테이너도 이 커널을 함께 씁니다.", bad: ["mod"] },
+        ],
+        "micro/module": [
+          { text: "마이크로커널에서는 드라이버를 더할 때 새 서버 프로세스를 실행합니다.", on: ["drvu"], set: { ...base, appnote: "평소처럼 실행 중", drvu: "새로 실행" }, attr: { arch: "micro" } },
+          { text: "드라이버는 사용자 공간에 머물고 커널은 그대로입니다. 대신 이 드라이버를 쓰는 모든 요청이 IPC를 거칩니다.", on: ["drvu", "coreu"] },
+        ],
+      };
+
+      SIM.run({
+        attr: { arch: "mono" },
+        axes: [
+          { id: "arch", label: "커널 구조", options: [{ id: "mono", label: "모놀리식" }, { id: "micro", label: "마이크로커널" }], wide: true },
+          { id: "case", label: "상황", options: [{ id: "read", label: "파일 읽기" }, { id: "bug", label: "드라이버 버그" }, { id: "module", label: "기능 추가" }], wide: true },
+        ],
+        scenarios,
+        footnote: "요청 경로와 횟수는 구조를 비교하려고 단순화한 모델입니다. 모놀리식의 예는 Linux, 마이크로커널의 예는 seL4입니다.",
+      });
+    })();
+  </script>
+</body>
+</html>

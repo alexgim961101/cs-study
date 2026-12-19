@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 326" width="360" height="326" role="img" aria-labelledby="title">
+  <title id="title">운영체제의 층: 프로그램은 시스템 콜로 커널에 요청하고, 커널은 CPU, 물리 메모리, 디스크, 네트워크 카드를 프로세스, 가상 주소 공간, 파일, 소켓으로 바꿔 제공한다</title>
+  <style>
+    text { font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 15px; fill: #1d2126; text-anchor: middle; }
+    .sub { font-size: 14px; fill: #5e646c; }
+    .start { text-anchor: start; }
+    .b { font-weight: 700; }
+    .mode { font-size: 14px; font-weight: 700; fill: #2b6a58; text-anchor: start; }
+    .muted { font-size: 14px; font-weight: 700; fill: #5e646c; text-anchor: start; }
+    .num { font-size: 14px; font-weight: 700; fill: #ffffff; }
+    .box { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .key { fill: none; stroke: #2b6a58; stroke-width: 2.5; }
+    .dot { fill: #2b6a58; }
+    .line { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .rail { fill: none; stroke: #2b6a58; stroke-width: 2; }
+    .sep { fill: none; stroke: #2b6a58; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .head { fill: #5e646c; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e7e7e3; }
+      .sub, .muted { fill: #9ba1a8; }
+      .mode { fill: #79c2a9; }
+      .num { fill: #10241d; }
+      .box, .line { stroke: #9ba1a8; }
+      .key, .sep, .rail { stroke: #79c2a9; }
+      .dot { fill: #79c2a9; }
+      .head { fill: #9ba1a8; }
+    }
+  </style>
+
+  <text class="mode" x="20" y="18">사용자 모드</text>
+  <rect class="box" x="20" y="28" width="320" height="44" rx="8"/>
+  <text x="180" y="55">./hello, bash, nginx 같은 프로그램</text>
+  <line class="line" x1="180" y1="72" x2="180" y2="104"/>
+  <polygon class="head" points="174,104 186,104 180,112"/>
+  <text class="start sub" x="190" y="96">시스템 콜로 요청</text>
+  <line class="sep" x1="20" y1="106" x2="340" y2="106"/>
+  <text class="mode" x="20" y="132">커널 모드: 커널이 만든 추상화</text>
+  <rect class="key" x="20" y="142" width="68" height="56" rx="8"/>
+  <text x="54" y="166">프로세스</text>
+  <text x="54" y="186">스레드</text>
+  <line class="line" x1="54" y1="198" x2="54" y2="228"/>
+  <polygon class="head" points="48,228 60,228 54,236"/>
+  <rect class="box" x="20" y="236" width="68" height="56" rx="8"/>
+  <text x="54" y="270">CPU</text>
+  <rect class="key" x="104" y="142" width="68" height="56" rx="8"/>
+  <text x="138" y="166">가상 주소</text>
+  <text x="138" y="186">공간</text>
+  <line class="line" x1="138" y1="198" x2="138" y2="228"/>
+  <polygon class="head" points="132,228 144,228 138,236"/>
+  <rect class="box" x="104" y="236" width="68" height="56" rx="8"/>
+  <text x="138" y="260">물리</text>
+  <text x="138" y="280">메모리</text>
+  <rect class="key" x="188" y="142" width="68" height="56" rx="8"/>
+  <text x="222" y="176">파일</text>
+  <line class="line" x1="222" y1="198" x2="222" y2="228"/>
+  <polygon class="head" points="216,228 228,228 222,236"/>
+  <rect class="box" x="188" y="236" width="68" height="56" rx="8"/>
+  <text x="222" y="270">디스크</text>
+  <rect class="key" x="272" y="142" width="68" height="56" rx="8"/>
+  <text x="306" y="176">소켓</text>
+  <line class="line" x1="306" y1="198" x2="306" y2="228"/>
+  <polygon class="head" points="300,228 312,228 306,236"/>
+  <rect class="box" x="272" y="236" width="68" height="56" rx="8"/>
+  <text x="306" y="260">네트워크</text>
+  <text x="306" y="280">카드</text>
+  <text class="muted" x="20" y="316">하드웨어</text>
+</svg>

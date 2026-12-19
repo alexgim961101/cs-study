@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>명령 실행 권한 검사 · 운영체제</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/sim.css">
+  <style>
+    .sim-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .memory { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  </style>
+</head>
+<body class="sim-page">
+  <div class="wrap">
+    <header class="sim-head">
+      <nav class="crumb"><a href="../../note.html?s=os&amp;ch=overview&amp;t=user-kernel-mode">사용자 모드와 커널 모드</a></nav>
+      <h1>명령 실행 권한 검사</h1>
+    </header>
+
+    <div class="sim-card" id="sim">
+      <div class="sim-top">
+        <p class="sim-title">인터랙티브 · 이 명령을 실행할 수 있을까</p>
+        <span class="badge mode" data-v="mode">사용자 모드</span>
+      </div>
+      <div id="stage">
+        <div class="lane user">
+          <span class="lane-label">프로그램</span>
+          <div class="node row-node" data-k="prog"><span class="mono" data-v="instr">add rax, rbx</span><small data-v="what">레지스터 두 개 더하기</small></div>
+        </div>
+        <div class="lane hw">
+          <span class="lane-label">CPU</span>
+          <div class="cols">
+            <div class="node" data-k="check">권한 검사<small data-v="check">현재 모드와 명령 비교</small></div>
+            <div class="node" data-k="result">결과<small data-v="result">아직 실행 전</small></div>
+          </div>
+          <div class="memory" style="margin-top: 6px">
+            <div class="node" data-k="umem">사용자 영역<small>이 프로세스의 메모리</small></div>
+            <div class="node" data-k="kmem">커널 영역<small>커널 모드에서만 접근</small></div>
+          </div>
+        </div>
+        <div class="lane kernel">
+          <span class="lane-label">커널</span>
+          <div class="node" data-k="handler">진입점과 처리 코드<small data-v="handler">부팅할 때 등록해 둔 곳</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/sim.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const INSTR = {
+        add: { code: "add rax, rbx", what: "레지스터 두 개 더하기", kind: "normal" },
+        mem: { code: "mov rax, [buf]", what: "내 메모리 읽기", kind: "umem" },
+        cli: { code: "cli", what: "인터럽트 끄기", kind: "priv" },
+        io: { code: "out dx, al", what: "장치 포트에 직접 쓰기", kind: "priv" },
+        jump: { code: "call 0xffff...", what: "커널 함수 주소로 점프", kind: "kmem" },
+        syscall: { code: "syscall", what: "커널에 요청하기", kind: "gate" },
+      };
+
+      function userSteps(id) {
+        const i = INSTR[id];
+        const first = { text: `프로그램이 사용자 모드에서 \`${i.code}\`(${i.what})를 실행하려 합니다.`, on: ["prog"], set: { instr: i.code, what: i.what, mode: "사용자 모드" }, attr: { mode: "user" } };
+        if (i.kind === "normal") {
+          return [first,
+            { text: "CPU가 명령을 실행하기 전에 권한을 확인합니다. 덧셈 같은 일반 명령은 어느 모드에서나 실행할 수 있습니다.", on: ["check"], set: { check: "일반 명령: 통과" } },
+            { text: "CPU가 그대로 실행합니다. 커널은 전혀 관여하지 않습니다. 프로그램 시간의 대부분이 이렇게 흘러가고, `top`의 `us`로 잡힙니다.", ok: ["result"], set: { result: "실행됨" } }];
+        }
+        if (i.kind === "umem") {
+          return [first,
+            { text: "MMU가 페이지 테이블에서 이 주소를 찾습니다. 이 프로세스의 사용자 영역이고 사용자 접근이 허용되어 있습니다.", on: ["check", "umem"], set: { check: "사용자 페이지: 통과" } },
+            { text: "그대로 실행됩니다. 자기 메모리를 읽는 데는 커널이 필요 없습니다.", ok: ["result"], set: { result: "실행됨" } }];
+        }
+        if (i.kind === "priv") {
+          return [first,
+            { text: `이 명령은 특권 명령입니다. 기본 설정의 사용자 모드에서는 허용되지 않습니다. 이 명령을 막지 않으면 프로그램 하나가 인터럽트를 끄거나 장치를 마음대로 다룰 수 있습니다.`, bad: ["check"], set: { check: "특권 명령: 거부" } },
+            { text: "CPU는 명령을 실행하지 않고 일반 보호 예외(#GP)를 일으킵니다. CPU가 커널 모드로 바뀌어 커널이 등록한 예외 진입점으로 갑니다.", on: ["handler"], set: { result: "예외 발생", handler: "일반 보호 예외 처리", mode: "커널 모드" }, attr: { mode: "kernel" } },
+            { text: "커널은 이 프로세스에 `SIGSEGV`를 보냅니다. 처리기가 없으면 프로세스가 종료되고, 셸은 종료 코드 139(128 + 11)를 봅니다. 다른 프로세스와 커널은 그대로입니다.", bad: ["prog", "result"], set: { result: "SIGSEGV로 종료", mode: "사용자 모드" }, attr: { mode: "user" } }];
+        }
+        if (i.kind === "kmem") {
+          return [first,
+            { text: "점프할 주소는 커널 영역입니다. 커널 페이지는 사용자 모드 접근을 허용하지 않으므로, 명령을 가져오는 순간 MMU가 막습니다. 커널 메모리를 읽거나 쓸 때도 똑같습니다.", bad: ["check", "kmem"], set: { check: "커널 페이지: 거부" } },
+            { text: "페이지 폴트 예외가 나고 CPU가 커널의 페이지 폴트 처리 코드로 갑니다. 커널 함수는 실행되지 않습니다.", on: ["handler"], set: { result: "페이지 폴트", handler: "페이지 폴트 처리", mode: "커널 모드" }, attr: { mode: "kernel" } },
+            { text: "사용자 모드에서 커널 주소에 접근했으므로 커널이 `SIGSEGV`를 보냅니다. 노트 아래쪽의 `kjump.out` 실험에서 이 종료 코드 139를 직접 확인합니다.", bad: ["prog", "result"], set: { result: "SIGSEGV로 종료", mode: "사용자 모드" }, attr: { mode: "user" } }];
+        }
+        return [first,
+          { text: "`syscall`은 사용자 모드에서 쓰라고 만든 명령입니다. 권한 검사를 통과합니다.", on: ["check"], set: { check: "정해진 입구: 통과" } },
+          { text: "CPU가 커널 모드로 바꾸고, 커널이 부팅할 때 등록한 시스템 콜 진입점으로만 갑니다. 프로그램은 커널 안의 어디로 갈지 고를 수 없습니다.", on: ["handler"], ok: ["result"], set: { result: "커널로 진입", handler: "시스템 콜 진입점", mode: "커널 모드" }, attr: { mode: "kernel" } },
+          { text: "커널이 요청을 처리하고 사용자 모드로 돌아옵니다. 특권이 필요한 일은 이렇게 커널에 맡깁니다. 자세한 과정은 시스템 콜 노트에서 따라갑니다.", ok: ["prog"], set: { mode: "사용자 모드" }, attr: { mode: "user" } }];
+      }
+
+      function kernelSteps(id) {
+        const i = INSTR[id];
+        const first = { text: `이번에는 커널 코드가 커널 모드에서 \`${i.code}\`(${i.what})를 실행합니다.`, on: ["handler"], set: { instr: i.code, what: i.what, mode: "커널 모드", handler: "커널 코드 실행 중" }, attr: { mode: "kernel" } };
+        if (i.kind === "umem") {
+          return [{ ...first, text: "이번에는 커널 코드가 커널 모드에서 프로세스의 사용자 버퍼(`buf`)를 바로 읽으려 합니다." },
+            { text: "사용자 메모리는 커널 모드에서도 따로 다룹니다. x86-64의 SMAP, arm64의 PAN이 켜져 있으면 커널이 사용자 페이지를 바로 읽을 때 폴트가 납니다.", on: ["check", "umem"], set: { check: "SMAP, PAN 검사" } },
+            { text: "그래서 커널은 사용자 버퍼를 `copy_from_user()` 같은 정해진 함수로만 읽습니다. 이 함수는 잠깐 접근을 허용하고, 주소가 잘못되었으면 시스템 콜이 EFAULT로 실패합니다.", ok: ["result"], set: { result: "정해진 함수로 읽음" } }];
+        }
+        if (i.kind === "gate") {
+          return [first,
+            { text: "커널은 이미 커널 모드라서 `syscall`로 들어올 필요가 없습니다. 필요한 커널 함수를 직접 부릅니다.", on: ["check"], set: { check: "해당 없음" } }];
+        }
+        return [first,
+          { text: "커널 모드에서는 특권 명령과 커널 영역 접근이 모두 허용됩니다.", on: ["check", i.kind === "kmem" ? "kmem" : "check"], set: { check: "커널 모드: 통과" } },
+          { text: "그대로 실행됩니다. 그래서 커널 코드와 커널 모듈의 버그는 막을 장치가 없고, 시스템 전체의 장애로 번질 수 있습니다.", ok: ["result"], set: { result: "실행됨" } }];
+      }
+
+      const scenarios = {};
+      Object.keys(INSTR).forEach((id) => {
+        scenarios[`user/${id}`] = userSteps(id);
+        scenarios[`kernel/${id}`] = kernelSteps(id);
+      });
+
+      SIM.run({
+        attr: { mode: "user" },
+        axes: [
+          { id: "mode", label: "CPU 모드", options: [{ id: "user", label: "사용자 모드에서" }, { id: "kernel", label: "커널 모드에서" }], wide: true },
+          {
+            id: "instr", label: "실행할 명령", grid: true,
+            options: [
+              { id: "add", label: "덧셈" }, { id: "mem", label: "내 메모리" }, { id: "cli", label: "인터럽트 끄기" },
+              { id: "io", label: "장치 I/O" }, { id: "jump", label: "커널로 점프" }, { id: "syscall", label: "syscall" },
+            ],
+          },
+        ],
+        scenarios,
+        footnote: "x86-64 Linux 기준입니다. 명령 이름과 예외 종류는 아키텍처마다 다르지만, 특권 명령을 막고 정해진 진입점으로만 커널에 들어가는 구조는 같습니다.",
+      });
+    })();
+  </script>
+</body>
+</html>

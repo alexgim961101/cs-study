@@ -27,8 +27,16 @@ QUIZ.configure({
         { id: "container", no: "14", title: "가상화와 컨테이너", part: "Linux 운영" },
         { id: "performance", no: "15", title: "성능 분석", part: "Linux 운영" },
       ],
-      // 시뮬레이터: { id, title, path: "sim/<과목 id>/<이름>.html", chapter: "<장 id>" }
-      sims: [],
+      // 인터랙티브 화면: { id, title, path: "sim/<과목 id>/<이름>.html", chapter: "<장 id>" }
+      sims: [
+        { id: "time-sharing", title: "CPU 하나를 나눠 쓰기", path: "sim/os/time-sharing.html", chapter: "overview" },
+        { id: "kernel-structure", title: "커널 안에 무엇을 둘까", path: "sim/os/kernel-structure.html", chapter: "overview" },
+        { id: "privilege", title: "이 명령을 실행할 수 있을까", path: "sim/os/privilege.html", chapter: "overview" },
+        { id: "interrupt", title: "무엇이 CPU를 멈추나", path: "sim/os/interrupt.html", chapter: "overview" },
+        { id: "system-call", title: "write() 따라가기", path: "sim/os/system-call.html", chapter: "overview" },
+        { id: "stdio-buffer", title: "printf와 write의 출력 순서", path: "sim/os/stdio-buffer.html", chapter: "overview" },
+        { id: "program-execution", title: "./hello가 실행되기까지", path: "sim/os/program-execution.html", chapter: "overview" },
+      ],
     },
     {
       id: "network",
@@ -51,7 +59,7 @@ QUIZ.configure({
         { id: "container-cloud-net", no: "11", title: "컨테이너와 클라우드 네트워크", part: "인프라" },
         { id: "troubleshooting", no: "12", title: "네트워크 문제 해결", part: "인프라" },
       ],
-      // 시뮬레이터: { id, title, path: "sim/<과목 id>/<이름>.html", chapter: "<장 id>" }
+      // 인터랙티브 화면: { id, title, path: "sim/<과목 id>/<이름>.html", chapter: "<장 id>" }
       sims: [],
     },
     {
@@ -76,7 +84,7 @@ QUIZ.configure({
         { id: "nosql-cache", no: "12", title: "NoSQL과 캐시", part: "실무" },
         { id: "operation", no: "13", title: "운영", part: "실무" },
       ],
-      // 시뮬레이터: { id, title, path: "sim/<과목 id>/<이름>.html", chapter: "<장 id>" }
+      // 인터랙티브 화면: { id, title, path: "sim/<과목 id>/<이름>.html", chapter: "<장 id>" }
       sims: [],
     },
     {
@@ -97,7 +105,7 @@ QUIZ.configure({
         { id: "resilience", no: "08", title: "안정성 패턴", part: "아키텍처" },
         { id: "refactoring", no: "09", title: "코드 스멜과 리팩토링", part: "실무" },
       ],
-      // 시뮬레이터: { id, title, path: "sim/<과목 id>/<이름>.html", chapter: "<장 id>" }
+      // 인터랙티브 화면: { id, title, path: "sim/<과목 id>/<이름>.html", chapter: "<장 id>" }
       sims: [],
     },
     {
@@ -120,7 +128,7 @@ QUIZ.configure({
         { id: "solution-design", no: "10", title: "문제 정의와 솔루션 설계", part: "응용 설계" },
         { id: "system-design", no: "11", title: "LLM 시스템 설계", part: "응용 설계" },
       ],
-      // 시뮬레이터: { id, title, path: "sim/<과목 id>/<이름>.html", chapter: "<장 id>" }
+      // 인터랙티브 화면: { id, title, path: "sim/<과목 id>/<이름>.html", chapter: "<장 id>" }
       sims: [],
     },
   ],

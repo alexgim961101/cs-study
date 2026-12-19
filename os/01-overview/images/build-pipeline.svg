@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 436" width="360" height="436" role="img" aria-labelledby="title">
+  <title id="title">gcc 빌드 단계: hello.c를 전처리(-E, 표준 출력), 컴파일(-S, hello.s), 어셈블(-c, hello.o)한 뒤 라이브러리와 링크해 실행 파일 hello를 만든다. 옵션은 그 단계에서 멈추게 한다</title>
+  <style>
+    text { font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 15px; fill: #1d2126; text-anchor: middle; }
+    .sub { font-size: 14px; fill: #5e646c; }
+    .start { text-anchor: start; }
+    .b { font-weight: 700; }
+    .mode { font-size: 14px; font-weight: 700; fill: #2b6a58; text-anchor: start; }
+    .muted { font-size: 14px; font-weight: 700; fill: #5e646c; text-anchor: start; }
+    .num { font-size: 14px; font-weight: 700; fill: #ffffff; }
+    .box { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .key { fill: none; stroke: #2b6a58; stroke-width: 2.5; }
+    .dot { fill: #2b6a58; }
+    .line { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .rail { fill: none; stroke: #2b6a58; stroke-width: 2; }
+    .sep { fill: none; stroke: #2b6a58; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .head { fill: #5e646c; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e7e7e3; }
+      .sub, .muted { fill: #9ba1a8; }
+      .mode { fill: #79c2a9; }
+      .num { fill: #10241d; }
+      .box, .line { stroke: #9ba1a8; }
+      .key, .sep, .rail { stroke: #79c2a9; }
+      .dot { fill: #79c2a9; }
+      .head { fill: #9ba1a8; }
+    }
+  </style>
+
+  <rect class="box" x="20" y="10" width="200" height="48" rx="8"/>
+  <text class="b" x="120" y="31">hello.c</text>
+  <text class="sub" x="120" y="50">소스 코드</text>
+  <line class="line" x1="120" y1="58" x2="120" y2="94"/>
+  <polygon class="head" points="114,94 126,94 120,102"/>
+  <text class="start" x="134" y="80">전처리</text>
+  <text class="start sub" x="196" y="80">-E, 표준 출력</text>
+  <rect class="box" x="20" y="102" width="200" height="48" rx="8"/>
+  <text class="b" x="120" y="123">전처리된 코드</text>
+  <text class="sub" x="120" y="142">#include, 매크로 펼침</text>
+  <line class="line" x1="120" y1="150" x2="120" y2="186"/>
+  <polygon class="head" points="114,186 126,186 120,194"/>
+  <text class="start" x="134" y="172">컴파일</text>
+  <text class="start sub" x="196" y="172">-S</text>
+  <rect class="box" x="20" y="194" width="200" height="48" rx="8"/>
+  <text class="b" x="120" y="215">hello.s</text>
+  <text class="sub" x="120" y="234">어셈블리 코드</text>
+  <line class="line" x1="120" y1="242" x2="120" y2="278"/>
+  <polygon class="head" points="114,278 126,278 120,286"/>
+  <text class="start" x="134" y="264">어셈블</text>
+  <text class="start sub" x="196" y="264">-c</text>
+  <rect class="box" x="20" y="286" width="200" height="48" rx="8"/>
+  <text class="b" x="120" y="307">hello.o</text>
+  <text class="sub" x="120" y="326">목적 파일</text>
+  <line class="line" x1="120" y1="334" x2="120" y2="370"/>
+  <polygon class="head" points="114,370 126,370 120,378"/>
+  <text class="start" x="134" y="356">링크</text>
+  <text class="start sub" x="196" y="356">옵션 없음</text>
+  <rect class="box" x="240" y="378" width="100" height="48" rx="8"/>
+  <text x="290" y="399">libc 등</text>
+  <text class="sub" x="290" y="418">라이브러리</text>
+  <line class="line" x1="240" y1="402" x2="228" y2="402"/>
+  <polygon class="head" points="228,396 228,408 220,402"/>
+  <rect class="key" x="20" y="378" width="200" height="48" rx="8"/>
+  <text class="b" x="120" y="399">hello</text>
+  <text class="sub" x="120" y="418">실행 파일</text>
+</svg>

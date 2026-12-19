@@ -1,6 +1,8 @@
 # 01. 운영체제 개요
 
-운영체제가 하는 일과, 프로그램이 커널에 일을 요청하는 방법을 다룹니다.
+터미널에 `./hello`를 입력하고 Enter를 누르면 화면에 hello가 나오기까지 무슨 일이 일어날까요? 이 장은 그 질문 하나를 여섯 소주제로 나눠 따라갑니다. 순서대로 읽으면 앞 노트가 남긴 질문에 다음 노트가 답합니다.
+
+![01장 이야기 지도](images/chapter-map.svg)
 
 [전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=os&ch=overview)
 

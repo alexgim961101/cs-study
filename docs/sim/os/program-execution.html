@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>./hello가 실행되기까지 · 운영체제</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/sim.css">
+  <style>
+    .segs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+    .seg { padding: 4px 2px; font-size: 12px; text-align: center; }
+    /* 아직 올라오지 않은 영역은 빈 칸으로 자리만 보여 줍니다. */
+    .seg.reveal { visibility: visible; opacity: 1; border-style: dashed; background: transparent; color: transparent; }
+    .seg.reveal.is-shown { border-style: solid; background: var(--surface); color: var(--text); }
+    .files { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+    .files .node { padding: 6px; font-size: 12px; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body class="sim-page">
+  <div class="wrap">
+    <header class="sim-head">
+      <nav class="crumb"><a href="../../note.html?s=os&amp;ch=overview&amp;t=program-execution">프로그램 실행 과정</a></nav>
+      <h1>./hello가 실행되기까지</h1>
+    </header>
+
+    <div class="sim-card" id="sim">
+      <div class="sim-top">
+        <p class="sim-title">인터랙티브 · ./hello가 실행되기까지</p>
+        <span class="badge mode" data-v="mode">사용자 모드</span>
+      </div>
+      <div id="stage">
+        <div class="lane user">
+          <span class="lane-label">프로세스</span>
+          <div class="cols">
+            <div class="node" data-k="bash">셸 bash<small>PID 52</small><small data-v="bash">명령 기다림</small></div>
+            <div class="node" data-k="child"><span data-v="childname">자식 없음</span><small data-v="childpid">-</small><small data-v="child">-</small></div>
+          </div>
+          <span class="lane-label" style="margin-top: 6px">자식의 메모리</span>
+          <div class="segs">
+            <div class="node seg reveal" data-k="mcode"><span data-v="mcode">hello 코드</span></div>
+            <div class="node seg reveal" data-k="mld">ld.so</div>
+            <div class="node seg reveal" data-k="mlibc">libc.so.6</div>
+            <div class="node seg reveal" data-k="mstack">스택</div>
+          </div>
+        </div>
+        <div class="lane kernel">
+          <span class="lane-label">커널</span>
+          <div class="cols">
+            <div class="node" data-k="kcall"><span data-v="kcall">시스템 콜</span><small data-v="kdo">대기</small></div>
+            <div class="node" data-k="elf">ELF 헤더<small data-v="elf">아직 읽지 않음</small></div>
+          </div>
+        </div>
+        <div class="lane hw">
+          <span class="lane-label">디스크의 파일</span>
+          <div class="files">
+            <div class="node mono" data-k="fhello">./hello</div>
+            <div class="node mono" data-k="fld" data-v="fld">ld-linux-x86-64.so.2</div>
+            <div class="node mono" data-k="flibc">libc.so.6</div>
+          </div>
+          <div class="node row-node" data-k="tty" style="margin-top: 6px"><span>터미널</span><span class="term" data-v="tty" style="white-space: pre-line">$</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/sim.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const user = { mode: "user" };
+      const kern = { mode: "kernel" };
+      const start = [
+        { text: "터미널에 `./hello`를 입력하고 Enter를 누릅니다. 셸 bash(PID 52)가 이 줄을 읽습니다.", on: ["bash", "tty"], set: { tty: "$ ./hello", bash: "./hello 읽음" }, attr: user },
+        { text: "bash가 `fork()`를 부릅니다. 커널이 bash를 복제해 자식 프로세스(PID 53)를 만듭니다. 자식은 아직 bash 프로그램을 실행합니다.", on: ["bash", "child", "kcall"], set: { kcall: "fork()", kdo: "프로세스 복제", childname: "자식 프로세스", childpid: "PID 53", child: "bash 복사본", bash: "wait()로 대기", mode: "커널 모드" }, attr: kern },
+        { text: "자식이 `execve(\"./hello\", ...)`를 부릅니다. 커널이 파일을 열고 실행 권한을 확인합니다. 권한이 없으면 여기서 EACCES로 실패합니다.", on: ["child", "kcall", "fhello"], set: { kcall: "execve()", kdo: "파일 열기, 권한 확인", child: "execve() 호출" } },
+      ];
+
+      const scenarios = {
+        dynamic: [...start,
+          { text: "커널이 ELF 헤더를 읽습니다. 동적 링크된 파일이라 `PT_INTERP`에 동적 링커 경로가 적혀 있습니다.", on: ["elf", "fld"], set: { elf: "PT_INTERP: /lib64/ld-linux-x86-64.so.2" } },
+          { text: "커널이 bash의 메모리를 버리고 hello의 코드, 동적 링커, 새 스택을 올립니다. PID는 53 그대로이고, 실행할 프로그램만 바뀝니다.", on: ["mcode", "mld", "mstack", "child"], show: ["mcode", "mld", "mstack"], set: { kdo: "메모리 새로 구성", child: "프로그램 hello" } },
+          { text: "`execve()`는 성공하면 돌아오지 않습니다. 커널은 hello가 아니라 동적 링커의 시작 지점으로 사용자 모드에 돌아갑니다.", on: ["mld"], set: { kdo: "링커 시작 지점으로", mode: "사용자 모드" }, attr: user },
+          { text: "동적 링커가 `libc.so.6` 라이브러리를 찾아 메모리에 올리고, `printf` 같은 함수의 주소를 연결합니다. 여러 프로세스가 이 라이브러리 코드를 물리 메모리에서 공유합니다.", on: ["mld", "mlibc", "flibc"], show: ["mlibc"] },
+          { text: "동적 링커가 hello의 `_start`로 넘어가고, `_start`가 `main()`을 부릅니다.", on: ["mcode"], set: { child: "main() 실행" } },
+          { text: "`main()`의 `printf()`가 `write()` 시스템 콜로 터미널에 출력합니다. 이 과정은 앞의 시스템 콜 화면에서 따라갔습니다.", on: ["mcode", "mlibc", "tty"], set: { tty: "$ ./hello\nhello" } },
+          { text: "`main()`이 끝나면 `exit(0)`으로 프로세스가 끝납니다. `wait()`하던 bash가 종료 코드 0을 받고 다음 명령을 기다립니다.", ok: ["bash"], hide: ["mcode", "mld", "mlibc", "mstack"], set: { childname: "자식 종료", child: "종료 코드 0", bash: "다음 명령 기다림" } },
+        ],
+        static: [...start,
+          { text: "커널이 ELF 헤더를 읽습니다. 정적 링크된 파일이라 `PT_INTERP`가 없습니다. 라이브러리 코드가 이미 파일 안에 들어 있어서 파일이 큽니다.", on: ["elf"], set: { elf: "PT_INTERP 없음" } },
+          { text: "커널이 bash의 메모리를 버리고 hello의 코드와 새 스택을 올립니다. 이 코드에는 libc 함수도 들어 있습니다. PID는 53 그대로입니다.", on: ["mcode", "mstack", "child"], show: ["mcode", "mstack"], set: { mcode: "hello + libc", kdo: "메모리 새로 구성", child: "프로그램 hello" } },
+          { text: "커널이 hello의 `_start`로 바로 사용자 모드에 돌아갑니다. 동적 링커도, 라이브러리 파일도 필요 없습니다.", on: ["mcode"], set: { kdo: "_start로", child: "main() 실행", mode: "사용자 모드" }, attr: user },
+          { text: "`main()`이 `write()`로 터미널에 출력합니다.", on: ["mcode", "tty"], set: { tty: "$ ./hello\nhello" } },
+          { text: "`exit(0)`으로 끝나고 bash가 종료 코드 0을 받습니다. 이 파일은 glibc 동적 링커가 없는 Alpine 같은 환경에서도 실행됩니다.", ok: ["bash"], hide: ["mcode", "mstack"], set: { childname: "자식 종료", child: "종료 코드 0", bash: "다음 명령 기다림" } },
+        ],
+        missing: [...start,
+          { text: "커널이 ELF 헤더를 읽고 `PT_INTERP`의 동적 링커를 열려고 합니다. 그런데 이 시스템에는 그 경로에 파일이 없습니다. glibc 동적 링커가 없는 시스템에서 이렇게 됩니다. musl 기반 Alpine 이미지가 대표적입니다.", on: ["elf"], bad: ["fld"], set: { elf: "PT_INTERP: /lib64/ld-linux-x86-64.so.2", fld: "ld-linux-x86-64.so.2 없음" } },
+          { text: "커널은 메모리를 바꾸기 전에 `execve()`를 ENOENT로 실패시킵니다. `./hello` 파일은 있지만, 실행에 필요한 링커 파일이 없다는 뜻입니다.", bad: ["kcall"], set: { kdo: "ENOENT로 실패", mode: "사용자 모드" }, attr: user },
+          { text: "실패한 `execve()`는 돌아오므로 자식은 아직 bash 코드를 실행합니다. bash가 오류를 출력하고 종료 코드 127로 끝납니다. Alpine의 sh는 같은 상황에서 `not found`라고 출력합니다.", bad: ["child", "tty"], set: { child: "bash 복사본, 오류 출력", tty: "$ ./hello\nbash: ./hello: cannot execute: required file not found" } },
+          { text: "부모 bash가 종료 코드 127을 받습니다. 원인은 `readelf -l ./hello`로 `PT_INTERP` 경로를 보고 그 파일이 있는지 확인하면 찾을 수 있습니다.", on: ["bash", "elf"], set: { childname: "자식 종료", child: "종료 코드 127", bash: "종료 코드 127 받음" } },
+        ],
+      };
+
+      SIM.run({
+        attr: { mode: "user" },
+        axes: [{ id: "link", label: "실행 파일 종류", options: [{ id: "dynamic", label: "동적 링크" }, { id: "static", label: "정적 링크" }, { id: "missing", label: "링커 없음" }] }],
+        scenarios,
+        footnote: "x86-64 glibc 기준입니다. arm64의 동적 링커 경로는 /lib/ld-linux-aarch64.so.1입니다. PID 52와 53은 예시입니다.",
+      });
+    })();
+  </script>
+</body>
+</html>

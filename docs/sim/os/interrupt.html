@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>인터럽트와 예외 처리 · 운영체제</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/sim.css">
+  <style>
+    .sim-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .counters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .counters .node { text-align: center; }
+    .counters b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="sim-page">
+  <div class="wrap">
+    <header class="sim-head">
+      <nav class="crumb"><a href="../../note.html?s=os&amp;ch=overview&amp;t=interrupt">인터럽트와 예외</a></nav>
+      <h1>인터럽트와 예외 처리</h1>
+    </header>
+
+    <div class="sim-card" id="sim">
+      <div class="sim-top">
+        <p class="sim-title">인터랙티브 · 무엇이 CPU를 멈추나</p>
+        <span class="badge mode" data-v="mode">사용자 모드</span>
+      </div>
+      <div id="stage">
+        <div class="lane user">
+          <span class="lane-label">실행 중인 프로세스</span>
+          <div class="node row-node" data-k="prog"><span>프로그램</span><small class="mono" data-v="prog">계산하는 중</small></div>
+        </div>
+        <div class="lane hw">
+          <span class="lane-label">하드웨어</span>
+          <div class="cols" style="--n: 3">
+            <div class="node" data-k="nic">네트워크 카드<small data-v="nic">대기</small></div>
+            <div class="node" data-k="timer">타이머<small data-v="timer">째깍</small></div>
+            <div class="node" data-k="cpu">CPU<small data-v="cpu">명령 실행</small></div>
+          </div>
+        </div>
+        <div class="lane kernel">
+          <span class="lane-label">커널</span>
+          <div class="cols">
+            <div class="node" data-k="top"><span data-v="topname">핸들러</span><small data-v="top">대기</small></div>
+            <div class="node" data-k="bottom"><span data-v="botname">나머지 처리</span><small data-v="bottom">대기</small></div>
+          </div>
+        </div>
+        <div class="counters">
+          <div class="node" data-k="ckind">종류<b data-v="kind">-</b></div>
+          <div class="node" data-k="cirq">인터럽트 수<b data-v="irq">0</b></div>
+          <div class="node" data-k="csoft">softirq 수<b data-v="soft">0</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/sim.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const base = { mode: "사용자 모드", prog: "계산하는 중", nic: "대기", timer: "째깍", cpu: "명령 실행", topname: "핸들러", top: "대기", botname: "나머지 처리", bottom: "대기", kind: "-", irq: "0", soft: "0" };
+      const user = { mode: "user" };
+      const kern = { mode: "kernel" };
+
+      const scenarios = {
+        packet: [
+          { text: "프로그램이 계산하는 중에 네트워크 카드에 패킷이 도착합니다. 프로그램과 관계없이 아무 때나 일어나는 일이라 비동기입니다.", on: ["prog", "nic"], set: { ...base, nic: "패킷 도착", kind: "비동기" }, attr: user },
+          { text: "네트워크 카드가 인터럽트 신호를 보냅니다. CPU는 지금 명령을 마친 뒤 현재 상태를 저장하고, 커널 모드로 바꿔 커널이 등록한 핸들러로 갑니다.", on: ["nic", "cpu", "cirq"], set: { cpu: "상태 저장, 핸들러로", irq: "1", mode: "커널 모드" }, attr: kern },
+          { text: "top half가 실행됩니다. 핸들러가 도는 동안 이 인터럽트가 막히므로 장치에 응답하고 나머지 일을 예약만 한 뒤 빨리 끝냅니다.", on: ["top"], set: { topname: "top half", top: "장치 응답, 처리 예약" } },
+          { text: "bottom half인 `NET_RX` softirq가 인터럽트를 켠 상태에서 패킷을 처리해 네트워크 스택으로 넘깁니다.", on: ["bottom", "csoft"], set: { botname: "NET_RX softirq", bottom: "패킷을 스택으로", soft: "1" } },
+          { text: "저장한 상태를 되살려 프로그램이 멈춘 바로 다음 명령부터 이어서 실행합니다. 프로그램은 중간에 멈췄다는 것을 모릅니다. 처리 횟수는 `/proc/interrupts`와 `/proc/softirqs`에 쌓입니다.", ok: ["prog"], set: { cpu: "다음 명령부터", mode: "사용자 모드" }, attr: user },
+        ],
+        flood: [
+          { text: "패킷이 1초에 수십만 개씩 쏟아집니다. 패킷마다 인터럽트를 받으면 CPU가 핸들러만 실행하다가 프로그램을 실행하지 못하는 livelock이 생길 수 있습니다.", on: ["nic"], set: { ...base, nic: "패킷 폭주", kind: "비동기" }, attr: user },
+          { text: "첫 패킷에서 인터럽트가 한 번 옵니다. NAPI 드라이버의 top half는 장치 인터럽트를 끄고 폴링을 예약합니다.", on: ["nic", "top", "cirq"], set: { irq: "1", topname: "top half", top: "장치 인터럽트 끔", mode: "커널 모드" }, attr: kern },
+          { text: "`NET_RX` softirq가 budget만큼씩 패킷을 꺼내 처리합니다. 장치 인터럽트가 꺼져 있으므로 패킷이 계속 와도 인터럽트 수는 늘지 않습니다.", on: ["bottom", "csoft"], set: { botname: "NET_RX softirq", bottom: "budget만큼 폴링", soft: "1" } },
+          { text: "한 번에 다 처리하지 못하면 다음 차례에 이어서 폴링합니다. 사이사이 프로그램도 CPU를 받습니다.", on: ["bottom", "prog", "csoft"], set: { soft: "4", prog: "사이사이 실행", mode: "사용자 모드" }, attr: user },
+          { text: "처리할 패킷이 남지 않으면 드라이버가 장치 인터럽트를 다시 켭니다. 패킷이 드물 때는 인터럽트, 몰릴 때는 폴링을 쓰는 방식입니다.", ok: ["nic", "prog"], set: { nic: "인터럽트 다시 켬", bottom: "대기", prog: "계산하는 중" } },
+        ],
+        timer: [
+          { text: "프로그램이 계산하는 중입니다. 커널이 부팅할 때 설정한 타이머는 정해진 간격으로 인터럽트를 보냅니다.", on: ["prog", "timer"], set: { ...base, kind: "비동기" }, attr: user },
+          { text: "타이머 인터럽트가 옵니다. CPU가 상태를 저장하고 커널의 타이머 핸들러로 갑니다. 이 인터럽트는 CPU마다 따로 옵니다.", on: ["timer", "cpu", "cirq"], set: { timer: "인터럽트", cpu: "상태 저장, 핸들러로", irq: "1", mode: "커널 모드" }, attr: kern },
+          { text: "핸들러가 시간을 갱신하고, 현재 프로세스가 CPU를 충분히 썼는지 확인합니다. 다른 프로세스에 넘겨야 하면 다시 스케줄링하라고 표시해 둡니다.", on: ["top"], set: { topname: "타이머 핸들러", top: "시간 갱신, 실행 시간 확인" } },
+          { text: "커널이 사용자 모드로 돌아가기 직전에 이 표시를 봅니다. 표시가 있으면 스케줄러가 다른 프로세스로 컨텍스트 스위칭합니다. 앞의 시분할 화면에서 본 비자발적 전환이 여기서 일어납니다.", on: ["bottom"], set: { botname: "스케줄러", bottom: "필요하면 다른 프로세스로" } },
+          { text: "넘길 필요가 없으면 같은 프로그램이 다음 명령부터 이어서 실행됩니다.", ok: ["prog"], set: { cpu: "다음 명령부터", mode: "사용자 모드" }, attr: user },
+        ],
+        fault: [
+          { text: "프로그램이 아직 물리 메모리에 올라오지 않은 페이지의 변수를 읽습니다. 실행 중인 명령이 일으키므로 예외이고, 같은 명령에서 매번 같은 시점에 일어나므로 동기입니다.", on: ["prog", "cpu"], set: { ...base, prog: "mov rax, [buf]", cpu: "주소 변환 실패", kind: "동기" }, attr: user },
+          { text: "MMU가 이 주소를 변환하지 못해 페이지 폴트 예외가 납니다. CPU가 커널 모드로 바꾸고 페이지 폴트 핸들러로 갑니다. 장치 신호가 아니므로 인터럽트 수는 늘지 않습니다.", on: ["cpu", "top"], set: { topname: "페이지 폴트 핸들러", top: "주소 확인", mode: "커널 모드" }, attr: kern },
+          { text: "핸들러가 이 주소가 프로세스가 쓸 수 있는 영역인지 확인합니다. 정상이면 물리 페이지를 할당하고 페이지 테이블을 고칩니다.", on: ["top"], set: { top: "페이지 할당, 테이블 수정" } },
+          { text: "인터럽트와 다르게, 예외를 일으킨 그 명령을 처음부터 다시 실행합니다. 이번에는 주소 변환이 성공합니다. 잘못된 주소였다면 `SIGSEGV`를 보냈을 것입니다.", ok: ["prog", "cpu"], set: { cpu: "같은 명령 다시 실행", mode: "사용자 모드" }, attr: user },
+        ],
+        div: [
+          { text: "x86-64에서 프로그램이 정수를 0으로 나누는 명령을 실행합니다. 이것도 실행 중인 명령이 일으키는 동기 예외입니다.", on: ["prog", "cpu"], set: { ...base, prog: "idiv ecx  ; ecx = 0", cpu: "0으로 나누기", kind: "동기" }, attr: user },
+          { text: "CPU가 나누기 오류 예외(#DE)를 일으키고 커널의 예외 핸들러로 갑니다.", on: ["cpu", "top"], bad: ["cpu"], set: { topname: "예외 핸들러", top: "나누기 오류", mode: "커널 모드" }, attr: kern },
+          { text: "다시 실행해도 결과가 같으므로 커널은 고칠 수 없습니다. 이 프로세스에 `SIGFPE`를 보냅니다.", on: ["top"], set: { top: "SIGFPE 보냄" } },
+          { text: "처리기가 없으면 프로세스가 종료되고, 셸은 종료 코드 136(128 + 8)을 봅니다. arm64는 정수를 0으로 나눠도 예외 없이 0을 돌려주므로 이 흐름이 없습니다.", bad: ["prog"], set: { prog: "SIGFPE로 종료", cpu: "다음 프로세스 실행", mode: "사용자 모드" }, attr: user },
+        ],
+      };
+
+      SIM.run({
+        attr: { mode: "user" },
+        axes: [{
+          id: "event", label: "일어난 사건", grid: true,
+          options: [
+            { id: "packet", label: "패킷 도착" }, { id: "flood", label: "패킷 폭주" }, { id: "timer", label: "타이머" },
+            { id: "fault", label: "페이지 폴트" }, { id: "div", label: "0으로 나누기" },
+          ],
+        }],
+        scenarios,
+        footnote: "Linux 기준이며 처리 과정을 줄여서 보여 줍니다. 예외 이름은 x86-64 기준입니다.",
+      });
+    })();
+  </script>
+</body>
+</html>
