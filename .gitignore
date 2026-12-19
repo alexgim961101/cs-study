@@ -1,0 +1,29 @@
+# macOS
+.DS_Store
+
+# 편집기
+.vscode/
+.idea/
+*.swp
+
+# 비밀 정보: API 키는 .env에만 둡니다
+.env
+.env.*
+!.env.example
+
+# 실습 빌드 결과물
+*.out
+*.o
+*.pcap
+
+# Node
+node_modules/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# 로컬에서 모은 사이트 파일
+_site/
