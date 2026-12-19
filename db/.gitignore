@@ -1,0 +1,10 @@
+# macOS
+.DS_Store
+
+# 편집기
+.vscode/
+.idea/
+*.swp
+
+# 실습 데이터
+lab-env/.env

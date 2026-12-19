@@ -1,0 +1,26 @@
+# 실습 환경
+
+MySQL, PostgreSQL, Redis를 Docker Compose로 실행합니다. 포트는 `127.0.0.1`에만 열어서 같은 네트워크의 다른 기기에서 접속할 수 없게 했습니다.
+
+## 실행
+
+```bash
+docker compose -f lab-env/compose.yaml up -d
+```
+
+## 접속
+
+```bash
+docker compose -f lab-env/compose.yaml exec mysql mysql -uroot -plab lab
+docker compose -f lab-env/compose.yaml exec postgres psql -U postgres lab
+docker compose -f lab-env/compose.yaml exec redis redis-cli
+```
+
+동시성 실습은 터미널 두 개에서 각각 접속해서 세션을 나눕니다.
+
+## 정리
+
+```bash
+docker compose -f lab-env/compose.yaml down        # 컨테이너만 지웁니다
+docker compose -f lab-env/compose.yaml down -v     # 데이터 볼륨까지 지웁니다
+```

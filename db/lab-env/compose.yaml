@@ -1,0 +1,30 @@
+# 실습 전용 DB입니다. 비밀번호는 로컬 실습용이며 외부에 노출하지 않습니다.
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: lab
+      MYSQL_DATABASE: lab
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: lab
+      POSTGRES_DB: lab
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+
+  redis:
+    image: redis:8
+    ports:
+      - "127.0.0.1:6379:6379"
+
+volumes:
+  mysql-data:
+  postgres-data:
