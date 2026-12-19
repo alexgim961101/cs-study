@@ -1,0 +1,55 @@
+// 01. 운영체제 개요 문제 데이터입니다. 형식은 CLAUDE.md의 "문제 데이터" 절을 따릅니다.
+QUIZ.register("overview", {
+  topics: {
+    "os-role": "운영체제의 역할",
+    "kernel-structure": "커널 구조와 커널 모듈",
+    "user-kernel-mode": "사용자 모드와 커널 모드",
+    "interrupt": "인터럽트와 예외",
+    "system-call": "시스템 콜",
+    "program-execution": "프로그램 실행 과정",
+  },
+  questions: [
+    {
+      id: "overview-001",
+      topic: "system-call",
+      type: "ox",
+      q: "프로세스가 시스템 콜을 호출하면 CPU는 사용자 모드에서 커널 모드로 전환된다.",
+      answer: true,
+      explain: "시스템 콜은 트랩 명령으로 커널에 진입합니다. 이때 CPU의 실행 모드가 커널 모드로 바뀌고, 처리가 끝나면 사용자 모드로 돌아옵니다.",
+    },
+    {
+      id: "overview-002",
+      topic: "system-call",
+      type: "ox",
+      q: "C 언어의 `printf()`는 시스템 콜이다.",
+      answer: false,
+      explain: "`printf()`는 C 라이브러리 함수입니다. 출력할 내용을 버퍼에 모은 뒤, 내부에서 `write()` 시스템 콜을 호출해 출력합니다.",
+    },
+    {
+      id: "overview-003",
+      topic: "system-call",
+      type: "short",
+      q: "Linux에서 프로세스가 호출하는 시스템 콜을 추적하는 명령어는?",
+      answer: ["strace"],
+      explain: "`strace ls`처럼 실행하면 ls가 호출하는 시스템 콜과 반환값을 볼 수 있습니다.",
+    },
+    {
+      id: "overview-004",
+      topic: "user-kernel-mode",
+      type: "choice",
+      q: "다음 중 사용자 모드에서 직접 실행할 수 없는 작업은?",
+      choices: ["산술 연산", "자기 스택에 값 저장", "인터럽트 비활성화", "함수 호출"],
+      answer: 2,
+      explain: "인터럽트 비활성화는 특권 명령입니다. 특권 명령은 커널 모드에서만 실행할 수 있고, 사용자 모드에서 실행하면 예외가 발생합니다.",
+    },
+    {
+      id: "overview-005",
+      topic: "interrupt",
+      type: "choice",
+      q: "다음 중 예외(exception)에 해당하는 것은?",
+      choices: ["키보드 입력", "타이머 만료", "0으로 나누기", "디스크 I/O 완료"],
+      answer: 2,
+      explain: "0으로 나누기는 실행 중인 명령어가 일으키는 동기적 사건이므로 예외입니다. 나머지는 외부 장치가 보내는 하드웨어 인터럽트입니다.",
+    },
+  ],
+});
