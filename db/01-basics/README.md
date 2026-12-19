@@ -8,10 +8,10 @@
 
 | 순서 | 소주제 | 파일 | 우선 | 상태 |
 |---|---|---|---|---|
-| 1 | DBMS를 쓰는 이유 | `why-dbms.md` |  | 예정 |
-| 2 | 관계형 모델 | `relational-model.md` |  | 예정 |
-| 3 | 키(기본키, 후보키, 외래키) | `keys.md` | O | 예정 |
-| 4 | 무결성 제약 조건 | `integrity.md` |  | 예정 |
-| 5 | DDL, DML, DCL | `sql-categories.md` |  | 예정 |
+| 1 | [DBMS를 쓰는 이유](why-dbms.md) | `why-dbms.md` |  | 정리 완료 |
+| 2 | [관계형 모델](relational-model.md) | `relational-model.md` |  | 정리 완료 |
+| 3 | [키(기본키, 후보키, 외래키)](keys.md) | `keys.md` | O | 정리 완료 |
+| 4 | [무결성 제약 조건](integrity.md) | `integrity.md` |  | 정리 완료 |
+| 5 | [DDL, DML, DCL](sql-categories.md) | `sql-categories.md` |  | 정리 완료 |
 
 우선 표시는 자주 다루는 핵심 주제입니다. 상태는 `예정`, `정리 완료`, `복습 필요` 중 하나입니다.
