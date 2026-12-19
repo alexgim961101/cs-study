@@ -1,11 +1,14 @@
 // 장별 문제 풀이 페이지입니다. quiz.html?ch=<장 id> 형식으로 엽니다.
+// 노트 화면에서 열 때는 &topic=<소주제 slug>가 붙고, 그 소주제가 미리 선택됩니다.
 (function () {
   "use strict";
 
   const $ = (id) => document.getElementById(id);
   const cfg = QUIZ.getConfig();
-  const chapterId = new URLSearchParams(window.location.search).get("ch");
+  const params = new URLSearchParams(window.location.search);
+  const chapterId = params.get("ch");
   const chapter = chapterId ? QUIZ.getChapter(chapterId) : null;
+  const topicParam = params.get("topic");
 
   let bank = null;
   let mode = "all";
@@ -20,6 +23,10 @@
   document.title = `${chapter.no}. ${chapter.title} · ${cfg.title} 문제집`;
   $("chapter-no").textContent = `${cfg.title} · ${chapter.no}장`;
   $("chapter-title").textContent = chapter.title;
+  if (STUDY.canFetch()) {
+    $("back").textContent = `${chapter.no}. ${chapter.title}`;
+    $("back").href = STUDY.noteUrl(chapter.id);
+  }
 
   QUIZ.loadChapter(chapter.id).then((loaded) => {
     bank = loaded;
@@ -59,6 +66,13 @@
       if (q.topic && !topics.includes(q.topic)) topics.push(q.topic);
     });
     topics.forEach((t) => select.appendChild(new Option(topicName(t), t)));
+    if (topicParam && topics.includes(topicParam)) {
+      select.value = topicParam;
+      if (STUDY.canFetch()) {
+        $("back-note").href = STUDY.noteUrl(chapter.id, topicParam);
+        $("back-note").hidden = false;
+      }
+    }
 
     bindSegmented("mode", (value) => {
       mode = value;
