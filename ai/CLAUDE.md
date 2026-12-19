@@ -27,13 +27,15 @@ AI 엔지니어링 공부 내용을 학습 노트, 질문, 문제집으로 정�
 - **API 키를 커밋하지 마십시오. public repo에 올라간 키는 즉시 유출된 것으로 봐야 합니다.** 키는 `.env`에 두고, `.gitignore`가 `.env`를 제외합니다. 필요한 변수 이름만 `.env.example`에 적어 커밋합니다.
 - 작은 개념 실습은 장 폴더의 `labs/<실습 이름>/`에 둡니다.
 
-## 인터랙티브 문제집
+## 학습 사이트
 
-- 웹 UI는 `docs/`에 두고 GitHub Pages로 배포합니다.
-- 문제는 데이터 파일로, 화면은 공통 렌더러로 분리합니다.
-- 빌드 도구 없이 HTML과 JavaScript만 씁니다. 파일을 직접 열어도 동작해야 합니다.
-- 풀이 기록은 브라우저 localStorage에 저장합니다.
-- 문제집 렌더러(`docs/assets/`, `docs/index.html`, `docs/quiz.html`)는 OS repo와 같은 코드입니다. 렌더러를 고치면 다른 과목 repo에도 같은 변경을 반영합니다.
+- GitHub Pages로 노트와 문제를 함께 제공합니다. 주로 휴대폰에서 짧게(소주제 하나에 5~10분) 읽는다고 보고 화면을 만듭니다.
+- 화면 파일은 `docs/`에 둡니다. 배포는 `.github/workflows/pages.yml`이 맡습니다. 이 workflow는 `docs/`와 장 폴더의 md, `images/`를 `_site/`에 모으기만 하고 내용은 바꾸지 않습니다. 노트는 `_site/notes/<장 폴더>/`에 놓이고, `note.html`이 브라우저에서 md를 그립니다.
+- 빌드 도구를 쓰지 않습니다. HTML, CSS, JavaScript만 쓰고, 외부 라이브러리는 `docs/assets/vendor/`에 버전을 고정해 둡니다(현재 marked).
+- 문제 풀기는 파일을 직접 열어도 동작해야 합니다. 노트 화면은 md 파일을 읽어야 하므로 웹 서버가 필요합니다. 로컬에서는 repo 루트에서 `python3 -m http.server`를 실행하고 `http://localhost:8000/docs/`를 엽니다.
+- 풀이 기록과 읽은 노트 기록은 브라우저 localStorage에, 오프라인용 사본은 서비스 워커(`docs/sw.js`) 캐시에 저장합니다.
+- 노트 그림은 mermaid 대신 `<장 폴더>/images/`의 SVG 파일로 만듭니다. mermaid 라이브러리는 휴대폰 데이터에 비해 무겁습니다.
+- 공통 렌더러(`docs/assets/`의 js와 css, `docs/assets/vendor/`, `docs/index.html`, `docs/note.html`, `docs/quiz.html`, `docs/sw.js`, `.github/workflows/pages.yml`)는 다섯 과목 repo(OS, Network, DB, DesignPattern, AI)에 같은 코드로 들어 있습니다. 렌더러를 고치면 다른 과목 repo에도 같은 변경을 반영합니다. `docs/data/`, `docs/manifest.webmanifest`, 아이콘 PNG는 repo마다 다릅니다.
 
 ## 구조
 
