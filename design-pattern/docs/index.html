@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>문제집</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">CS 공부</p>
+      <h1 id="title">문제집</h1>
+      <p class="lead">장별로 개념을 확인하는 문제입니다. 풀이 기록은 이 브라우저에만 저장됩니다.</p>
+      <div class="summary" id="summary"></div>
+    </header>
+
+    <p class="notice" id="storage-notice" hidden>이 브라우저에서는 풀이 기록을 저장할 수 없습니다. 기록은 페이지를 닫으면 사라집니다.</p>
+
+    <main id="chapters" aria-busy="true"></main>
+
+    <section class="part" id="sims" hidden>
+      <h2>시뮬레이터</h2>
+      <ul class="sim-list" id="sim-list"></ul>
+    </section>
+
+    <footer class="page-foot">
+      <a id="repo-link" href="#">GitHub에서 노트 보기</a>
+      <button type="button" class="link-button" id="reset">풀이 기록 초기화</button>
+    </footer>
+  </div>
+
+  <script src="assets/core.js"></script>
+  <script src="data/chapters.js"></script>
+  <script src="assets/home.js"></script>
+</body>
+</html>

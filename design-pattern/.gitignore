@@ -1,0 +1,10 @@
+# macOS
+.DS_Store
+
+# 편집기
+.vscode/
+.idea/
+*.swp
+
+# Node
+node_modules/
