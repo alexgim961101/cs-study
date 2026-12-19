@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 444" width="360" height="444" role="img" aria-labelledby="t">
+  <title id="t">다른 서브넷으로 갈 때 스위치와 라우터가 프레임을 다루는 방식</title>
+  <style>
+    text { font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 14px; fill: #1d2126; }
+    .c { text-anchor: middle; }
+    .a { fill: #2b6a58; font-weight: bold; }
+    .b { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .h { fill: #2b6a58; fill-opacity: 0.15; stroke: #2b6a58; stroke-width: 2; }
+    .l { stroke: #5e646c; stroke-width: 1.5; }
+    .p { fill: #5e646c; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e7e7e3; }
+      .a { fill: #79c2a9; }
+      .b { stroke: #9ba1a8; }
+      .h { fill: #79c2a9; stroke: #79c2a9; }
+      .l { stroke: #9ba1a8; }
+      .p { fill: #9ba1a8; }
+    }
+  </style>
+
+  <rect class="b" x="20" y="10" width="320" height="40" rx="6"/>
+  <text class="c" x="180" y="35">서버 A (10.0.1.10)</text>
+
+  <line class="l" x1="60" y1="50" x2="60" y2="98"/>
+  <polygon class="p" points="54,96 66,96 60,106"/>
+  <text x="76" y="74">목적지 MAC: 라우터</text>
+  <text x="76" y="94">목적지 IP: 서버 B</text>
+
+  <rect class="b" x="20" y="106" width="320" height="40" rx="6"/>
+  <text class="c" x="180" y="131">스위치: MAC을 보고 전달</text>
+
+  <line class="l" x1="60" y1="146" x2="60" y2="194"/>
+  <polygon class="p" points="54,192 66,192 60,202"/>
+  <text x="76" y="170">목적지 MAC: 라우터</text>
+  <text x="76" y="190">목적지 IP: 서버 B</text>
+
+  <rect class="h" x="20" y="202" width="320" height="40" rx="6"/>
+  <text class="c" x="180" y="227">라우터: IP를 보고 L2 헤더 교체</text>
+
+  <line class="l" x1="60" y1="242" x2="60" y2="290"/>
+  <polygon class="p" points="54,288 66,288 60,298"/>
+  <text class="a" x="76" y="266">목적지 MAC: 서버 B</text>
+  <text x="76" y="286">목적지 IP: 서버 B</text>
+
+  <rect class="b" x="20" y="298" width="320" height="40" rx="6"/>
+  <text class="c" x="180" y="323">스위치: MAC을 보고 전달</text>
+
+  <line class="l" x1="60" y1="338" x2="60" y2="386"/>
+  <polygon class="p" points="54,384 66,384 60,394"/>
+  <text class="a" x="76" y="362">목적지 MAC: 서버 B</text>
+  <text x="76" y="382">목적지 IP: 서버 B</text>
+
+  <rect class="b" x="20" y="394" width="320" height="40" rx="6"/>
+  <text class="c" x="180" y="419">서버 B (10.0.2.20)</text>
+</svg>

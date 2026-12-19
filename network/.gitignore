@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# 편집기
+.vscode/
+.idea/
+*.swp
+
+# 실습 결과물
+*.pcap
+*.out
+
+# 로컬에서 모은 사이트 파일
+_site/

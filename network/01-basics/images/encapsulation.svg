@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 314" width="360" height="314" role="img" aria-labelledby="t">
+  <title id="t">계층을 내려갈 때마다 헤더가 하나씩 붙는 모습</title>
+  <style>
+    text { font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 14px; fill: #1d2126; }
+    .c { text-anchor: middle; }
+    .s { fill: #5e646c; }
+    .b { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .h { fill: #2b6a58; fill-opacity: 0.15; stroke: #2b6a58; stroke-width: 2; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e7e7e3; }
+      .s { fill: #9ba1a8; }
+      .b { stroke: #9ba1a8; }
+      .h { fill: #79c2a9; stroke: #79c2a9; }
+    }
+  </style>
+
+  <text x="10" y="24">응용 계층: 메시지</text>
+  <rect class="b" x="178" y="34" width="112" height="32"/>
+  <text class="c" x="234" y="55">데이터</text>
+
+  <text x="10" y="96">전송 계층: 세그먼트</text>
+  <rect class="h" x="126" y="106" width="52" height="32"/>
+  <rect class="b" x="178" y="106" width="112" height="32"/>
+  <text class="c" x="152" y="127">TCP</text>
+  <text class="c" x="234" y="127">데이터</text>
+
+  <text x="10" y="168">인터넷 계층: 패킷</text>
+  <rect class="h" x="74" y="178" width="52" height="32"/>
+  <rect class="b" x="126" y="178" width="52" height="32"/>
+  <rect class="b" x="178" y="178" width="112" height="32"/>
+  <text class="c" x="100" y="199">IP</text>
+  <text class="c" x="152" y="199">TCP</text>
+  <text class="c" x="234" y="199">데이터</text>
+
+  <text x="10" y="240">링크 계층: 프레임</text>
+  <rect class="h" x="10" y="250" width="64" height="32"/>
+  <rect class="b" x="74" y="250" width="52" height="32"/>
+  <rect class="b" x="126" y="250" width="52" height="32"/>
+  <rect class="b" x="178" y="250" width="112" height="32"/>
+  <rect class="h" x="290" y="250" width="52" height="32"/>
+  <text class="c" x="42" y="271">이더넷</text>
+  <text class="c" x="100" y="271">IP</text>
+  <text class="c" x="152" y="271">TCP</text>
+  <text class="c" x="234" y="271">데이터</text>
+  <text class="c" x="316" y="271">FCS</text>
+
+  <text class="c s" x="42" y="304">14B</text>
+  <text class="c s" x="100" y="304">20B</text>
+  <text class="c s" x="152" y="304">20B</text>
+  <text class="c s" x="316" y="304">4B</text>
+</svg>

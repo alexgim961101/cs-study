@@ -1,0 +1,46 @@
+# 학습 사이트(docs/)와 장 폴더의 노트를 함께 GitHub Pages에 배포합니다.
+# 내용을 변환하지 않고 파일만 모읍니다. 노트는 _site/notes/<장 폴더>/에 놓이고, note.html이 브라우저에서 md를 그립니다.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 배포 도중에 끊으면 사이트가 중간 상태로 남을 수 있어서, 진행 중인 배포는 끝까지 둡니다.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: 사이트 파일 모으기
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp -R docs/. _site/
+          for dir in [0-9][0-9]-*/; do
+            dir="${dir%/}"
+            mkdir -p "_site/notes/$dir"
+            find "$dir" -maxdepth 1 -type f -name '*.md' -exec cp {} "_site/notes/$dir/" \;
+            if [ -d "$dir/images" ]; then cp -R "$dir/images" "_site/notes/$dir/"; fi
+          done
+          echo "노트 파일 수: $(find _site/notes -name '*.md' | wc -l)"
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5
