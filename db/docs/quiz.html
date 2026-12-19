@@ -2,13 +2,17 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f6f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15171a" media="(prefers-color-scheme: dark)">
   <title>문제 풀기</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
   <div class="wrap">
-    <nav class="crumb"><a href="index.html">문제집 목록</a></nav>
+    <nav class="crumb"><a id="back" href="index.html">목록</a></nav>
 
     <header class="page-head">
       <p class="eyebrow" id="chapter-no"></p>
@@ -64,6 +68,7 @@
       <div class="actions">
         <button type="button" class="primary" id="retry-wrong">틀린 문제 다시 풀기</button>
         <button type="button" class="secondary" id="restart">범위 다시 고르기</button>
+        <a class="secondary" id="back-note" href="#" hidden>노트로 돌아가기</a>
       </div>
     </section>
 
@@ -72,6 +77,8 @@
 
   <script src="assets/core.js"></script>
   <script src="data/chapters.js"></script>
+  <script src="assets/study.js"></script>
   <script src="assets/quiz.js"></script>
+  <script src="assets/pwa.js"></script>
 </body>
 </html>
