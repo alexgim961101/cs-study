@@ -2,7 +2,7 @@
 
 객체 사이에 책임을 나누고 협력하는 방식을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/DesignPattern/quiz.html?ch=behavioral)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=design-pattern&ch=behavioral)
 
 ## 소주제
 

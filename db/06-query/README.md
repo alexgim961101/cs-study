@@ -2,7 +2,7 @@
 
 쿼리가 실행되는 과정과 느린 쿼리를 개선하는 방법을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/DB/quiz.html?ch=query)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=db&ch=query)
 
 ## 소주제
 

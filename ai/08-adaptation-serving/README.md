@@ -2,7 +2,7 @@
 
 모델을 목적에 맞게 조정하는 방법과 직접 서빙할 때의 고려 사항을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/AI/quiz.html?ch=adaptation-serving)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=ai&ch=adaptation-serving)
 
 ## 소주제
 

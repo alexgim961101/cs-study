@@ -2,7 +2,7 @@
 
 같은 네트워크 안에서 프레임을 전달하는 방법을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/Network/quiz.html?ch=link)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=network&ch=link)
 
 ## 소주제
 

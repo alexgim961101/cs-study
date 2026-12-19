@@ -2,7 +2,7 @@
 
 파일과 디렉토리의 구조, 파일 시스템의 구현과 일관성 유지 방법을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/OS/quiz.html?ch=file-system)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=os&ch=file-system)
 
 ## 소주제
 

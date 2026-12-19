@@ -2,7 +2,7 @@
 
 물리 메모리보다 큰 주소 공간을 제공하는 방법과 그 비용을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/OS/quiz.html?ch=virtual-memory)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=os&ch=virtual-memory)
 
 ## 소주제
 

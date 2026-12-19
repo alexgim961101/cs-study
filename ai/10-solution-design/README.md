@@ -2,7 +2,7 @@
 
 모호한 요구를 구체적인 문제로 바꾸고, 기존 시스템에 연결하는 방법을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/AI/quiz.html?ch=solution-design)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=ai&ch=solution-design)
 
 ## 소주제
 

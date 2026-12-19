@@ -2,7 +2,7 @@
 
 프로세스가 생성되고 종료되는 과정과, 프로세스끼리 통신하는 방법을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/OS/quiz.html?ch=process)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=os&ch=process)
 
 ## 소주제
 

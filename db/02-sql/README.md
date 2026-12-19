@@ -2,7 +2,7 @@
 
 자주 쓰는 SQL 구문과 실행 순서를 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/DB/quiz.html?ch=sql)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=db&ch=sql)
 
 ## 소주제
 

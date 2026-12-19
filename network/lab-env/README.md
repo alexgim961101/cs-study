@@ -4,7 +4,7 @@ macOS에는 network namespace, iptables, conntrack이 없습니다. 이 기능�
 
 ## Docker로 실행하기
 
-repo 루트에서 이미지를 빌드합니다.
+`network/` 폴더에서 이미지를 빌드합니다. 아래 `docker run` 명령도 같은 폴더에서 실행합니다.
 
 ```bash
 docker build -t net-lab lab-env

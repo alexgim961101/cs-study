@@ -2,7 +2,7 @@
 
 데이터베이스를 쓰는 이유와 관계형 모델의 기본 개념을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/DB/quiz.html?ch=basics)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=db&ch=basics)
 
 ## 소주제
 

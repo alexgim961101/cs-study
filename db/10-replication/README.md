@@ -2,7 +2,7 @@
 
 데이터베이스를 여러 서버로 늘리는 방법과 그 비용을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/DB/quiz.html?ch=replication)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=db&ch=replication)
 
 ## 소주제
 

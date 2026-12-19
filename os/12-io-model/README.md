@@ -2,7 +2,7 @@
 
 애플리케이션이 I/O를 기다리는 방식과, 많은 연결을 효율적으로 처리하는 방법을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/OS/quiz.html?ch=io-model)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=os&ch=io-model)
 
 ## 소주제
 

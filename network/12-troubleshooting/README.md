@@ -2,7 +2,7 @@
 
 네트워크 문제를 관측하고 원인을 좁혀 가는 방법을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/Network/quiz.html?ch=troubleshooting)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=network&ch=troubleshooting)
 
 ## 소주제
 

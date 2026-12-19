@@ -2,7 +2,7 @@
 
 프로세스 사이에서 데이터를 신뢰성 있게, 또는 빠르게 전달하는 방법을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/Network/quiz.html?ch=transport)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=network&ch=transport)
 
 ## 소주제
 

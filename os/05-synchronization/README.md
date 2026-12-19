@@ -2,7 +2,7 @@
 
 여러 실행 흐름이 공유 자원에 안전하게 접근하는 방법을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/OS/quiz.html?ch=synchronization)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=os&ch=synchronization)
 
 ## 소주제
 

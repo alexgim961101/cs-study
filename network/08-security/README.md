@@ -2,7 +2,7 @@
 
 통신을 암호화하는 방법과 웹에서 자주 만나는 보안 문제를 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/Network/quiz.html?ch=security)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=network&ch=security)
 
 ## 소주제
 

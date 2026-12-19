@@ -2,7 +2,7 @@
 
 LLM이 텍스트를 처리하고 생성하는 원리와 그 한계를 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/AI/quiz.html?ch=llm-basics)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=ai&ch=llm-basics)
 
 ## 소주제
 

@@ -2,7 +2,7 @@
 
 Linux 서버에서 메모리 사용량을 읽는 방법과, 메모리가 부족할 때의 동작을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/OS/quiz.html?ch=linux-memory)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=os&ch=linux-memory)
 
 ## 소주제
 

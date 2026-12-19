@@ -2,7 +2,7 @@
 
 조회를 빠르게 하는 인덱스의 구조와 설계 방법을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/DB/quiz.html?ch=index)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=db&ch=index)
 
 ## 소주제
 

@@ -2,7 +2,7 @@
 
 서버가 켜지는 과정과, 서비스와 커널 설정을 관리하는 방법을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/OS/quiz.html?ch=boot-service)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=os&ch=boot-service)
 
 ## 소주제
 

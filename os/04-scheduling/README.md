@@ -2,7 +2,7 @@
 
 CPU를 어느 작업에 언제 줄지 정하는 정책과 Linux의 실제 스케줄러를 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/OS/quiz.html?ch=scheduling)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=os&ch=scheduling)
 
 ## 소주제
 

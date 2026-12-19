@@ -2,7 +2,7 @@
 
 모델이 도구를 호출하며 여러 단계를 수행하는 구조를 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/AI/quiz.html?ch=agent)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=ai&ch=agent)
 
 ## 소주제
 

@@ -2,7 +2,7 @@
 
 LLM 시스템을 비용과 지연, 안정성 관점에서 운영하는 방법을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/AI/quiz.html?ch=llmops)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=ai&ch=llmops)
 
 ## 소주제
 

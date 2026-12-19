@@ -2,7 +2,7 @@
 
 여러 작업을 하나로 묶어 안전하게 실행하는 방법을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/DB/quiz.html?ch=transaction)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=db&ch=transaction)
 
 ## 소주제
 

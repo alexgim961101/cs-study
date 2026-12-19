@@ -2,7 +2,7 @@
 
 스레드의 구조와 실행 모델, 실행 흐름을 바꾸는 비용을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/OS/quiz.html?ch=thread)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=os&ch=thread)
 
 ## 소주제
 

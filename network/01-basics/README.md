@@ -2,7 +2,7 @@
 
 네트워크를 계층으로 나누는 이유와, 성능을 결정하는 기본 지표를 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/Network/quiz.html?ch=basics)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=network&ch=basics)
 
 ## 소주제
 

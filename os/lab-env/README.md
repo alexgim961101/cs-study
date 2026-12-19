@@ -4,14 +4,14 @@ macOS에는 `/proc`, epoll, namespace, cgroup이 없습니다. 이 기능을 쓰
 
 ## Docker로 실행하기
 
-repo 루트에서 아래 명령을 실행합니다.
+`os/` 폴더에서 아래 명령을 실행합니다.
 
 ```bash
 docker build -t os-lab lab-env
 docker run --rm -it --cap-add SYS_PTRACE -v "$PWD":/work os-lab
 ```
 
-- repo 전체가 컨테이너의 `/work`에 연결됩니다. 컨테이너 안에서 바꾼 파일은 macOS에도 그대로 남습니다.
+- `os/` 폴더가 컨테이너의 `/work`에 연결됩니다. 컨테이너 안에서 바꾼 파일은 macOS에도 그대로 남습니다.
 - `--cap-add SYS_PTRACE`는 `strace -p`로 다른 프로세스를 추적할 때 필요합니다.
 - C 실습은 `gcc main.c -o main.out`처럼 `.out` 확장자로 빌드합니다. `.gitignore`가 실행 파일을 제외합니다.
 

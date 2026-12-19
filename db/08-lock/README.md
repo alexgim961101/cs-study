@@ -2,7 +2,7 @@
 
 동시에 같은 데이터를 바꿀 때 쓰는 락과 그 문제를 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/DB/quiz.html?ch=lock)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=db&ch=lock)
 
 ## 소주제
 

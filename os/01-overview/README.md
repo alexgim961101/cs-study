@@ -2,7 +2,7 @@
 
 운영체제가 하는 일과, 프로그램이 커널에 일을 요청하는 방법을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/OS/quiz.html?ch=overview)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=os&ch=overview)
 
 ## 소주제
 

@@ -2,7 +2,7 @@
 
 패턴을 이해하는 데 필요한 객체지향의 핵심 개념을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/DesignPattern/quiz.html?ch=oop)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=design-pattern&ch=oop)
 
 ## 소주제
 

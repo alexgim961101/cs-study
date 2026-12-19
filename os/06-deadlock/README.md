@@ -2,7 +2,7 @@
 
 자원을 서로 기다리다 모두 멈추는 상황과 그 처리 방법을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/OS/quiz.html?ch=deadlock)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=os&ch=deadlock)
 
 ## 소주제
 

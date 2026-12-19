@@ -2,7 +2,7 @@
 
 요구사항을 테이블 구조로 옮기는 방법과 정규화를 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/DB/quiz.html?ch=modeling)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=db&ch=modeling)
 
 ## 소주제
 

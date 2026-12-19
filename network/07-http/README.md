@@ -2,7 +2,7 @@
 
 웹의 기본 프로토콜인 HTTP의 의미와 버전별 차이를 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/Network/quiz.html?ch=http)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=network&ch=http)
 
 ## 소주제
 

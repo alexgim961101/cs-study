@@ -2,7 +2,7 @@
 
 Linux 서버에서 네트워크를 설정하고 패킷이 지나가는 경로를 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/Network/quiz.html?ch=linux-net)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=network&ch=linux-net)
 
 ## 소주제
 

@@ -2,7 +2,7 @@
 
 여러 노드에 나뉜 데이터의 일관성을 다루는 이론과 방법을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/DB/quiz.html?ch=distributed)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=db&ch=distributed)
 
 ## 소주제
 

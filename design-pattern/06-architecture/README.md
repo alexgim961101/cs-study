@@ -2,7 +2,7 @@
 
 애플리케이션 전체의 구조를 나누는 방법을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/DesignPattern/quiz.html?ch=architecture)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=design-pattern&ch=architecture)
 
 ## 소주제
 

@@ -2,7 +2,7 @@
 
 변경에 강한 코드를 만드는 설계 원칙을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/DesignPattern/quiz.html?ch=principles)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=design-pattern&ch=principles)
 
 ## 소주제
 

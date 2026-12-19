@@ -2,7 +2,7 @@
 
 관계형이 아닌 저장소와 캐시를 언제, 어떻게 쓰는지 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/DB/quiz.html?ch=nosql-cache)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=db&ch=nosql-cache)
 
 ## 소주제
 

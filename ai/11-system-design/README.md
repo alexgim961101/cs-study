@@ -2,7 +2,7 @@
 
 LLM 시스템을 요구사항, 구조, 평가, 운영 순서로 설계하는 연습을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/AI/quiz.html?ch=system-design)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=ai&ch=system-design)
 
 ## 소주제
 

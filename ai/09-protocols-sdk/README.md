@@ -2,7 +2,7 @@
 
 에이전트를 만들 때 쓰는 프로토콜과 SDK를 다룹니다. 노트마다 버전과 확인일을 적습니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/AI/quiz.html?ch=protocols-sdk)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=ai&ch=protocols-sdk)
 
 ## 소주제
 

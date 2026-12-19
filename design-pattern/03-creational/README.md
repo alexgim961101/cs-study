@@ -2,7 +2,7 @@
 
 객체를 만드는 과정을 감추고 유연하게 바꿀 수 있게 하는 패턴을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/DesignPattern/quiz.html?ch=creational)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=design-pattern&ch=creational)
 
 ## 소주제
 

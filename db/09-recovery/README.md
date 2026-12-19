@@ -2,7 +2,7 @@
 
 장애가 나도 커밋한 데이터를 잃지 않는 방법을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/DB/quiz.html?ch=recovery)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=db&ch=recovery)
 
 ## 소주제
 

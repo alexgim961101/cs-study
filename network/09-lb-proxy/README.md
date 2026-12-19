@@ -2,7 +2,7 @@
 
 트래픽을 여러 서버에 나누고 앞단에서 처리하는 구성 요소를 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/Network/quiz.html?ch=lb-proxy)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=network&ch=lb-proxy)
 
 ## 소주제
 

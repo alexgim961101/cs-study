@@ -2,7 +2,7 @@
 
 데이터가 디스크와 메모리에 저장되는 방식을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/DB/quiz.html?ch=storage)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=db&ch=storage)
 
 ## 소주제
 

@@ -2,7 +2,7 @@
 
 애플리케이션이 연결을 만들고 유지하고 정리하는 방법을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/Network/quiz.html?ch=socket)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=network&ch=socket)
 
 ## 소주제
 

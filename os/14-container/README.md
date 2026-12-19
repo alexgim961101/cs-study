@@ -2,7 +2,7 @@
 
 가상 머신과 컨테이너의 차이, 컨테이너를 만드는 커널 기능을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/OS/quiz.html?ch=container)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=os&ch=container)
 
 ## 소주제
 

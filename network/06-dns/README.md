@@ -2,7 +2,7 @@
 
 도메인 이름을 IP 주소로 바꾸는 구조와 운영 방법을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/Network/quiz.html?ch=dns)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=network&ch=dns)
 
 ## 소주제
 

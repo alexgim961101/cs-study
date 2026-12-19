@@ -4,6 +4,8 @@ MySQL, PostgreSQL, Redis를 Docker Compose로 실행합니다. 포트는 `127.0.
 
 ## 실행
 
+아래 명령은 모두 `db/` 폴더에서 실행합니다.
+
 ```bash
 docker compose -f lab-env/compose.yaml up -d --wait
 ```

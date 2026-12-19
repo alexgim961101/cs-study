@@ -2,7 +2,7 @@
 
 LLM과 에이전트를 공격하는 방법과 피해를 줄이는 설계를 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/AI/quiz.html?ch=security)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=ai&ch=security)
 
 ## 소주제
 

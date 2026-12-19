@@ -2,7 +2,7 @@
 
 서버 성능을 관측하는 방법과, 자주 만나는 장애를 분석하는 방법을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/OS/quiz.html?ch=performance)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=os&ch=performance)
 
 ## 소주제
 

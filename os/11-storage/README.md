@@ -2,7 +2,7 @@
 
 I/O 장치와 저장장치의 동작, 데이터를 디스크에 안전하게 쓰는 방법을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/OS/quiz.html?ch=storage)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=os&ch=storage)
 
 ## 소주제
 

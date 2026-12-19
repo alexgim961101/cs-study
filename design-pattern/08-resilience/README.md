@@ -2,7 +2,7 @@
 
 장애가 번지지 않게 막고 빠르게 회복하는 패턴을 다룹니다.
 
-[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/DesignPattern/quiz.html?ch=resilience)
+[전체 목차](../README.md) · [질문](questions.md) · [문제 풀기](https://alexgim961101.github.io/cs-study/quiz.html?s=design-pattern&ch=resilience)
 
 ## 소주제
 
