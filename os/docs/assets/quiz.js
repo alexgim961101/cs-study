@@ -9,6 +9,7 @@
 
   let bank = null;
   let mode = "all";
+  let level = "";
   let session = null;
 
   if (!chapter) {
@@ -59,12 +60,11 @@
     });
     topics.forEach((t) => select.appendChild(new Option(topicName(t), t)));
 
-    $("mode").addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-mode]");
-      if (!btn) return;
-      mode = btn.dataset.mode;
-      $("mode").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-      updateCount();
+    bindSegmented("mode", (value) => {
+      mode = value;
+    });
+    bindSegmented("level", (value) => {
+      level = value;
     });
     select.addEventListener("change", updateCount);
     $("start").addEventListener("click", () => startSession(filtered()));
@@ -76,11 +76,23 @@
     document.addEventListener("keydown", onKey);
   }
 
+  function bindSegmented(id, onChange) {
+    const group = $(id);
+    group.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-value]");
+      if (!btn) return;
+      group.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      onChange(btn.dataset.value);
+      updateCount();
+    });
+  }
+
   function filtered() {
     const progress = QUIZ.getProgress();
     const topic = $("topic").value;
     return bank.questions.filter((q) => {
       if (topic && q.topic !== topic) return false;
+      if (level && String(q.level || "") !== level) return false;
       const r = progress[q.id];
       if (mode === "unsolved") return !r;
       if (mode === "wrong") return Boolean(r) && !r.correct;
@@ -134,9 +146,12 @@
     const q = session.queue[session.index];
     session.answered = false;
 
-    const name = topicName(q.topic);
-    $("card-meta").textContent = `${session.index + 1} / ${session.queue.length}${name ? ` · ${name}` : ""}`;
+    const meta = [`${session.index + 1} / ${session.queue.length}`, topicName(q.topic), QUIZ.levelName(q.level)];
+    $("card-meta").textContent = meta.filter(Boolean).join(" · ");
     QUIZ.renderText($("question"), q.q);
+    const codeBox = $("question-code");
+    codeBox.firstElementChild.textContent = q.code || "";
+    codeBox.hidden = !q.code;
     $("feedback").hidden = true;
     $("next").hidden = true;
 

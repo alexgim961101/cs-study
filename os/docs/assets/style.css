@@ -199,6 +199,17 @@ select:hover { border-color: var(--accent); }
 .card-meta { margin: 0 0 8px; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 .question { margin: 0 0 20px; font-size: 20px; line-height: 1.55; font-weight: 600; white-space: pre-wrap; }
 
+.q-code {
+  margin: -6px 0 20px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--code-bg);
+  overflow-x: auto;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.q-code code { padding: 0; background: none; font-size: inherit; white-space: pre; }
+
 .answers { display: grid; gap: 10px; }
 .answers-ox { grid-template-columns: 1fr 1fr; }
 

@@ -21,9 +21,18 @@
       <div class="field">
         <span class="label">범위</span>
         <div class="segmented" id="mode" role="group" aria-label="범위">
-          <button type="button" data-mode="all" aria-pressed="true">전체</button>
-          <button type="button" data-mode="unsolved" aria-pressed="false">안 푼 문제</button>
-          <button type="button" data-mode="wrong" aria-pressed="false">틀린 문제</button>
+          <button type="button" data-value="all" aria-pressed="true">전체</button>
+          <button type="button" data-value="unsolved" aria-pressed="false">안 푼 문제</button>
+          <button type="button" data-value="wrong" aria-pressed="false">틀린 문제</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label">난이도</span>
+        <div class="segmented" id="level" role="group" aria-label="난이도">
+          <button type="button" data-value="" aria-pressed="true">전체</button>
+          <button type="button" data-value="1" aria-pressed="false">기본</button>
+          <button type="button" data-value="2" aria-pressed="false">응용</button>
+          <button type="button" data-value="3" aria-pressed="false">심화</button>
         </div>
       </div>
       <div class="field">
@@ -38,6 +47,7 @@
     <section class="card" id="card" hidden>
       <p class="card-meta" id="card-meta"></p>
       <h2 class="question" id="question"></h2>
+      <pre class="q-code" id="question-code" hidden><code></code></pre>
       <div class="answers" id="answers"></div>
       <div class="feedback" id="feedback" aria-live="polite" hidden>
         <p class="verdict" id="verdict"></p>

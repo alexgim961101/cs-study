@@ -5,6 +5,7 @@
 
   const STORAGE_VERSION = "v1";
   const QUESTION_TYPES = ["ox", "choice", "short"];
+  const LEVELS = { 1: "기본", 2: "응용", 3: "심화" };
 
   let config = null;
   const banks = {};
@@ -53,6 +54,8 @@
 
   function validQuestion(q) {
     if (!q || typeof q.id !== "string" || typeof q.q !== "string") return false;
+    if (q.level !== undefined && !LEVELS[q.level]) return false;
+    if (q.code !== undefined && typeof q.code !== "string") return false;
     switch (q.type) {
       case "ox":
         return typeof q.answer === "boolean";
@@ -145,6 +148,10 @@
         return accepted.includes(normalize(response));
       }
       return response === q.answer;
+    },
+
+    levelName(level) {
+      return LEVELS[level] || "";
     },
 
     answerText(q) {
