@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f6f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15171a" media="(prefers-color-scheme: dark)">
+  <title>문제 풀기</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="wrap">
+    <nav class="crumb"><a id="back" href="index.html">목록</a></nav>
+
+    <header class="page-head">
+      <p class="eyebrow" id="chapter-no"></p>
+      <h1 id="chapter-title">문제 풀기</h1>
+    </header>
+
+    <p class="notice" id="storage-notice" hidden>이 브라우저에서는 풀이 기록을 저장할 수 없습니다. 기록은 페이지를 닫으면 사라집니다.</p>
+
+    <section class="card setup" id="setup" hidden>
+      <div class="field">
+        <span class="label">범위</span>
+        <div class="segmented" id="mode" role="group" aria-label="범위">
+          <button type="button" data-value="all" aria-pressed="true">전체</button>
+          <button type="button" data-value="unsolved" aria-pressed="false">안 푼 문제</button>
+          <button type="button" data-value="wrong" aria-pressed="false">틀린 문제</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label">난이도</span>
+        <div class="segmented" id="level" role="group" aria-label="난이도">
+          <button type="button" data-value="" aria-pressed="true">전체</button>
+          <button type="button" data-value="1" aria-pressed="false">기본</button>
+          <button type="button" data-value="2" aria-pressed="false">응용</button>
+          <button type="button" data-value="3" aria-pressed="false">심화</button>
+        </div>
+      </div>
+      <div class="field">
+        <label class="label" for="topic">소주제</label>
+        <select id="topic"></select>
+      </div>
+      <label class="check"><input type="checkbox" id="shuffle" checked> 순서 섞기</label>
+      <p class="count" id="count"></p>
+      <button type="button" class="primary" id="start">풀기 시작</button>
+    </section>
+
+    <section class="card" id="card" hidden>
+      <p class="card-meta" id="card-meta"></p>
+      <h2 class="question" id="question"></h2>
+      <pre class="q-code" id="question-code" hidden><code></code></pre>
+      <div class="answers" id="answers"></div>
+      <div class="feedback" id="feedback" aria-live="polite" hidden>
+        <p class="verdict" id="verdict"></p>
+        <p class="explain" id="explain"></p>
+      </div>
+      <button type="button" class="primary next" id="next" hidden>다음 문제</button>
+      <p class="hint">단축키: O/X 문제는 O, X 키, 객관식은 숫자 키, 채점 후에는 Enter</p>
+    </section>
+
+    <section class="card" id="result" hidden>
+      <h2 class="result-title" id="result-title"></h2>
+      <p class="label" id="wrong-head">틀린 문제</p>
+      <ul class="wrong-list" id="wrong-list"></ul>
+      <div class="actions">
+        <button type="button" class="primary" id="retry-wrong">틀린 문제 다시 풀기</button>
+        <button type="button" class="secondary" id="restart">범위 다시 고르기</button>
+        <a class="secondary" id="back-note" href="#" hidden>노트로 돌아가기</a>
+      </div>
+    </section>
+
+    <p class="message" id="message" hidden></p>
+  </div>
+
+  <script src="assets/core.js"></script>
+  <script src="data/chapters.js"></script>
+  <script src="assets/study.js"></script>
+  <script src="assets/quiz.js"></script>
+  <script src="assets/pwa.js"></script>
+</body>
+</html>
