@@ -9,43 +9,67 @@
 
   let config = null;
   const banks = {};
-  let storageOk = true;
-  let memory = {};
+  const stores = {};
 
-  function storageKey() {
-    // 같은 계정의 GitHub Pages는 모두 origin(<계정>.github.io)이 같아서 localStorage를 공유합니다.
-    // 다른 과목 repo의 기록과 섞이지 않도록 repo별 namespace로 키를 나눕니다.
-    return `cs-study:${STORAGE_VERSION}:${config.namespace}:progress`;
+  // name별 저장소입니다. 풀이 기록(progress)과 읽은 노트 기록(reading)이 같은 방식으로 저장됩니다.
+  function makeStore(name) {
+    let ok = true;
+    let memory = {};
+
+    function key() {
+      // 같은 계정의 GitHub Pages는 모두 origin(<계정>.github.io)이 같아서 localStorage를 공유합니다.
+      // 다른 과목 repo의 기록과 섞이지 않도록 repo별 namespace로 키를 나눕니다.
+      return `cs-study:${STORAGE_VERSION}:${config.namespace}:${name}`;
+    }
+
+    return {
+      read() {
+        if (!ok) return memory;
+        let raw;
+        try {
+          raw = window.localStorage.getItem(key());
+        } catch (e) {
+          // 사생활 보호 모드처럼 저장소 접근이 막히면, 이번 방문 동안만 메모리에 기록합니다.
+          ok = false;
+          return memory;
+        }
+        if (!raw) return {};
+        try {
+          const data = JSON.parse(raw);
+          return data && typeof data === "object" && !Array.isArray(data) ? data : {};
+        } catch (e) {
+          // 깨진 기록은 다음 저장 때 덮어씁니다.
+          return {};
+        }
+      },
+      write(data) {
+        memory = data;
+        if (!ok) return;
+        try {
+          window.localStorage.setItem(key(), JSON.stringify(data));
+        } catch (e) {
+          ok = false;
+        }
+      },
+      clear() {
+        memory = {};
+        if (!ok) return;
+        try {
+          window.localStorage.removeItem(key());
+        } catch (e) {
+          ok = false;
+        }
+      },
+      available() {
+        this.read();
+        return ok;
+      },
+    };
   }
 
-  function readAll() {
-    if (!storageOk) return memory;
-    let raw;
-    try {
-      raw = window.localStorage.getItem(storageKey());
-    } catch (e) {
-      // 사생활 보호 모드처럼 저장소 접근이 막히면, 이번 방문 동안만 메모리에 기록합니다.
-      storageOk = false;
-      return memory;
-    }
-    if (!raw) return {};
-    try {
-      const data = JSON.parse(raw);
-      return data && typeof data === "object" && !Array.isArray(data) ? data : {};
-    } catch (e) {
-      // 깨진 기록은 다음 저장 때 덮어씁니다.
-      return {};
-    }
-  }
-
-  function writeAll(data) {
-    memory = data;
-    if (!storageOk) return;
-    try {
-      window.localStorage.setItem(storageKey(), JSON.stringify(data));
-    } catch (e) {
-      storageOk = false;
-    }
+  function store(name) {
+    if (!stores[name]) stores[name] = makeStore(name);
+    return stores[name];
   }
 
   function normalize(text) {
@@ -116,30 +140,25 @@
       });
     },
 
+    store,
+
     getProgress() {
-      return readAll();
+      return store("progress").read();
     },
 
     record(id, correct) {
-      const data = readAll();
+      const data = store("progress").read();
       const prev = data[id];
       data[id] = { correct, tries: (prev && prev.tries ? prev.tries : 0) + 1, at: new Date().toISOString() };
-      writeAll(data);
+      store("progress").write(data);
     },
 
     resetProgress() {
-      memory = {};
-      if (!storageOk) return;
-      try {
-        window.localStorage.removeItem(storageKey());
-      } catch (e) {
-        storageOk = false;
-      }
+      store("progress").clear();
     },
 
     isStorageAvailable() {
-      readAll();
-      return storageOk;
+      return store("progress").available();
     },
 
     check(q, response) {
