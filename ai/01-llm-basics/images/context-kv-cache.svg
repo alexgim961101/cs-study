@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 470" role="img" aria-labelledby="t">
+  <title id="t">prefill로 프롬프트를 한 번에 처리하고 decode로 토큰을 하나씩 만드는 흐름</title>
+  <style>
+    text { font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 14px; fill: #1d2126; }
+    .b { font-size: 16px; font-weight: 600; }
+    .s { font-size: 14px; }
+    .box { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .acc { fill: #2b6a58; fill-opacity: 0.08; stroke: #2b6a58; stroke-width: 2; }
+    .acct { fill: #2b6a58; }
+    .ln { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .dash { fill: none; stroke: #2b6a58; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .head { fill: #5e646c; }
+    .heada { fill: #2b6a58; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e7e7e3; }
+      .box { stroke: #9ba1a8; }
+      .acc { fill: #79c2a9; stroke: #79c2a9; }
+      .acct { fill: #79c2a9; }
+      .ln { stroke: #9ba1a8; }
+      .dash { stroke: #79c2a9; }
+      .head { fill: #9ba1a8; }
+      .heada { fill: #79c2a9; }
+    }
+  </style>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+    <marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="heada" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+
+  <rect class="box" x="36" y="16" width="260" height="44" rx="8"/>
+  <text x="166" y="43" text-anchor="middle">프롬프트: 입력 토큰 n개</text>
+  <line class="ln" x1="166" y1="60" x2="166" y2="82" marker-end="url(#ar)"/>
+
+  <rect class="acc" x="36" y="84" width="260" height="64" rx="8"/>
+  <text class="b acct" x="166" y="110" text-anchor="middle">prefill</text>
+  <text class="s" x="166" y="134" text-anchor="middle">입력 전체를 한 번에 병렬 계산</text>
+  <line class="ln" x1="166" y1="148" x2="166" y2="194" marker-end="url(#ar)"/>
+  <text class="s" x="176" y="177">첫 토큰 출력(TTFT)</text>
+
+  <rect class="acc" x="36" y="196" width="260" height="64" rx="8"/>
+  <text class="b acct" x="166" y="222" text-anchor="middle">decode</text>
+  <text class="s" x="166" y="246" text-anchor="middle">토큰 하나를 만들고 입력 끝에 붙임</text>
+  <path class="ln" d="M296,244 H320 V212 H298" marker-end="url(#ar)"/>
+  <text class="s" x="324" y="234">반복</text>
+  <line class="ln" x1="166" y1="260" x2="166" y2="298" marker-end="url(#ar)"/>
+
+  <rect class="box" x="36" y="300" width="260" height="44" rx="8"/>
+  <text x="166" y="327" text-anchor="middle">종료 토큰 또는 출력 한도에서 멈춤</text>
+
+  <path class="dash" d="M36,116 H16 V412 H34" marker-end="url(#ara)"/>
+  <path class="dash" d="M36,228 H16"/>
+
+  <rect class="acc" x="36" y="372" width="260" height="84" rx="8"/>
+  <text class="b acct" x="166" y="398" text-anchor="middle">KV cache (GPU 메모리)</text>
+  <text class="s" x="166" y="422" text-anchor="middle">prefill이 채우고 decode가 늘림</text>
+  <text class="s" x="166" y="444" text-anchor="middle">토큰 수 x 동시 요청 수에 비례</text>
+</svg>
