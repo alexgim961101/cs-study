@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>공통 코드 바꾸기 · 디자인 패턴</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/sim.css">
+  <style>
+    /* 구조를 바꾸면 같은 자리에 다른 공통 코드 상자를 보여 줍니다. */
+    #sim[data-how="inherit"] .only-compose,
+    #sim[data-how="compose"] .only-inherit { display: none; }
+    .node .mono { font-weight: 700; }
+    .badge b { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="sim-page">
+  <div class="wrap">
+    <header class="sim-head">
+      <nav class="crumb"><a href="../../note.html?s=design-pattern&amp;ch=oop&amp;t=composition">합성과 위임</a></nav>
+      <h1>공통 코드 바꾸기</h1>
+    </header>
+
+    <div class="sim-card" id="sim">
+      <div class="sim-top">
+        <p class="sim-title">인터랙티브 · 공통 코드 바꾸기</p>
+        <span class="badge">고친 곳 <b data-v="edits">0</b></span>
+      </div>
+      <div id="stage">
+        <div class="lane user">
+          <span class="lane-label only-inherit">부모 클래스</span>
+          <span class="lane-label only-compose">일을 맡는 객체</span>
+          <div class="node only-inherit" data-k="base"><span class="mono">BasePayment</span><small data-v="base">pay: 금액 확인, 기록</small></div>
+          <div class="cols only-compose" style="--n: 2">
+            <div class="node" data-k="logger"><span class="mono">Logger</span><small data-v="logger">받은 글을 그대로 기록</small></div>
+            <div class="node reveal" data-k="guard"><span class="mono">Guard</span><small>사기 검사</small></div>
+          </div>
+        </div>
+
+        <div class="lane kernel">
+          <span class="lane-label only-inherit">자식 클래스 (extends)</span>
+          <span class="lane-label only-compose">결제 클래스 (생성자로 객체를 받음)</span>
+          <div class="cols" style="--n: 3">
+            <div class="node" data-k="card"><span class="mono">Card</span><small data-v="card">물려받은 pay</small></div>
+            <div class="node" data-k="point"><span class="mono">Point</span><small data-v="point">물려받은 pay</small></div>
+            <div class="node" data-k="transfer"><span class="mono">Transfer</span><small data-v="transfer">물려받은 pay</small></div>
+          </div>
+        </div>
+
+        <div class="lane hw">
+          <span class="lane-label">카드, 포인트로 100원씩 결제한 출력</span>
+          <div class="node row-node" data-k="out"><span class="term" data-v="out"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/sim.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const INHERIT = {
+        text: "카드, 포인트, 계좌이체가 `BasePayment`를 상속합니다. 부모의 `pay()`가 금액을 확인하고 `[기록] 금액`을 남긴 뒤 자식의 `charge()`를 부릅니다. 세 자식은 이 `pay()`를 물려받아 그대로 씁니다.",
+        on: ["base", "card", "point", "transfer"],
+        set: { edits: "0", base: "pay: 금액 확인, 기록", card: "물려받은 pay", point: "물려받은 pay", transfer: "물려받은 pay", out: "[기록] 100\n카드 100원 승인\n[기록] 100\n포인트 100점 차감" },
+        attr: { how: "inherit" },
+      };
+      const COMPOSE = {
+        text: "카드, 포인트, 계좌이체가 생성자로 `Logger` 객체를 받습니다. 결제할 때 `log(\"카드 100\")`처럼 기록할 글만 넘기고, 기록을 어떻게 남기는지는 `Logger`가 정합니다.",
+        on: ["logger", "card", "point", "transfer"],
+        set: { edits: "0", logger: "받은 글을 그대로 기록", card: "Logger 받음", point: "Logger 받음", transfer: "Logger 받음", out: "카드 100\n카드 100원 승인\n포인트 100\n포인트 100점 차감" },
+        attr: { how: "compose" },
+      };
+      const scenarios = {
+        "inherit/all": [
+          INHERIT,
+          {
+            text: "모든 결제의 기록을 JSON 형식으로 바꾸라는 요구사항이 들어왔습니다. 기록을 남기는 코드는 부모의 `pay()` 한 곳에 있으므로 그곳만 고칩니다.",
+            on: ["base"],
+            set: { base: "pay: 금액 확인, JSON 기록", edits: "1" },
+          },
+          {
+            text: "세 자식 클래스를 고치지 않았는데 모두 새 형식으로 기록합니다. 모든 자식에게 같은 변경이 필요하면 상속에서도 한 곳만 고치면 됩니다. 위 버튼으로 요구사항을 바꿔 보십시오.",
+            ok: ["card", "point", "transfer", "out"],
+            set: { out: "{\"won\":100}\n카드 100원 승인\n{\"won\":100}\n포인트 100점 차감" },
+          },
+        ],
+        "inherit/card": [
+          INHERIT,
+          {
+            text: "카드 결제에만 사기 거래 검사를 넣으라는 요구사항이 들어왔습니다. 결제 흐름은 부모의 `pay()`에 있으므로 그곳에 검사 코드를 넣습니다.",
+            on: ["base"],
+            set: { base: "pay: 사기 검사, 금액 확인, 기록", edits: "1" },
+          },
+          {
+            text: "카드 결제는 사기 검사를 거칩니다. 그런데 같은 `pay()`를 물려받은 포인트와 계좌이체도 검사를 거칩니다. 필요 없는 클래스까지 변경이 번졌습니다.",
+            ok: ["card"],
+            bad: ["point", "transfer"],
+            set: { out: "사기 검사 100\n[기록] 100\n카드 100원 승인\n사기 검사 100\n[기록] 100\n포인트 100점 차감" },
+          },
+          {
+            text: "포인트와 계좌이체를 빼려면 부모 `pay()`에 결제 수단 분기를 더하거나, `Card`가 `pay()`를 재정의해 검사 후 `super.pay()`를 부릅니다. 앞은 없앤 분기를 되살리고, 뒤는 카드 결제 흐름을 부모와 자식에 나눕니다.",
+            on: ["base"],
+            bad: ["point", "transfer"],
+          },
+        ],
+        "compose/all": [
+          COMPOSE,
+          {
+            text: "모든 결제의 기록을 JSON 형식으로 바꾸라는 요구사항이 들어왔습니다. 기록 방식은 `Logger` 한 곳에 있으므로 `Logger`만 고칩니다.",
+            on: ["logger"],
+            set: { logger: "받은 글을 JSON으로 기록", edits: "1" },
+          },
+          {
+            text: "세 결제 클래스를 고치지 않았는데 모두 새 형식으로 기록합니다. 모든 결제에 같은 변경이 필요하면 상속과 합성 모두 한 곳만 고칩니다. 위 버튼으로 요구사항을 바꿔 보십시오.",
+            ok: ["card", "point", "transfer", "out"],
+            set: { out: "{\"msg\":\"카드 100\"}\n카드 100원 승인\n{\"msg\":\"포인트 100\"}\n포인트 100점 차감" },
+          },
+        ],
+        "compose/card": [
+          COMPOSE,
+          {
+            text: "카드 결제에만 사기 거래 검사를 넣으라는 요구사항이 들어왔습니다. 검사를 맡는 `Guard` 클래스를 새로 만들고, `Card`만 생성자로 `Guard`를 하나 더 받게 고칩니다.",
+            on: ["guard", "card"],
+            show: ["guard"],
+            set: { card: "Logger, Guard 받음", edits: "2" },
+          },
+          {
+            text: "카드 결제는 사기 검사를 거칩니다. 포인트와 계좌이체는 `Guard`를 받지 않았으므로 코드도, 출력도 그대로입니다.",
+            ok: ["card", "point", "transfer"],
+            set: { out: "사기 검사 100\n카드 100\n카드 100원 승인\n포인트 100\n포인트 100점 차감" },
+          },
+        ],
+      };
+
+      SIM.run({
+        axes: [
+          { id: "how", label: "구조", options: [{ id: "inherit", label: "상속" }, { id: "compose", label: "합성" }] },
+          { id: "req", label: "요구사항", options: [{ id: "all", label: "모든 기록을 JSON으로" }, { id: "card", label: "카드에만 사기 검사" }], wide: true },
+        ],
+        scenarios,
+        footnote: "macOS, Node.js 24.21.0, TypeScript 5.9.3에서 확인했습니다. 출력은 노트의 코드에 요구사항을 반영해 실행한 결과입니다.",
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,16 +1,19 @@
 // 01. 객체지향 기초 문제 데이터입니다. 형식은 CLAUDE.md의 "문제 데이터" 절을 따릅니다.
 QUIZ.register("design-pattern", "oop", {
   topics: {
-    "oop-features": "객체지향의 특징",
-    "inheritance-composition": "상속과 합성",
-    "interface-abstract": "인터페이스와 추상 클래스",
+    "oop-features": "객체지향의 특징과 캡슐화",
+    "abstraction-polymorphism": "추상화와 다형성",
+    "inheritance": "상속과 취약한 기반 클래스",
+    "composition": "합성과 위임",
+    "interface": "인터페이스",
+    "abstract-class": "추상 클래스",
     "coupling-cohesion": "결합도와 응집도",
   },
   questions: [
-    // 객체지향의 특징
+    // 객체지향의 특징과 캡슐화, 추상화와 다형성
     {
       id: "oop-001",
-      topic: "oop-features",
+      topic: "abstraction-polymorphism",
       level: 1,
       type: "short",
       q: "`PaymentMethod` 타입 변수로 `pay()`를 호출했다. 변수에 든 객체가 `Card`면 카드 결제가, `Point`면 포인트 결제가 실행된다. 객체지향의 네 가지 특징 가운데, 같은 호출이 실제 객체에 따라 다른 구현을 실행하는 이 성질의 이름은?",
@@ -30,7 +33,7 @@ QUIZ.register("design-pattern", "oop", {
         "`status` 타입을 `\"PENDING\" | \"PAID\"` 유니언 타입으로 좁힌다",
       ],
       answer: 1,
-      explain: "캡슐화로 상태를 바꾸는 길을 `pay(amount)` 하나로 제한하면, 검증 규칙이 한곳에 모이고 다른 경로로 상태를 바꿀 수 없습니다. setter는 대입 위치를 setter 호출로 바꿀 뿐이라 검증을 건너뛰는 호출이 그대로 남습니다. 유니언 타입은 값의 종류만 제한하고, 어떤 조건에서 `PAID`로 바꿀 수 있는지는 정하지 못합니다. 검증 코드를 복사하면 새 대입 위치가 생길 때 다시 빠뜨립니다.",
+      explain: "캡슐화로 상태를 바꾸는 길을 `pay(amount)` 하나로 제한하면, 검증 규칙이 한곳에 모이고 다른 경로로 상태를 바꿀 수 없습니다. setter는 대입 위치를 setter 호출로 바꿀 뿐이라 검증을 건너뛰는 호출이 그대로 남습니다. 유니언 타입(`|`로 이은 값 가운데 하나만 받는 타입)은 값의 종류만 제한하고, 어떤 조건에서 `PAID`로 바꿀 수 있는지는 정하지 못합니다. 검증 코드를 복사하면 새 대입 위치가 생길 때 다시 빠뜨립니다.",
     },
     {
       id: "oop-003",
@@ -44,7 +47,9 @@ QUIZ.register("design-pattern", "oop", {
     return this.#items;
   }
   add(item: string): void {
-    if (this.#items.length >= 3) throw new Error("max 3");
+    if (this.#items.length >= 3) {
+      throw new Error("max 3");
+    }
     this.#items.push(item);
   }
 }
@@ -75,11 +80,11 @@ console.log(cart.items.length);`,
         "`private` 필드는 `JSON.stringify`에서만 빠진다. 로그를 JSON으로 남긴다",
       ],
       answer: 2,
-      explain: "TypeScript의 `private`은 타입 검사에서만 접근을 막고, 실행 중에는 일반 프로퍼티입니다. 그래서 `console.log`와 `JSON.stringify` 모두 값을 그대로 보여 줍니다. `tsc`로 빌드해도 `private` 필드는 일반 필드로 출력되므로 결과가 같습니다. 실행 시점에도 숨기려면 `#` 필드를 쓰거나, 로그와 응답에는 필요한 필드만 담은 객체를 따로 만듭니다.",
+      explain: "TypeScript의 `private`은 타입 검사에서만 접근을 막고, 실행 중에는 일반 프로퍼티입니다. 그래서 `console.log`와 `JSON.stringify` 모두 값을 그대로 보여 줍니다. TypeScript 컴파일러 `tsc`로 JavaScript 파일을 만들어도 `private` 필드는 일반 필드로 출력되므로 결과가 같습니다. 실행 시점에도 숨기려면 `#` 필드를 쓰거나, 로그와 응답에는 필요한 필드만 담은 객체를 따로 만듭니다.",
     },
     {
       id: "oop-005",
-      topic: "oop-features",
+      topic: "abstraction-polymorphism",
       level: 2,
       type: "ox",
       q: "결제 수단별 `if` 분기를 `PaymentMethod` 인터페이스와 구현 클래스로 바꾸면, 어떤 구현을 쓸지 고르는 분기도 코드에서 완전히 사라진다.",
@@ -88,7 +93,7 @@ console.log(cart.items.length);`,
     },
     {
       id: "oop-006",
-      topic: "oop-features",
+      topic: "abstraction-polymorphism",
       level: 2,
       type: "choice",
       q: "다음 코드의 출력으로 옳은 것은?",
@@ -118,14 +123,15 @@ console.log(e.run());`,
       explain: "메서드 호출은 변수의 선언 타입이 아니라 실행 중인 실제 객체를 기준으로 구현을 찾습니다. `run` 안의 `this.header()`도 `this`가 `CsvExporter` 객체이므로 재정의한 `header`를 부릅니다. 변수 타입 `Exporter`는 타입 검사에서 호출할 수 있는 메서드를 정할 뿐, 실행될 구현을 정하지 않습니다.",
     },
 
-    // 상속과 합성
+    // 상속과 취약한 기반 클래스, 합성과 위임
     {
       id: "oop-007",
-      topic: "inheritance-composition",
+      topic: "inheritance",
       level: 3,
       type: "choice",
       q: "쓰기 기록을 남기려고 `Map`을 상속했다. Node.js 24로 실행한 결과로 옳은 것은?",
-      code: `class AuditedMap<K, V> extends Map<K, V> {
+      code: `class AuditedMap<K, V>
+  extends Map<K, V> {
   writes: string[] = [];
   set(key: K, value: V): this {
     this.writes.push(String(key));
@@ -133,7 +139,10 @@ console.log(e.run());`,
   }
 }
 
-const m = new AuditedMap([["a", 1], ["b", 2]]);
+const m = new AuditedMap([
+  ["a", 1],
+  ["b", 2],
+]);
 m.set("c", 3);
 console.log(m.size, m.writes.length);`,
       choices: [
@@ -147,7 +156,7 @@ console.log(m.size, m.writes.length);`,
     },
     {
       id: "oop-008",
-      topic: "inheritance-composition",
+      topic: "composition",
       level: 2,
       type: "choice",
       q: "`ReportService`가 `StorageClient`를 상속해 `upload()`를 물려받아 쓴다. 테스트에서 실제 저장소를 호출하지 않고 `ReportService`를 검증하려 할 때 가장 알맞은 구조 변경은?",
@@ -162,7 +171,7 @@ console.log(m.size, m.writes.length);`,
     },
     {
       id: "oop-009",
-      topic: "inheritance-composition",
+      topic: "inheritance",
       level: 2,
       type: "ox",
       q: "자식 클래스가 부모의 공개 메서드만 재정의하고 부모의 내부 필드에 접근하지 않았다면, 부모의 내부 구현이 바뀌어도 자식의 동작은 바뀌지 않는다.",
@@ -171,7 +180,7 @@ console.log(m.size, m.writes.length);`,
     },
     {
       id: "oop-010",
-      topic: "inheritance-composition",
+      topic: "inheritance",
       level: 3,
       type: "choice",
       q: "모든 서비스가 상속하는 `BaseService`의 `execute()`에 조회 결과 캐시를 추가해 배포했다. 그 뒤 결제 서비스가 이미 취소된 주문을 결제 가능 상태로 읽는 장애가 났다. 이 장애가 보여 주는 상속의 문제로 가장 알맞은 것은?",
@@ -186,7 +195,7 @@ console.log(m.size, m.writes.length);`,
     },
     {
       id: "oop-011",
-      topic: "inheritance-composition",
+      topic: "inheritance",
       level: 2,
       type: "choice",
       q: "다음 중 상속을 써도 무리가 적은 경우는?",
@@ -201,7 +210,7 @@ console.log(m.size, m.writes.length);`,
     },
     {
       id: "oop-012",
-      topic: "inheritance-composition",
+      topic: "composition",
       level: 1,
       type: "short",
       q: "GoF의 『Design Patterns』가 제시한 원칙 \"클래스 상속보다 객체 ○○을 우선하라\"에서 ○○에 들어갈 말은?",
@@ -209,19 +218,19 @@ console.log(m.size, m.writes.length);`,
       explain: "원문은 \"Favor object composition over class inheritance\"입니다. GoF는 상속을 부모의 내부가 자식에게 보이는 화이트박스 재사용, 합성을 공개 인터페이스로만 협력하는 블랙박스 재사용이라고 부릅니다. 위임(delegation)은 합성한 객체에 일을 넘기는 방식이고, 원칙의 이름에 들어간 말은 아닙니다.",
     },
 
-    // 인터페이스와 추상 클래스
+    // 인터페이스, 추상 클래스
     {
       id: "oop-013",
-      topic: "interface-abstract",
+      topic: "interface",
       level: 2,
       type: "ox",
-      q: "TypeScript에서 `implements Clock`을 선언하지 않은 클래스라도 `now(): Date` 메서드가 있으면, 그 인스턴스를 `Clock` 인터페이스 타입 변수에 대입할 수 있다.",
+      q: "`interface PaymentMethod { pay(won: number): string }`가 있다. `implements PaymentMethod`를 선언하지 않은 `Card` 클래스라도 `pay(won: number): string` 메서드가 있으면, `Card` 객체를 `PaymentMethod` 타입 변수에 대입할 수 있다.",
       answer: true,
-      explain: "TypeScript는 이름이 아니라 멤버의 구조로 타입 호환성을 판단합니다(structural typing). Java나 C#처럼 이름으로 판단하는 언어에서는 같은 코드가 오류입니다. `implements`는 클래스가 계약을 지키는지 선언한 곳에서 검사해 줄 뿐, 대입 가능 여부를 정하지 않습니다.",
+      explain: "TypeScript는 이름이 아니라 멤버의 구조로 타입 호환성을 판단합니다(structural typing). Java나 C#처럼 이름으로 판단하는 언어에서는 같은 코드가 오류입니다. `implements`는 클래스가 계약을 지키는지 선언한 곳에서 검사해 줄 뿐, 대입 가능 여부를 정하지 않습니다. `PaymentMethod`의 멤버는 `pay` 하나이고 `Card`가 같은 모양의 `pay`를 가지므로 대입할 수 있습니다.",
     },
     {
       id: "oop-014",
-      topic: "interface-abstract",
+      topic: "abstract-class",
       level: 3,
       type: "choice",
       q: "다음 코드를 타입 검사 없이 `node app.ts`로 실행했다(Node.js 24). 결과로 옳은 것은?",
@@ -242,11 +251,11 @@ n.notify("ops");`,
         "추상 메서드는 빈 함수로 바뀌므로 `notify ops`만 출력하고 끝난다",
       ],
       answer: 1,
-      explain: "Node는 타입 문법을 지우기만 하고 타입 검사를 하지 않습니다. `abstract` 키워드와 추상 메서드 선언이 지워지면 `Notifier`는 일반 클래스가 되어 생성에 성공하고, 없는 `send`를 호출하는 시점에 `TypeError`가 납니다. `TS2511`(Cannot create an instance of an abstract class)은 `tsc`로 타입 검사를 할 때만 나옵니다. 그래서 Node로 바로 실행하는 프로젝트도 CI에서 `tsc --noEmit`을 따로 실행해야 합니다.",
+      explain: "Node는 타입 문법을 지우기만 하고 타입 검사를 하지 않습니다. `abstract` 키워드와 추상 메서드 선언이 지워지면 `Notifier`는 일반 클래스가 되어 생성에 성공하고, 없는 `send`를 호출하는 시점에 `TypeError`가 납니다. `TS2511`(Cannot create an instance of an abstract class)은 `tsc`로 타입 검사를 할 때만 나옵니다. 그래서 Node로 바로 실행하는 프로젝트도 CI(코드를 올릴 때마다 자동으로 검사하고 빌드하는 과정)에서 `tsc --noEmit`을 따로 실행해야 합니다.",
     },
     {
       id: "oop-015",
-      topic: "interface-abstract",
+      topic: "abstract-class",
       level: 2,
       type: "choice",
       q: "알림 발송 구현이 이메일, SMS, 푸시 세 가지다. 셋 모두 '수신 거부 확인, 템플릿 렌더링, 발송, 결과 기록' 순서가 같고 발송 단계만 다르다. 보기 가운데 가장 알맞은 설계는?",
@@ -261,7 +270,7 @@ n.notify("ops");`,
     },
     {
       id: "oop-016",
-      topic: "interface-abstract",
+      topic: "interface",
       level: 2,
       type: "ox",
       q: "여러 클래스가 `implements FileStore`로 구현한 인터페이스에 필수 메서드 `exists()`를 추가하면, `exists()`가 없는 구현 클래스마다 타입 오류가 난다.",
@@ -299,14 +308,21 @@ n.notify("ops");`,
       topic: "coupling-cohesion",
       level: 3,
       type: "choice",
-      q: "`User`, `sms`, `mail`은 다른 모듈에 선언되어 있다. 다음 함수의 결합 형태와 개선 방향으로 옳은 것은?",
-      code: `function notify(user: User, urgent: boolean, viaSms: boolean) {
-  const text = urgent ? \`[긴급] \${user.name}\` : user.name;
-  if (viaSms) sms.send(user.phone, text);
-  else mail.send(user.email, text);
+      q: "`sms`, `mail`은 다른 모듈에 선언된 발송 객체다. 결제 완료 알림을 보내는 다음 함수의 결합 형태와 개선 방향으로 옳은 것은?",
+      code: `function notify(
+  total: number,
+  urgent: boolean,
+  viaSms: boolean,
+) {
+  const text = \`\${total}원 결제\`;
+  const msg = urgent
+    ? \`[긴급] \${text}\`
+    : text;
+  if (viaSms) sms.send(msg);
+  else mail.send(msg);
 }
 
-notify(user, true, false);`,
+notify(30000, true, false);`,
       choices: [
         "제어 결합이다. 플래그 대신 목적별 함수로 나눠 호출자가 고르게 한다",
         "데이터 결합이다. 불리언도 값이므로 더 고칠 것이 없다",
@@ -347,13 +363,13 @@ notify(user, true, false);`,
       type: "choice",
       q: "주문 서비스와 정산 서비스가 같은 `orders` 테이블을 직접 읽고 쓴다. 주문 팀이 `amount` 컬럼 이름을 `total_amount`로 바꿔 배포하자 정산 배치가 실패했다. 구조적 원인과 개선 방향으로 가장 알맞은 것은?",
       choices: [
-        "공유 데이터 결합이다. 테이블 소유 서비스를 하나로 두고 API로 제공한다",
+        "공통 결합이다. 테이블 소유 서비스를 하나로 두고 API로 제공한다",
         "정산 배치의 응집도가 낮다. 정산 배치를 기능별로 더 잘게 나눈다",
         "제어 결합이다. 정산 배치가 컬럼 이름을 플래그로 받게 바꾼다",
         "배포 순서 문제다. 앞으로 정산 서비스를 항상 먼저 배포한다",
       ],
       answer: 0,
-      explain: "두 서비스가 같은 테이블을 직접 쓰면 테이블이 전역 데이터 역할을 해서, 한쪽의 스키마 변경이 다른 쪽을 바로 깨뜨립니다. 테이블을 한 서비스가 소유하고 다른 서비스는 그 서비스의 API나 이벤트로 데이터를 받으면, 내부 컬럼을 바꿔도 공개한 계약만 지키면 됩니다. 정산 서비스를 먼저 배포하면 아직 없는 `total_amount`를 읽게 되므로 순서로는 해결되지 않습니다. 서비스별 데이터 소유는 07장의 Database per Service에서 다룹니다.",
+      explain: "두 서비스가 같은 테이블을 직접 쓰면 테이블이 전역 데이터 역할을 하는 공통 결합이 되어, 한쪽의 스키마 변경이 다른 쪽을 바로 깨뜨립니다. 테이블을 한 서비스가 소유하고 다른 서비스는 그 서비스의 API나 이벤트로 데이터를 받으면, 내부 컬럼을 바꿔도 공개한 계약만 지키면 됩니다. 정산 서비스를 먼저 배포하면 아직 없는 `total_amount`를 읽게 되므로 순서로는 해결되지 않습니다. 서비스별 데이터 소유는 07장의 Database per Service에서 다룹니다.",
     },
     {
       id: "oop-023",
@@ -363,6 +379,201 @@ notify(user, true, false);`,
       q: "관계없는 함수들을 `utils.ts` 한 파일에 모아 둔 모듈처럼, 요소 사이에 의미 있는 관계가 없는 가장 낮은 단계의 응집 이름은?",
       answer: ["우연적응집", "우연적", "우연응집", "우연적응집도", "coincidental", "coincidentalcohesion", "coincidentalbinding", "우연적응집(coincidental)"],
       explain: "우연적 응집(coincidental cohesion)입니다. 1974년 논문은 응집도를 binding이라고 부르고, 이미 작성한 프로그램을 나중에 모듈로 쪼개거나 중복 코드를 한곳에 모을 때 이런 모듈이 생긴다고 설명합니다. 한 호출자를 위해 고치면 다른 호출자가 깨지기 쉽습니다. 가장 높은 단계는 모든 요소가 기능 하나를 위해 모인 기능적 응집입니다.",
+    },
+    // 추가 문제: 객체지향의 특징과 캡슐화
+    {
+      id: "oop-024",
+      topic: "oop-features",
+      level: 2,
+      type: "choice",
+      q: "결제 처리 코드가 `if (order.status === \"PENDING\" && order.total === amount) order.markPaid()`처럼 주문의 상태를 꺼내 바깥에서 판단한 뒤 상태를 바꾼다. 같은 판단이 여러 파일에 있다. Tell Don't Ask 관점에서 가장 알맞은 개선은?",
+      choices: [
+        "`status`와 `total`에 getter를 더해 읽는 코드를 명확히 한다",
+        "판단 코드를 `PaymentValidator` 유틸 함수 하나로 옮긴다",
+        "`markPaid`를 `private`으로 바꿔 바깥 호출을 막는다",
+        "`order.pay(amount)`가 상태 확인과 변경을 함께 하게 한다",
+      ],
+      answer: 3,
+      explain: "Tell Don't Ask는 객체에 데이터를 물어 바깥에서 판단하지 말고, 객체에 할 일을 말하라는 원칙입니다. `pay(amount)`가 상태와 금액을 확인하고 상태를 바꾸면 규칙이 `Order` 한곳에 모입니다. getter를 더하거나 유틸 함수로 옮기면 판단은 여전히 `Order` 바깥에 있어서, 유틸을 거치지 않는 코드가 생기면 같은 문제가 생깁니다. `markPaid`만 막으면 결제 완료로 바꿀 방법 자체가 사라집니다.",
+    },
+    {
+      id: "oop-025",
+      topic: "oop-features",
+      level: 1,
+      type: "short",
+      q: "Alan Kay는 자신이 말한 객체지향의 핵심으로 세 가지를 꼽았다. 상태를 보호하고 숨기는 것, 늦은 바인딩, 그리고 객체끼리 무엇을 주고받는 것인가? (한 단어)",
+      answer: ["메시지", "메시징", "messaging", "message", "메시지전달", "메세지", "메세징"],
+      explain: "메시지(messaging)입니다. Alan Kay는 2003년 이메일에서 객체지향을 메시지 주고받기, 상태의 보호와 숨김, 늦은 바인딩으로 설명했습니다. 객체가 서로의 내부를 직접 바꾸지 않고 메시지(메서드 호출)로만 협력한다는 생각이 캡슐화와 이어집니다. 상속은 그가 꼽은 세 가지에 들어 있지 않습니다.",
+    },
+
+    // 추가 문제: 추상화와 다형성
+    {
+      id: "oop-026",
+      topic: "abstraction-polymorphism",
+      level: 3,
+      type: "choice",
+      q: "계좌이체를 더하면서 `Kind`에 `\"transfer\"`를 넣었지만 `refund`는 고치지 않았다. 이 코드를 `tsc --noEmit --strict`로 검사하고 `node`로 실행한 결과로 옳은 것은?",
+      code: `type Kind =
+  | "card"
+  | "point"
+  | "transfer";
+function refund(
+  kind: Kind,
+  won: number,
+) {
+  if (kind === "card") {
+    return \`카드 \${won}원 취소\`;
+  }
+  return \`포인트 \${won}점 복구\`;
+}
+console.log(refund("transfer", 30000));`,
+      choices: [
+        "`tsc`가 `transfer` 분기가 없다는 오류를 낸다",
+        "`tsc`는 통과하고 `포인트 30000점 복구`가 출력된다",
+        "`tsc`는 통과하고 실행 중 `TypeError`가 난다",
+        "`tsc`는 통과하고 `undefined`가 출력된다",
+      ],
+      answer: 1,
+      explain: "`tsc`는 TypeScript의 타입 검사기이고, `--noEmit`은 파일을 만들지 않고 검사만 하는 옵션, `--strict`는 엄격한 검사를 모두 켜는 옵션입니다. 마지막 `return`이 카드가 아닌 모든 결제를 포인트로 처리하므로, 계좌이체 환불이 오류 없이 포인트 복구로 처리됩니다. 모든 경로가 문자열을 돌려주므로 `tsc`도 오류를 내지 않고, `undefined`도 나오지 않습니다. 분기가 여러 함수에 흩어져 있으면 이렇게 빠뜨린 곳을 검사도 실행도 알려 주지 않습니다. 결제 수단마다 클래스를 두면 빠뜨린 메서드를 타입 검사가 찾습니다.",
+    },
+    {
+      id: "oop-027",
+      topic: "abstraction-polymorphism",
+      level: 2,
+      type: "ox",
+      q: "`type PaymentMethod = { pay(won: number): string; refund(won: number): string }`가 있다. 새 `Transfer` 클래스에 `implements`를 쓰지 않고 `refund`도 빠뜨렸다면, `Transfer` 객체를 `PaymentMethod` 자리에 넘기는 곳에서 `tsc`가 오류를 낸다.",
+      answer: true,
+      explain: "맞습니다. `tsc`는 TypeScript의 타입 검사기입니다. `implements`가 없으면 클래스 선언에서는 검사하지 않지만, `checkout(new Transfer())`나 `PaymentMethod`를 돌려주는 `create()`처럼 그 타입 자리에 넘기는 곳에서 모양을 비교합니다. `refund`가 없으므로 `Property 'refund' is missing` 오류가 납니다. `implements`를 쓰면 같은 오류를 클래스 선언에서 더 일찍 볼 수 있습니다.",
+    },
+
+    // 추가 문제: 상속과 취약한 기반 클래스
+    {
+      id: "oop-028",
+      topic: "inheritance",
+      level: 3,
+      type: "choice",
+      q: "부모 생성자가 자식이 재정의한 메서드를 부른다. Node.js 24로 실행한 결과와 이유로 옳은 것은?",
+      code: `class Base {
+  constructor() {
+    this.init();
+  }
+  init() {}
+}
+class Card extends Base {
+  fee = 100;
+  init() {
+    console.log(this.fee);
+  }
+}
+new Card();`,
+      choices: [
+        "`100`, 자식 필드는 객체를 만들 때 가장 먼저 초기화된다",
+        "출력 없음, 부모 생성자는 부모의 `init`만 부른다",
+        "`TypeError`, 생성 중인 객체의 메서드는 부를 수 없다",
+        "`undefined`, 부모 생성자가 자식 필드 초기화보다 먼저 실행된다",
+      ],
+      answer: 3,
+      explain: "자식 클래스의 필드는 부모 생성자가 끝난 뒤에 초기화됩니다. 부모 생성자의 `this.init()`은 실제 객체인 `Card`의 `init`을 부르지만, 그 시점에는 `fee`가 아직 없어서 `undefined`가 나옵니다. `Set`을 상속한 `CountingSet`의 횟수가 1로 나온 것과 같은 이유입니다. 자식은 부모가 언제 어떤 메서드를 부르는지까지 알아야 하므로, 부모의 내부에 기대게 됩니다.",
+    },
+
+    // 추가 문제: 합성과 위임
+    {
+      id: "oop-029",
+      topic: "composition",
+      level: 2,
+      type: "choice",
+      q: "`Card`는 생성자로 받은 `Logger`를 `#logger` 필드에 두고 결제할 때 `log`를 부른다. 테스트에서 결제 기록 내용을 확인하려 할 때 가장 알맞은 방법은?",
+      choices: [
+        "`Card`를 상속한 테스트용 클래스에서 `pay`를 재정의한다",
+        "기록을 배열에 모으는 가짜 `Logger`를 생성자로 넘긴다",
+        "`console.log`를 전역에서 바꿔치기한 뒤 출력을 비교한다",
+        "테스트 코드에서 `card.#logger`를 직접 다른 객체로 바꾼다",
+      ],
+      answer: 1,
+      explain: "합성에서는 객체를 만들 때 넘기는 값만 바꾸면 됩니다. 배열에 기록을 모으는 가짜 `Logger`를 넘기면 `Card` 코드를 고치지 않고 기록을 확인할 수 있습니다. `pay`를 재정의하면 테스트하려던 코드 대신 테스트용 코드를 검사하게 됩니다. `console.log`를 전역에서 바꾸면 다른 테스트에 영향을 줄 수 있고, `#` 필드는 클래스 밖에서 접근할 수 없습니다.",
+    },
+    {
+      id: "oop-030",
+      topic: "composition",
+      level: 3,
+      type: "choice",
+      q: "다음 코드를 `tsc --noEmit --strict`로 검사하고 Node.js 24로 실행한 결과로 옳은 것은?",
+      code: `type Logger = {
+  log(msg: string): void;
+};
+class Card {
+  #logger: Logger;
+  constructor(logger: Logger) {
+    this.#logger = logger;
+  }
+  pay(won: number) {
+    this.#logger.log(\`카드 \${won}\`);
+    return \`카드 \${won}원 승인\`;
+  }
+}
+const lines: string[] = [];
+const card = new Card({
+  log: (m) => lines.push(m),
+});
+card.pay(100);
+card.pay(200);
+console.log(lines.length, lines[1]);`,
+      choices: [
+        "`2 카드 200`, `log`에 넘긴 글이 배열에 쌓인다",
+        "`2 카드 200원 승인`, `pay`의 반환값이 기록된다",
+        "타입 오류, `push`는 숫자를 돌려주므로 `void`와 맞지 않는다",
+        "`0 undefined`, `#logger` 안에서는 바깥 배열을 바꿀 수 없다",
+      ],
+      answer: 0,
+      explain: "`Card`는 `log`에 `카드 금액` 글만 넘기므로 배열에는 `카드 100`, `카드 200`이 쌓입니다. `pay`의 반환값은 기록과 관계없습니다. 반환 타입이 `void`인 자리에는 값을 돌려주는 함수도 넘길 수 있어서 타입 검사기 `tsc`는 통과합니다. 넘긴 함수는 바깥의 `lines`를 그대로 참조하므로 `#` 필드에 담겨도 배열을 바꿀 수 있습니다.",
+    },
+    {
+      id: "oop-031",
+      topic: "composition",
+      level: 1,
+      type: "short",
+      q: "GoF는 상속처럼 부모의 내부가 자식에게 보이는 재사용을 화이트박스 재사용이라고 부른다. 합성처럼 상대의 내부를 모른 채 공개된 메서드로만 협력하는 재사용은 무엇이라고 부르는가?",
+      answer: ["블랙박스재사용", "블랙박스", "black-boxreuse", "blackboxreuse", "black-box", "blackbox"],
+      explain: "블랙박스 재사용(black-box reuse)입니다. 합성에서 `Card`는 `Logger`의 `log`라는 공개 메서드만 알기 때문에, `Logger`의 내부 구현이 바뀌어도 `log`의 모양이 같으면 영향을 받지 않습니다. 화이트박스 재사용인 상속은 자식이 부모의 내부에 기대므로 취약한 기반 클래스 문제가 생깁니다.",
+    },
+
+    // 추가 문제: 인터페이스
+    {
+      id: "oop-032",
+      topic: "interface",
+      level: 3,
+      type: "choice",
+      q: "다음 코드를 타입 검사 없이 `node app.ts`로 실행했다(Node.js 24). 결과로 옳은 것은?",
+      code: `interface PaymentMethod {
+  pay(won: number): string;
+}
+class Card implements PaymentMethod {
+  pay(won: number) {
+    return \`카드 \${won}원 승인\`;
+  }
+}
+const m: PaymentMethod = new Card();
+const ok = m instanceof PaymentMethod;
+console.log(ok);`,
+      choices: [
+        "`true`, `Card`가 `implements`로 약속을 지켰기 때문",
+        "`false`, 객체를 만든 클래스가 `PaymentMethod`가 아니기 때문",
+        "`ReferenceError`, 인터페이스는 실행 전에 지워져 이름이 없기 때문",
+        "`TypeError`, 인터페이스는 생성자가 아니기 때문",
+      ],
+      answer: 2,
+      explain: "Node는 타입 문법을 지우고 실행하므로 `interface` 선언도 사라집니다. 실행 중에는 `PaymentMethod`라는 이름이 없어서 `ReferenceError: PaymentMethod is not defined`가 납니다. `implements`도 함께 지워지므로 실행 결과에 영향을 주지 않습니다. `tsc`로 검사하면 같은 줄에서 `TS2693` 오류가 납니다. 실행 중에 확인하려면 판별 필드나 타입 가드를 씁니다.",
+    },
+
+    // 추가 문제: 추상 클래스
+    {
+      id: "oop-033",
+      topic: "abstract-class",
+      level: 2,
+      type: "ox",
+      q: "추상 클래스 `Payment`를 `Card`와 `Point`가 상속한다. `Payment`에 구현 코드가 있는 메서드 `receipt()`를 새로 더하면, `Card`와 `Point`에도 `receipt()`를 구현해야 타입 검사를 통과한다.",
+      answer: false,
+      explain: "구현 코드가 있는 메서드는 자식이 그대로 물려받으므로 `Card`와 `Point`를 고치지 않아도 됩니다. 자식이 반드시 채워야 하는 것은 `abstract`를 붙인 메서드뿐입니다. Erich Gamma가 추상 클래스는 나중에 메서드를 더할 자유를 준다고 설명한 이유입니다. 반대로 인터페이스에 필수 메서드를 더하면 모든 구현 클래스에서 오류가 납니다.",
     },
   ],
 });

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 314" width="360" height="314" role="img" aria-labelledby="title">
+  <title id="title">다형성의 구조: checkout은 PaymentMethod 약속의 pay만 부르고, Card, Point, Transfer가 그 약속을 지킨다. 결제 수단 클래스를 더해도 checkout은 고치지 않는다</title>
+  <style>
+    text { font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 15px; fill: #1d2126; text-anchor: middle; }
+    .sub { font-size: 14px; fill: #5e646c; }
+    .start { text-anchor: start; }
+    .b { font-weight: 700; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+    .mode { font-size: 14px; font-weight: 700; fill: #2b6a58; text-anchor: start; }
+    .num { font-size: 14px; font-weight: 700; fill: #ffffff; }
+    .box { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .key { fill: none; stroke: #2b6a58; stroke-width: 2.5; }
+    .dash { fill: none; stroke: #2b6a58; stroke-width: 2; stroke-dasharray: 6 4; }
+    .dot { fill: #2b6a58; }
+    .line { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .rail { fill: none; stroke: #2b6a58; stroke-width: 2; }
+    .sep { fill: none; stroke: #2b6a58; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .head { fill: #5e646c; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e7e7e3; }
+      .sub { fill: #9ba1a8; }
+      .mode { fill: #79c2a9; }
+      .num { fill: #10241d; }
+      .box, .line { stroke: #9ba1a8; }
+      .key, .sep, .rail, .dash { stroke: #79c2a9; }
+      .dot { fill: #79c2a9; }
+      .head { fill: #9ba1a8; }
+    }
+  </style>
+
+  <rect class="box" x="90" y="10" width="180" height="52" rx="8"/>
+  <text class="b mono" x="180" y="33">checkout(m)</text>
+  <text class="sub" x="180" y="52">결제를 처리하는 코드</text>
+  <line class="line" x1="180" y1="62" x2="180" y2="100"/>
+  <polygon class="head" points="186,100 174,100 180,108"/>
+  <text class="start sub" x="190" y="90">m.pay()만 부름</text>
+  <rect class="dash" x="40" y="108" width="280" height="56" rx="8"/>
+  <text class="b mono" x="180" y="133">PaymentMethod</text>
+  <text class="sub" x="180" y="152">pay(won), refund(won)</text>
+  <line class="line" x1="70" y1="210" x2="70" y2="172"/>
+  <polygon class="head" points="64,172 76,172 70,164"/>
+  <rect class="box" x="20" y="210" width="100" height="44" rx="8"/>
+  <text class="b mono" x="70" y="237">Card</text>
+  <line class="line" x1="180" y1="210" x2="180" y2="172"/>
+  <polygon class="head" points="174,172 186,172 180,164"/>
+  <rect class="box" x="130" y="210" width="100" height="44" rx="8"/>
+  <text class="b mono" x="180" y="237">Point</text>
+  <line class="line" x1="290" y1="210" x2="290" y2="172"/>
+  <polygon class="head" points="284,172 296,172 290,164"/>
+  <rect class="box" x="240" y="210" width="100" height="44" rx="8"/>
+  <text class="b mono" x="290" y="237">Transfer</text>
+  <text class="sub" x="180" y="282">약속을 지키는 클래스. 하나를 더해도</text>
+  <text class="sub" x="180" y="302">checkout은 고치지 않음</text>
+</svg>

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 632" width="360" height="632" role="img" aria-labelledby="title">
+  <title id="title">01장 이야기 지도: 결제 코드에 새 요구사항이 들어올 때 고칠 곳을 줄이기까지 일곱 노트가 차례로 답하는 질문</title>
+  <style>
+    text { font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 15px; fill: #1d2126; text-anchor: middle; }
+    .sub { font-size: 14px; fill: #5e646c; }
+    .start { text-anchor: start; }
+    .b { font-weight: 700; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+    .mode { font-size: 14px; font-weight: 700; fill: #2b6a58; text-anchor: start; }
+    .num { font-size: 14px; font-weight: 700; fill: #ffffff; }
+    .box { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .key { fill: none; stroke: #2b6a58; stroke-width: 2.5; }
+    .dash { fill: none; stroke: #2b6a58; stroke-width: 2; stroke-dasharray: 6 4; }
+    .dot { fill: #2b6a58; }
+    .line { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .rail { fill: none; stroke: #2b6a58; stroke-width: 2; }
+    .sep { fill: none; stroke: #2b6a58; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .head { fill: #5e646c; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e7e7e3; }
+      .sub { fill: #9ba1a8; }
+      .mode { fill: #79c2a9; }
+      .num { fill: #10241d; }
+      .box, .line { stroke: #9ba1a8; }
+      .key, .sep, .rail, .dash { stroke: #79c2a9; }
+      .dot { fill: #79c2a9; }
+      .head { fill: #9ba1a8; }
+    }
+  </style>
+
+  <rect class="key" x="20" y="10" width="320" height="44" rx="8"/>
+  <text x="180" y="37">결제 코드에 새 요구사항이 들어옴</text>
+  <line class="rail" x1="40" y1="54" x2="40" y2="570"/>
+  <circle class="dot" cx="40" cy="94" r="14"/>
+  <text class="num" x="40" y="99">1</text>
+  <text class="start b" x="66" y="92">객체지향의 특징과 캡슐화</text>
+  <text class="start sub" x="66" y="114">주문 상태를 누가 바꿀 수 있나</text>
+  <circle class="dot" cx="40" cy="166" r="14"/>
+  <text class="num" x="40" y="171">2</text>
+  <text class="start b" x="66" y="164">추상화와 다형성</text>
+  <text class="start sub" x="66" y="186">결제 수단별 if를 어떻게 줄이나</text>
+  <circle class="dot" cx="40" cy="238" r="14"/>
+  <text class="num" x="40" y="243">3</text>
+  <text class="start b" x="66" y="236">상속과 취약한 기반 클래스</text>
+  <text class="start sub" x="66" y="258">물려받은 코드는 무엇이 위험한가</text>
+  <circle class="dot" cx="40" cy="310" r="14"/>
+  <text class="num" x="40" y="315">4</text>
+  <text class="start b" x="66" y="308">합성과 위임</text>
+  <text class="start sub" x="66" y="330">내부를 몰라도 재사용할 수 있나</text>
+  <circle class="dot" cx="40" cy="382" r="14"/>
+  <text class="num" x="40" y="387">5</text>
+  <text class="start b" x="66" y="380">인터페이스</text>
+  <text class="start sub" x="66" y="402">객체 사이의 약속을 어떻게 적나</text>
+  <circle class="dot" cx="40" cy="454" r="14"/>
+  <text class="num" x="40" y="459">6</text>
+  <text class="start b" x="66" y="452">추상 클래스</text>
+  <text class="start sub" x="66" y="474">공통 흐름까지 물려주려면</text>
+  <circle class="dot" cx="40" cy="526" r="14"/>
+  <text class="num" x="40" y="531">7</text>
+  <text class="start b" x="66" y="524">결합도와 응집도</text>
+  <text class="start sub" x="66" y="546">잘 나눴는지 어떻게 판단하나</text>
+  <rect class="key" x="20" y="578" width="320" height="44" rx="8"/>
+  <text x="180" y="605">고칠 곳이 적은 결제 코드</text>
+</svg>

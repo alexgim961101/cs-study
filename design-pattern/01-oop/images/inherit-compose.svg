@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 416" width="360" height="416" role="img" aria-labelledby="title">
+  <title id="title">상속과 합성의 구조: 상속에서는 Card, Point, Transfer가 BasePayment의 코드를 물려받아 부모의 변경이 모두에게 번진다. 합성에서는 세 클래스가 Logger를 받고, 사기 검사가 필요한 Card만 Guard를 받는다</title>
+  <style>
+    text { font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 15px; fill: #1d2126; text-anchor: middle; }
+    .sub { font-size: 14px; fill: #5e646c; }
+    .start { text-anchor: start; }
+    .b { font-weight: 700; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+    .mode { font-size: 14px; font-weight: 700; fill: #2b6a58; text-anchor: start; }
+    .num { font-size: 14px; font-weight: 700; fill: #ffffff; }
+    .box { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .key { fill: none; stroke: #2b6a58; stroke-width: 2.5; }
+    .dash { fill: none; stroke: #2b6a58; stroke-width: 2; stroke-dasharray: 6 4; }
+    .dot { fill: #2b6a58; }
+    .line { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .rail { fill: none; stroke: #2b6a58; stroke-width: 2; }
+    .sep { fill: none; stroke: #2b6a58; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .head { fill: #5e646c; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e7e7e3; }
+      .sub { fill: #9ba1a8; }
+      .mode { fill: #79c2a9; }
+      .num { fill: #10241d; }
+      .box, .line { stroke: #9ba1a8; }
+      .key, .sep, .rail, .dash { stroke: #79c2a9; }
+      .dot { fill: #79c2a9; }
+      .head { fill: #9ba1a8; }
+    }
+  </style>
+
+  <text class="mode" x="20" y="18">상속: 부모의 코드를 물려받음</text>
+  <rect class="key" x="70" y="28" width="220" height="52" rx="8"/>
+  <text class="b mono" x="180" y="51">BasePayment</text>
+  <text class="sub" x="180" y="70">pay: 금액 확인, 기록</text>
+  <line class="line" x1="70" y1="124" x2="70" y2="88"/>
+  <polygon class="head" points="64,88 76,88 70,80"/>
+  <rect class="box" x="20" y="124" width="100" height="44" rx="8"/>
+  <text class="b mono" x="70" y="151">Card</text>
+  <line class="line" x1="180" y1="124" x2="180" y2="88"/>
+  <polygon class="head" points="174,88 186,88 180,80"/>
+  <rect class="box" x="130" y="124" width="100" height="44" rx="8"/>
+  <text class="b mono" x="180" y="151">Point</text>
+  <line class="line" x1="290" y1="124" x2="290" y2="88"/>
+  <polygon class="head" points="284,88 296,88 290,80"/>
+  <rect class="box" x="240" y="124" width="100" height="44" rx="8"/>
+  <text class="b mono" x="290" y="151">Transfer</text>
+  <text class="sub" x="180" y="190">부모를 고치면 세 자식이 모두 바뀜</text>
+  <line class="sep" x1="20" y1="206" x2="340" y2="206"/>
+  <text class="mode" x="20" y="232">합성: 일을 맡을 객체를 받음</text>
+  <rect class="key" x="20" y="242" width="100" height="52" rx="8"/>
+  <text class="b mono" x="70" y="265">Guard</text>
+  <text class="sub" x="70" y="284">사기 검사</text>
+  <rect class="key" x="130" y="242" width="210" height="52" rx="8"/>
+  <text class="b mono" x="235" y="265">Logger</text>
+  <text class="sub" x="235" y="284">결제 기록</text>
+  <rect class="box" x="20" y="338" width="100" height="44" rx="8"/>
+  <text class="b mono" x="70" y="365">Card</text>
+  <rect class="box" x="130" y="338" width="100" height="44" rx="8"/>
+  <text class="b mono" x="180" y="365">Point</text>
+  <rect class="box" x="240" y="338" width="100" height="44" rx="8"/>
+  <text class="b mono" x="290" y="365">Transfer</text>
+  <line class="line" x1="70" y1="338" x2="70" y2="302"/>
+  <polygon class="head" points="64,302 76,302 70,294"/>
+  <line class="line" x1="110" y1="338" x2="144.6" y2="299.9"/>
+  <polygon class="head" points="140.2,295.9 149.1,304 150,294"/>
+  <line class="line" x1="180" y1="338" x2="180" y2="302"/>
+  <polygon class="head" points="174,302 186,302 180,294"/>
+  <line class="line" x1="290" y1="338" x2="290" y2="302"/>
+  <polygon class="head" points="284,302 296,302 290,294"/>
+  <text class="sub" x="180" y="404">필요한 클래스만 필요한 객체를 받음</text>
+</svg>
