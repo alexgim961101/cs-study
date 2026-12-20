@@ -49,7 +49,7 @@
   <rect class="box" x="234" y="96" width="106" height="78" rx="8"/>
   <text class="b" x="287" y="120">예외</text>
   <text class="sub" x="287" y="142">명령이 일으킴</text>
-  <text class="sub" x="287" y="162">페이지 폴트</text>
+  <text class="sub" x="287" y="162">잘못된 접근</text>
   <line class="line" x1="287" y1="174" x2="287" y2="214"/>
   <line class="line" x1="73" y1="214" x2="287" y2="214"/>
   <line class="line" x1="180" y1="214" x2="180" y2="244"/>

@@ -1,107 +1,104 @@
 # 시스템 콜
 
-hello가 글자를 내보내려면 커널 안의 터미널 드라이버가 일해야 하지만, 사용자 모드의 hello는 커널 함수를 직접 부를 수 없습니다. 그래서 정해진 입구로 커널에 부탁합니다.
+hello의 `printf()`는 결국 `write(1, "hello\n", 6)`으로 커널에 출력을 요청합니다. 그런데 hello는 사용자 모드에서 실행되므로 커널 함수를 직접 부를 수 없습니다. `write()`는 어떻게 커널까지 요청을 전달하고, 결과를 돌려받을까요?
 
-> 프로그램이 파일, 네트워크, 프로세스 생성처럼 커널만 할 수 있는 일을 커널에 요청하는 인터페이스입니다.
+> 시스템 콜은 프로그램이 커널에 일을 요청하는 정해진 방법입니다. 프로그램은 요청 번호와 인자를 CPU에 넣고 시스템 콜 명령을 실행해 커널 모드로 들어갑니다.
 
 ## 핵심
 
-### 호출 흐름
+### write()는 번호를 넣고 svc 명령을 실행합니다
 
-| 순서 | 하는 일 |
-|---|---|
-| 1. 래퍼 호출 | 프로그램이 glibc 래퍼 함수(`write()`)를 부름 |
-| 2. 트랩 | 래퍼가 번호와 인자를 레지스터에 넣고 트랩 명령 실행 |
-| 3. 처리 | 커널 모드로 바뀌고, 커널이 번호로 처리 함수를 찾아 실행 |
-| 4. 반환 | 실패하면 커널은 `-ENOENT` 같은 음수를 돌려줌. 래퍼가 이를 양수로 바꿔 `errno`에 넣고 -1 반환 |
+C 프로그램이 부르는 `write()`는 커널 함수가 아니라 C 라이브러리의 함수입니다. C 라이브러리는 C 프로그램이 쓰는 기본 함수 모음이고, Ubuntu는 glibc를 씁니다. glibc의 `write()`는 시스템 콜을 부르는 일만 하므로 래퍼(wrapper) 함수라고 합니다.
 
-번호는 아키텍처마다 달라서, `write`는 x86-64에서 1번, arm64에서 64번입니다.
+래퍼는 요청 내용을 레지스터에 넣습니다. 레지스터는 CPU 안에 있는 작은 저장 칸이고, arm64에는 `x0`부터 `x30`까지 있습니다. 아래는 arm64 Linux의 순서입니다.
+
+1. 래퍼가 시스템 콜 번호를 `x8`에 넣습니다. 커널은 요청할 수 있는 일마다 번호를 붙여 두었고, `write`는 64번입니다.
+2. 인자 1, 문자열의 주소, 6을 차례로 `x0`, `x1`, `x2`에 넣습니다.
+3. `svc #0` 명령을 실행합니다. CPU가 커널 모드로 바뀌고 커널의 진입점으로 갑니다.
+4. 커널은 `x8`의 번호로 시스템 콜 표(번호마다 처리 함수를 적은 표)에서 함수를 찾아 실행합니다. `write`의 처리 함수는 fd 표의 1번 칸을 보고 터미널에 글자를 보냅니다.
+5. 커널은 결과(쓴 바이트 수 6)를 `x0`에 넣고, 사용자 모드로 바꿔 `svc` 다음 명령으로 돌아갑니다.
+
+아키텍처가 다르면 명령, 레지스터, 번호가 모두 다릅니다.
+
+| 아키텍처 | 시스템 콜 명령 | `write` 번호 |
+|---|---|---|
+| arm64 | `svc #0` | 64 |
+| x86-64 | `syscall` | 1 |
 
 [인터랙티브: write() 따라가기](../../docs/sim/os/system-call.html)
 
-### 라이브러리 함수는 시스템 콜이 아니다
+### 실패하면 -1을 돌려주고 errno에 원인을 적습니다
 
-`printf()`와 `malloc()`은 라이브러리 함수이고, 필요할 때만 시스템 콜을 부릅니다. `printf()`는 stdio 버퍼에 모았다가 `write()`로 내보내고, `malloc()`은 확보해 둔 힙으로 충분하면 커널을 부르지 않습니다.
+요청이 실패하면 커널은 `x0`에 음수 오류 번호를 넣어 돌려줍니다. 예를 들어 없는 파일을 열면 -2를 돌려줍니다. 2는 `ENOENT`(파일이나 디렉터리가 없음)의 번호입니다. 래퍼는 이 값을 양수로 바꿔 `errno`라는 변수에 넣고, 함수의 반환값으로는 -1을 돌려줍니다. 그래서 프로그램은 반환값이 -1인지 확인한 뒤 `errno`로 원인을 봅니다.
 
-| 스트림과 연결 대상 | 버퍼링 |
-|---|---|
-| stdout, 터미널 | 줄 단위 |
-| stdout, 파일이나 파이프 | 블록 단위 |
-| stderr | 하지 않음 |
+### strace로 시스템 콜을 봅니다
 
-[인터랙티브: printf와 write의 출력 순서](../../docs/sim/os/stdio-buffer.html)
-
-### 호출 비용
-
-시스템 콜마다 모드 전환 비용이 듭니다. **큰 버퍼로 읽고 써서 호출 횟수를 줄입니다.**
-
-### strace 읽는 법
-
-한 줄이 `이름(인자) = 반환값` 형식이고, 실패하면 `= -1 ENOENT (No such file or directory)`처럼 오류 이름이 붙습니다.
+`strace`는 프로그램이 부르는 시스템 콜을 한 줄에 하나씩 출력하는 도구입니다. 한 줄은 `이름(인자) = 반환값` 형식이고, 실패하면 반환값 -1 뒤에 `ENOENT (No such file or directory)`처럼 오류 이름과 설명이 붙습니다.
 
 | 옵션 | 뜻 |
 |---|---|
-| `-c` | 시스템 콜별 횟수, 시간, 오류 수 요약 |
-| `-f` | 자식 프로세스까지 추적 |
-| `-e trace=openat` | 지정한 시스템 콜만 출력 |
-| `-p <PID>` | 실행 중인 프로세스에 붙어 추적 |
+| `-e trace=write` | 지정한 시스템 콜만 출력 |
+| `-f` | 자식 프로세스(이 프로세스가 만든 프로세스)까지 추적 |
+| `-p <PID>` | 이미 실행 중인 프로세스에 붙어 추적 |
+| `-c` | 시스템 콜별 호출 횟수와 시간을 요약 |
 
 ## Linux에서 확인하기
 
 실행 환경: Ubuntu 24.04 (Docker, aarch64)
 
-glibc의 `write()` 래퍼입니다(주소 열 생략). `x8`에 번호 64를 넣고 `svc`로 진입한 뒤, `x0`가 오류 범위이면 분기합니다.
+`gdb`는 프로그램을 들여다보는 도구(디버거)입니다. `-batch -ex 'disassemble write'`는 glibc 파일 `libc.so.6`에 있는 `write()`의 기계어를 명령 이름으로 바꿔 출력합니다. `awk`와 `head -2`로 `x8`에 값을 넣는 줄과 `svc` 줄의 명령 부분만 남깁니다.
 
 ```bash
 gdb -batch -ex 'disassemble write' \
-  /lib/aarch64-linux-gnu/libc.so.6
+  /lib/aarch64-linux-gnu/libc.so.6 |
+  awk '/x8,|svc/ {print $3, $4, $5}' |
+  head -2
 ```
 
 ```text
-<+32>:  mov   x8, #0x40      // #64
-<+36>:  svc   #0x0
-<+40>:  mov   x19, x0
-<+44>:  cmn   x0, #0x1, lsl #12
-<+48>:  b.hi  0xe1db4 <write+148>
+mov x8, #0x40
+svc #0x0
 ```
 
-`hw.out`은 `printf("hello\n")` 뒤에 `write(1, "world\n", 6)`을 부릅니다. 파일로 보내면 hello는 버퍼에 있다가 종료할 때 기록됩니다.
+`mov x8, #0x40`은 `x8`에 64(16진수 0x40)를 넣고, 바로 다음 명령이 `svc`입니다.
+
+hello를 `strace`로 실행합니다. `-a1`은 반환값을 줄 오른쪽에 맞추지 않고 바로 붙여 출력합니다. `> /dev/null`은 hello의 출력을 버리는 파일로 보내 화면에 `strace`의 출력만 남깁니다.
 
 ```bash
-strace -e trace=write \
-  ./hw.out > out.txt
+strace -a1 -e trace=write \
+  ./hello.out > /dev/null
 ```
 
 ```text
-write(1, "world\n", 6)                  = 6
-write(1, "hello\n", 6)                  = 6
+write(1, "hello\n", 6) = 6
 +++ exited with 0 +++
 ```
 
-64KiB를 1바이트씩, 그리고 한 번에 복사할 때의 호출 수입니다. 추적하면 느려지므로 시간 열은 무시합니다.
+`write`가 1번 칸에 6바이트를 쓰라고 요청했고, 커널이 6을 돌려줬습니다. 마지막 줄은 hello가 종료 코드 0으로 끝났다는 뜻입니다.
+
+`errno.c`는 없는 파일 `/x`를 열고, 반환값과 `errno`, `strerror()`로 바꾼 오류 설명을 출력합니다. 아래는 `main()`의 본문입니다.
+
+```c
+int fd = open("/x", O_RDONLY);
+printf("fd=%d errno=%d\n", fd, errno);
+printf("%s\n", strerror(errno));
+```
 
 ```bash
-strace -c -e trace=read,write \
-  dd if=/dev/zero of=/dev/null \
-  bs=1 count=65536
-strace -c -e trace=read,write \
-  dd if=/dev/zero of=/dev/null \
-  bs=64K count=1
+gcc errno.c -o errno.out
+./errno.out
 ```
 
 ```text
-% time     seconds  usecs/call     calls    errors syscall
- 50.16    0.689474          10     65537           read
- 49.84    0.685000          10     65539           write
-
-% time     seconds  usecs/call     calls    errors syscall
-  0.00    0.000000           0         2           read
-  0.00    0.000000           0         4           write
+fd=-1 errno=2
+No such file or directory
 ```
+
+반환값은 -1이고, 원인 2(`ENOENT`)는 `errno`에 들어 있습니다.
 
 ## 다음 이야기
 
-지금까지는 hello가 실행 중이라고 가정했습니다. 디스크에 있던 hello 파일은 어떻게 프로세스가 되어 `main()`부터 실행을 시작했을까요? [프로그램 실행 과정](program-execution.md)에서 이어집니다.
+hello가 부른 것은 `write()`가 아니라 `printf()`입니다. `printf()`를 부를 때마다 시스템 콜이 한 번씩 일어날까요? [printf와 출력 버퍼](stdio-buffer.md)에서 이어집니다.
 
 ## 관련 주제
 
@@ -110,10 +107,8 @@ strace -c -e trace=read,write \
 ## 출처
 
 - [syscalls(2)](https://man7.org/linux/man-pages/man2/syscalls.2.html)
-- [intro(2)](https://man7.org/linux/man-pages/man2/intro.2.html)
 - [syscall(2)](https://man7.org/linux/man-pages/man2/syscall.2.html)
-- [Adding a New System Call](https://docs.kernel.org/process/adding-syscalls.html)
-- [x86-64 시스템 콜 표 (syscall_64.tbl)](https://github.com/torvalds/linux/blob/master/arch/x86/entry/syscalls/syscall_64.tbl)
-- [setbuf(3)](https://man7.org/linux/man-pages/man3/setbuf.3.html)
-- [malloc(3)](https://man7.org/linux/man-pages/man3/malloc.3.html)
+- [errno(3)](https://man7.org/linux/man-pages/man3/errno.3.html)
 - [strace(1)](https://man7.org/linux/man-pages/man1/strace.1.html)
+- [Linux asm-generic/unistd.h (arm64 시스템 콜 번호)](https://github.com/torvalds/linux/blob/master/include/uapi/asm-generic/unistd.h)
+- [x86-64 시스템 콜 표 (syscall_64.tbl)](https://github.com/torvalds/linux/blob/master/arch/x86/entry/syscalls/syscall_64.tbl)

@@ -1,133 +1,79 @@
 # 프로그램 실행 과정
 
-마지막 질문입니다. 디스크에 있던 hello 파일은 어떻게 프로세스가 되어 `main()`부터 실행을 시작할까요? 파일을 만드는 빌드부터 따라갑니다.
+이제 디스크에 실행 파일이 있습니다. 처음 질문으로 돌아갑니다. 터미널에 `./hello`를 입력하고 Enter를 누르면, 셸은 이 파일을 어떻게 프로세스로 만들어 실행할까요?
 
-> 소스 코드를 실행 파일로 빌드하고, `execve()`로 그 파일을 프로세스에 올려 실행을 시작하는 과정입니다.
+> 프로그램 실행은 셸이 `fork()`로 자기를 복제한 프로세스를 만들고, 그 프로세스가 `execve()`로 실행 파일을 메모리에 올려 실행을 시작하는 과정입니다.
 
 ## 핵심
 
-### 빌드 4단계
+### 셸은 fork()로 복제하고 execve()로 프로그램을 바꿉니다
 
-![gcc 빌드 4단계](images/build-pipeline.svg)
+Linux에서 새 프로그램을 실행하는 일은 두 시스템 콜로 나뉩니다.
 
-### 정적 링킹과 동적 링킹
+1. 셸(bash)이 `fork()`를 부릅니다. 커널은 bash를 복제한 새 프로세스를 만듭니다. 새 프로세스를 자식, bash를 부모라고 합니다. 자식은 새 PID를 받지만, 처음에는 bash와 같은 프로그램을 실행하고 fd 표도 복사해 받습니다.
+2. 부모 bash는 자식이 끝나기를 기다립니다.
+3. 자식이 `execve()`에 `./hello`를 넘겨 부릅니다. 커널은 자식의 메모리를 비우고 hello의 코드와 데이터를 올린 뒤, hello의 시작 지점부터 실행합니다.
 
-| 구분 | 정적 링킹 | 동적 링킹 |
-|---|---|---|
-| 라이브러리 코드 | 실행 파일에 포함 | 실행할 때 적재 |
-| 파일 크기 | 큼 | 작음 |
-| 실행에 필요한 것 | 거의 없음 | 동적 링커, 라이브러리 |
-| 라이브러리 패치 | 다시 빌드 | 라이브러리만 교체 |
-| 메모리 | 프로그램마다 라이브러리 코드를 따로 가짐 | 여러 프로세스가 같은 라이브러리 코드를 물리 메모리에서 공유 |
+왜 한 번에 실행하지 않고 둘로 나눌까요? `fork()`와 `execve()` 사이에는 자식이 아직 bash 코드를 실행하므로, 셸이 자식의 실행 환경을 바꿀 수 있습니다. `./hello > out.txt`로 실행할 때 셸이 자식의 1번 칸을 파일로 바꾸는 때가 바로 이 사이입니다.
 
-### execve()가 하는 일
+`execve()`는 새 프로세스를 만들지 않고, 부른 프로세스가 실행하는 프로그램만 바꿉니다. 그래서 PID와 부모, 열린 fd는 그대로입니다. 성공한 `execve()`는 돌아오지 않습니다. 돌아갈 bash 코드가 메모리에서 사라졌기 때문입니다.
 
-`execve()`는 새 프로세스를 만들지 않고, 호출한 프로세스의 프로그램을 바꿉니다. 새 프로세스는 `fork()`가 만듭니다.
+### 실무에서 보이는 곳
 
-| 구분 | 내용 |
-|---|---|
-| 유지 | PID와 부모 프로세스, close-on-exec가 없는 파일 디스크립터 |
-| 새로 구성 | 코드, 데이터, 힙, 스택 |
-| 성공하면 | 호출한 곳으로 돌아오지 않음 |
-
-셸에서 `./hello`를 실행하는 과정을 링크 방식별로 따라갑니다.
-
-[인터랙티브: ./hello가 실행되기까지](../../docs/sim/os/program-execution.html)
-
-### 동적 링커
-
-동적 링크된 ELF는 `PT_INTERP`에 동적 링커 경로를 적어 둡니다. 이 링커가 공유 라이브러리를 적재한 뒤 프로그램을 시작합니다.
-
-| glibc 아키텍처 | 동적 링커 경로 |
-|---|---|
-| x86-64 | `/lib64/ld-linux-x86-64.so.2` |
-| arm64 | `/lib/ld-linux-aarch64.so.1` |
-
-**동적 링커가 없으면 실행 파일이 있어도 `execve()`가 ENOENT로 실패합니다.** glibc로 빌드한 바이너리를 musl 기반 Alpine 이미지에서 실행할 때 자주 봅니다. 실행 권한이 없을 때는 EACCES입니다.
-
-| 명령 | 용도 |
-|---|---|
-| `ldd` | 의존 라이브러리 목록. 대상을 실행할 수도 있어 신뢰할 수 없는 파일에는 쓰지 않음 |
-| `readelf -d` | 의존 라이브러리를 실행 없이 확인 |
-| `readelf -l` | `PT_INTERP`의 동적 링커 경로 확인 |
+컨테이너 안에서는 처음 실행한 프로세스가 PID 1이 되고, `docker stop`은 이 프로세스에 종료를 요청하는 시그널(`SIGTERM`)을 보냅니다. 컨테이너를 셸 스크립트로 시작할 때 마지막 줄에 `exec 앱`을 쓰면, 앱이 셸의 PID 1을 이어받아 이 시그널을 직접 받습니다. `exec`가 없으면 앱은 셸의 자식으로 실행되고, 시그널은 셸이 받습니다.
 
 ## Linux에서 확인하기
 
-실행 환경: Ubuntu 24.04와 Alpine 3.25 (Docker, aarch64). `hw.c`는 `printf()`와 `write()`로 두 줄을 출력합니다.
+실행 환경: Ubuntu 24.04 (Docker, aarch64)
 
-```bash
-readelf -l hw.out | grep interpreter
-ldd hw.out
+`pid.c`는 자기 PID와 부모의 PID를 출력합니다. 아래는 `main()`의 본문입니다.
+
+```c
+printf("pid=%d ppid=%d\n",
+       getpid(), getppid());
 ```
 
-```text
-      [Requesting program interpreter: /lib/ld-linux-aarch64.so.1]
-	linux-vdso.so.1 (0x0000ffffbdfa0000)
-	libc.so.6 => /lib/aarch64-linux-gnu/libc.so.6 (0x0000ffffbdd80000)
-	/lib/ld-linux-aarch64.so.1 (0x0000ffffbdf63000)
-```
-
-```bash
-gcc -static hw.c -o hw-static.out
-ls -l hw.out hw-static.out |
-  awk '{print $5, $9}'
-ldd hw-static.out
-```
-
-```text
-639872 hw-static.out
-70352 hw.out
-	not a dynamic executable
-```
-
-없는 동적 링커 경로를 넣어 빌드하면 파일이 있어도 실행이 실패합니다.
-
-```bash
-L=/lib/ld-missing.so.1
-gcc hw.c -o bad.out \
-  -Wl,--dynamic-linker=$L
-bash -c './bad.out; echo "exit=$?"'
-```
-
-```text
-bash: line 1: ./bad.out: cannot execute: required file not found
-exit=127
-```
-
-Alpine 컨테이너에서는 동적 링크 파일만 실패합니다. 두 파일이 있는 디렉터리에서 실행합니다.
-
-```bash
-C='/b/hw.out; echo "exit=$?"'
-S='/b/hw-static.out; echo "exit=$?"'
-docker run --rm -v "$PWD:/b" \
-  alpine:3.25 sh -c "$C; $S"
-```
-
-```text
-sh: line 0: /b/hw.out: not found
-exit=127
-world
-hello
-exit=0
-```
-
-`-t`가 없어 stdout이 터미널이 아니므로 world가 먼저 나옵니다.
-
-`exec`는 PID를 바꾸지 않습니다.
+`$$`는 셸 자신의 PID입니다. `bash -c`는 마지막 명령을 `fork()` 없이 바로 실행하므로, 첫 번째 명령에는 아무 일도 하지 않는 `true`를 뒤에 붙였습니다. `exec`는 `fork()` 없이 지금 셸 프로세스에서 `execve()`를 부르는 bash 명령입니다.
 
 ```bash
 bash -c 'echo "bash pid=$$"
-exec sh -c "echo \"sh pid=\$\$\""'
+./pid.out; true'
+bash -c 'echo "bash pid=$$"
+exec ./pid.out'
 ```
 
 ```text
-bash pid=52
-sh pid=52
+bash pid=12
+pid=13 ppid=12
+bash pid=14
+pid=14 ppid=1
 ```
+
+| 실행 방법 | 결과 |
+|---|---|
+| 그대로 실행 | 새 PID 13을 받았고, 부모는 bash(12). `fork()`로 만든 자식임 |
+| `exec`로 실행 | bash의 PID 14를 그대로 씀. `execve()`는 프로그램만 바꿈 |
+
+두 번째 bash의 부모 1은 이 명령들을 실행한 컨테이너의 첫 프로세스입니다.
+
+이번에는 `exec`를 컨테이너의 첫 프로세스에서 씁니다. macOS 터미널에서 `pid.out`이 있는 폴더로 이동해 실행합니다. `-v "$PWD:/b"`는 지금 폴더를 컨테이너의 `/b`로 연결합니다.
+
+```bash
+docker run --rm -v "$PWD:/b" \
+  os-lab bash -c 'echo "bash pid=$$"
+exec /b/pid.out'
+```
+
+```text
+bash pid=1
+pid=1 ppid=0
+```
+
+bash가 PID 1이었고, `exec`로 실행한 `pid.out`이 PID 1을 이어받았습니다. 부모 0은 컨테이너 밖에 있어 컨테이너 안에서는 보이지 않는다는 뜻입니다.
 
 ## 다음 이야기
 
-이제 처음 질문에 답할 수 있습니다. bash가 `fork()`와 `execve()`로 hello를 실행하고, hello는 사용자 모드에서 돌다가 `write()` 시스템 콜로 커널에 출력을 부탁합니다. 그동안 타이머 인터럽트가 CPU를 다른 프로세스와 나눠 쓰게 합니다. 다음 장은 [프로세스](../02-process/README.md)를 다룹니다.
+`execve()`가 hello를 메모리에 올리면 바로 `main()`이 실행될까요? [빌드와 링킹](build-linking.md)에서 본 동적 링킹 파일에는 `printf()`의 코드가 없었습니다. 그 코드는 누가, 언제 연결할까요? [동적 링커](dynamic-linker.md)에서 이어집니다.
 
 ## 관련 주제
 
@@ -135,8 +81,8 @@ sh pid=52
 
 ## 출처
 
-- [GCC Overall Options](https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html)
+- [fork(2)](https://man7.org/linux/man-pages/man2/fork.2.html)
 - [execve(2)](https://man7.org/linux/man-pages/man2/execve.2.html)
-- [ld.so(8)](https://man7.org/linux/man-pages/man8/ld.so.8.html)
-- [ldd(1)](https://man7.org/linux/man-pages/man1/ldd.1.html)
-- [Ulrich Drepper, How To Write Shared Libraries](https://www.akkadia.org/drepper/dsohowto.pdf)
+- [OSTEP 5장 Interlude: Process API](https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf)
+- [docker container stop](https://docs.docker.com/reference/cli/docker/container/stop/)
+- [pid_namespaces(7)](https://man7.org/linux/man-pages/man7/pid_namespaces.7.html)

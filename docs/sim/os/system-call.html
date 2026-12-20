@@ -29,17 +29,17 @@
         </div>
 
         <div class="regs" data-k="regs">
-          <div class="reg" data-k="r0"><b><span data-v="n0">rax</span> <span data-v="l0">번호</span></b><span class="mono" data-v="v0">?</span></div>
-          <div class="reg" data-k="r1"><b><span data-v="n1">rdi</span> <span data-v="l1">fd</span></b><span class="mono" data-v="v1">?</span></div>
-          <div class="reg" data-k="r2"><b><span data-v="n2">rsi</span> 버퍼</b><span class="mono" data-v="v2">?</span></div>
-          <div class="reg" data-k="r3"><b><span data-v="n3">rdx</span> 길이</b><span class="mono" data-v="v3">?</span></div>
+          <div class="reg" data-k="r0"><b><span data-v="n0">x8</span> <span data-v="l0">번호</span></b><span class="mono" data-v="v0">?</span></div>
+          <div class="reg" data-k="r1"><b><span data-v="n1">x0</span> <span data-v="l1">fd</span></b><span class="mono" data-v="v1">?</span></div>
+          <div class="reg" data-k="r2"><b><span data-v="n2">x1</span> 버퍼</b><span class="mono" data-v="v2">?</span></div>
+          <div class="reg" data-k="r3"><b><span data-v="n3">x2</span> 길이</b><span class="mono" data-v="v3">?</span></div>
         </div>
 
         <div class="lane kernel">
           <span class="lane-label">커널</span>
           <div class="cols" style="--n: 3">
             <div class="node" data-k="entry">진입점<small>레지스터 저장</small></div>
-            <div class="node" data-k="table">시스템 콜 표<small class="mono" data-v="table">1 → sys_write</small></div>
+            <div class="node" data-k="table">시스템 콜 표<small class="mono" data-v="table">64 → sys_write</small></div>
             <div class="node" data-k="sys">sys_write<small data-v="sysnote">fd 확인, 복사</small></div>
           </div>
         </div>
@@ -84,7 +84,7 @@
             attr: { mode: "kernel" },
           },
           {
-            text: "진입점이 사용자 레지스터를 커널 스택에 저장합니다. 돌아갈 때 이 값으로 프로그램을 멈춘 곳부터 이어서 실행합니다.",
+            text: "진입점이 hello가 쓰던 레지스터 값을 커널 메모리에 저장합니다. 돌아갈 때 이 값을 되살려 멈춘 곳부터 이어서 실행합니다.",
             on: ["entry", "regs"],
           },
           {
@@ -139,7 +139,7 @@
       SIM.run({
         attr: { mode: "user" },
         axes: [
-          { id: "arch", label: "아키텍처", options: [{ id: "x86", label: "x86-64" }, { id: "arm", label: "arm64" }] },
+          { id: "arch", label: "아키텍처", options: [{ id: "arm", label: "arm64" }, { id: "x86", label: "x86-64" }] },
           { id: "case", label: "결과", options: [{ id: "ok", label: "성공" }, { id: "fail", label: "실패" }] },
         ],
         scenarios: {
@@ -148,7 +148,7 @@
           "arm/ok": scenario("arm", false),
           "arm/fail": scenario("arm", true),
         },
-        footnote: "Linux 기준입니다. 커널 안의 함수 호출은 줄여서 보여 줍니다.",
+        footnote: "Linux 기준입니다. arm64의 번호 64와 svc는 실습 환경(aarch64)의 glibc에서 확인했고, x86-64의 번호는 커널 소스의 시스템 콜 표를 따릅니다. 커널 안의 함수 호출은 줄여서 보여 줍니다.",
       });
     })();
   </script>

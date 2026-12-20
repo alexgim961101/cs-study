@@ -32,6 +32,7 @@ QUIZ.configure({
         { id: "kernel-structure", title: "커널 안에 무엇을 둘까", path: "sim/os/kernel-structure.html", chapter: "overview" },
         { id: "privilege", title: "이 명령을 실행할 수 있을까", path: "sim/os/privilege.html", chapter: "overview" },
         { id: "interrupt", title: "무엇이 CPU를 멈추나", path: "sim/os/interrupt.html", chapter: "overview" },
+        { id: "packet-flood", title: "패킷이 몰릴 때", path: "sim/os/packet-flood.html", chapter: "overview" },
         { id: "system-call", title: "write() 따라가기", path: "sim/os/system-call.html", chapter: "overview" },
         { id: "stdio-buffer", title: "printf와 write의 출력 순서", path: "sim/os/stdio-buffer.html", chapter: "overview" },
         { id: "program-execution", title: "./hello가 실행되기까지", path: "sim/os/program-execution.html", chapter: "overview" },
