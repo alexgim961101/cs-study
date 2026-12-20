@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 488" width="360" height="488" role="img" aria-labelledby="title">
+  <title id="title">질문이 토크나이저로 토큰 번호 13개가 되고, 임베딩으로 벡터가 되고, 트랜스포머 층을 거쳐 다음 토큰 후보마다 점수가 나오면, 샘플링으로 토큰 하나를 고른다. 고른 토큰은 입력 끝에 붙고 같은 과정을 반복한다</title>
+  <style>
+    text { font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 15px; fill: #1d2126; text-anchor: middle; }
+    .sub { font-size: 14px; fill: #5e646c; }
+    .start { text-anchor: start; }
+    .b { font-weight: 700; }
+    .mode { font-size: 14px; font-weight: 700; fill: #2b6a58; text-anchor: start; }
+    .num { font-size: 14px; font-weight: 700; fill: #ffffff; }
+    .box { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .key { fill: none; stroke: #2b6a58; stroke-width: 2.5; }
+    .dot { fill: #2b6a58; }
+    .line { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .loop { fill: none; stroke: #2b6a58; stroke-width: 2; }
+    .rail { fill: none; stroke: #2b6a58; stroke-width: 2; }
+    .sep { fill: none; stroke: #2b6a58; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .head { fill: #5e646c; }
+    .heada { fill: #2b6a58; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e7e7e3; }
+      .sub { fill: #9ba1a8; }
+      .mode { fill: #79c2a9; }
+      .num { fill: #10241d; }
+      .box, .line { stroke: #9ba1a8; }
+      .key, .sep, .rail, .loop { stroke: #79c2a9; }
+      .dot, .heada { fill: #79c2a9; }
+      .head { fill: #9ba1a8; }
+    }
+  </style>
+
+  <rect class="box" x="20" y="10" width="250" height="44" rx="8"/>
+  <text x="145" y="37">서버 타임아웃 원인이 뭘까요?</text>
+  <line class="line" x1="145" y1="54" x2="145" y2="86"/>
+  <polygon class="head" points="139,86 151,86 145,94"/>
+  <text class="start sub" x="157" y="79">토크나이저</text>
+  <rect class="box" x="20" y="94" width="250" height="60" rx="8"/>
+  <text class="b" x="145" y="118">토큰 번호 13개</text>
+  <text class="sub" x="145" y="140">[4865, 24963, 57380, ...]</text>
+  <line class="line" x1="145" y1="154" x2="145" y2="186"/>
+  <polygon class="head" points="139,186 151,186 145,194"/>
+  <text class="start sub" x="157" y="179">임베딩</text>
+  <rect class="box" x="20" y="194" width="250" height="60" rx="8"/>
+  <text class="b" x="145" y="218">벡터 13개</text>
+  <text class="sub" x="145" y="240">토큰마다 실수 목록 하나</text>
+  <line class="line" x1="145" y1="254" x2="145" y2="286"/>
+  <polygon class="head" points="139,286 151,286 145,294"/>
+  <text class="start sub" x="157" y="279">트랜스포머 층 여러 개</text>
+  <rect class="box" x="20" y="294" width="250" height="60" rx="8"/>
+  <text class="b" x="145" y="318">다음 토큰 후보마다 점수</text>
+  <text class="sub" x="145" y="340">어휘 전체가 후보</text>
+  <line class="line" x1="145" y1="354" x2="145" y2="386"/>
+  <polygon class="head" points="139,386 151,386 145,394"/>
+  <text class="start sub" x="157" y="379">샘플링</text>
+  <rect class="key" x="20" y="394" width="250" height="60" rx="8"/>
+  <text class="b" x="145" y="418">다음 토큰 하나</text>
+  <text class="sub" x="145" y="440">화면으로 보냄</text>
+  <path class="loop" d="M270,424 H340 V124 H278"/>
+  <polygon class="heada" points="278,118 278,130 270,124"/>
+  <text class="mode" x="284" y="176">끝에</text>
+  <text class="mode" x="284" y="196">붙여</text>
+  <text class="mode" x="284" y="216">반복</text>
+  <text class="sub" x="145" y="476">끝 토큰이나 출력 한도에서 멈춤</text>
+</svg>

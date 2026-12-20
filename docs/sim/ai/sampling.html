@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>다음 토큰 고르기 · AI 엔지니어링</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/sim.css">
+  <style>
+    .cands { display: grid; gap: 4px; }
+    .cand {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 0.9fr 1.1fr;
+      gap: 4px;
+      align-items: center;
+      padding: 3px 8px;
+      font-size: 13px;
+    }
+    .cand > span:not(:first-child) { text-align: right; }
+    .cand.head { padding-top: 0; padding-bottom: 0; color: var(--muted); font-size: 11px; font-weight: 700; }
+  </style>
+</head>
+<body class="sim-page">
+  <div class="wrap">
+    <header class="sim-head">
+      <nav class="crumb"><a href="../../note.html?s=ai&amp;ch=llm-basics&amp;t=sampling">샘플링(temperature, top-p)</a></nav>
+      <h1>다음 토큰 고르기</h1>
+    </header>
+
+    <div class="sim-card" id="sim">
+      <div class="sim-top">
+        <p class="sim-title">인터랙티브 · 다음 토큰 고르기</p>
+        <span class="badge" data-v="tval">T = 0.2</span>
+      </div>
+      <div id="stage">
+        <div class="lane user">
+          <span class="lane-label">입력</span>
+          <div class="node" data-k="in"><span class="mono">서버 타임아웃 원인이 뭘까요?</span><small>지금까지 쓴 답: <span class="mono">원인은</span></small></div>
+        </div>
+
+        <div class="lane kernel">
+          <span class="lane-label">다음 토큰 후보 (top-p 0.9)</span>
+          <div class="cands">
+            <div class="cand head"><span>토큰</span><span data-v="h2">logit</span><span>확률 %</span><span data-v="h4">-</span></div>
+            <div class="node cand" data-k="r0"><span>DB</span><span class="mono" data-v="s0">2.00</span><span class="mono" data-v="p0">-</span><span class="mono" data-v="c0">-</span></div>
+            <div class="node cand" data-k="r1"><span>네트워크</span><span class="mono" data-v="s1">1.50</span><span class="mono" data-v="p1">-</span><span class="mono" data-v="c1">-</span></div>
+            <div class="node cand" data-k="r2"><span>배포</span><span class="mono" data-v="s2">0.50</span><span class="mono" data-v="p2">-</span><span class="mono" data-v="c2">-</span></div>
+            <div class="node cand" data-k="r3"><span>디스크</span><span class="mono" data-v="s3">0.00</span><span class="mono" data-v="p3">-</span><span class="mono" data-v="c3">-</span></div>
+            <div class="node cand" data-k="r4"><span>고양이</span><span class="mono" data-v="s4">-1.50</span><span class="mono" data-v="p4">-</span><span class="mono" data-v="c4">-</span></div>
+          </div>
+        </div>
+
+        <div class="lane hw">
+          <span class="lane-label">출력</span>
+          <div class="node row-node" data-k="out"><span>답</span><span class="term" data-v="out">원인은</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/sim.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const ROWS = ["r0", "r1", "r2", "r3", "r4"];
+      const NAMES = ["DB", "네트워크", "배포", "디스크", "고양이"];
+
+      function fill(prefix, values) {
+        const out = {};
+        values.forEach((v, i) => { out[prefix + i] = v; });
+        return out;
+      }
+
+      // 숫자는 노트의 직접 확인하기 코드와 같은 logit, top-p 0.9로 계산한 값입니다.
+      function build(d) {
+        const kept = ROWS.slice(0, d.renorm.length);
+        const dropped = ROWS.slice(d.renorm.length);
+        const renorm = d.renorm.concat(dropped.map(() => "제외"));
+        return [
+          {
+            text: "예시 질문의 답을 `원인은`까지 썼고, 모델이 다음 토큰 후보마다 점수(logit)를 냈습니다. 실제로는 어휘 전체가 후보이지만 여기서는 5개만 봅니다. logit은 확률이 아니라서 합이 1이 아닙니다.",
+            on: ROWS,
+            set: { tval: `T = ${d.t}` },
+          },
+          {
+            text: d.scaleText,
+            on: ROWS,
+            set: Object.assign({ h2: "logit ÷ T" }, fill("s", d.scaled)),
+          },
+          {
+            text: `softmax로 점수를 합이 100%인 확률로 바꿉니다. 순위는 그대로이고, ${d.probText}`,
+            on: ROWS,
+            set: fill("p", d.probs),
+          },
+          {
+            text: `top-p 0.9: 확률이 높은 순서로 더해 누적 확률이 90% 이상이 되는 곳까지만 남기고, 나머지는 후보에서 뺍니다. ${d.cutText}`,
+            on: kept,
+            bad: dropped,
+            set: Object.assign({ h4: "누적 %" }, fill("c", d.cums)),
+          },
+          {
+            text: "남은 후보의 확률을 합이 100%가 되게 다시 나눕니다. 뺀 후보는 이제 뽑힐 수 없습니다.",
+            on: kept,
+            bad: dropped,
+            set: Object.assign({ h4: "다시 나눈 %" }, fill("c", renorm)),
+          },
+          {
+            text: d.pickText,
+            ok: [ROWS[d.pick]],
+          },
+          {
+            text: `고른 토큰을 입력 끝에 붙였고, 그다음 토큰도 같은 과정으로 고릅니다. 위 버튼으로 T를 바꾸면 같은 logit에서도 남는 후보 수가 달라집니다.`,
+            ok: ["out"],
+            set: { out: `원인은 ${NAMES[d.pick]}` },
+          },
+        ];
+      }
+
+      const scenarios = {
+        t02: build({
+          t: "0.2",
+          scaled: ["10.00", "7.50", "2.50", "0.00", "-7.50"],
+          scaleText: "logit을 T = 0.2로 나눕니다. 점수가 모두 5배가 되어, 1위와 2위의 차이가 0.5에서 2.5로 벌어집니다.",
+          probs: ["92.4", "7.6", "0.1", "0.0", "0.0"],
+          probText: "점수 차이가 커서 1위 DB에 92.4%가 몰렸습니다(뾰족한 분포).",
+          cums: ["92.4", "99.9", "100.0", "100.0", "100.0"],
+          cutText: "DB 하나만으로 92.4%라서 DB만 남습니다.",
+          renorm: ["100.0"],
+          pick: 0,
+          pickText: "이 확률대로 무작위로 하나를 뽑습니다. 남은 후보가 DB 하나라서 늘 `DB`가 뽑힙니다. T가 0에 가까우면 늘 1위를 고르는 greedy decoding과 같아지는 이유입니다.",
+        }),
+        t10: build({
+          t: "1.0",
+          scaled: ["2.00", "1.50", "0.50", "0.00", "-1.50"],
+          scaleText: "logit을 T = 1.0으로 나눕니다. 1로 나누므로 점수가 그대로입니다.",
+          probs: ["50.1", "30.4", "11.2", "6.8", "1.5"],
+          probText: "DB가 50.1%, 네트워크가 30.4%입니다.",
+          cums: ["50.1", "80.5", "91.7", "98.5", "100.0"],
+          cutText: "배포까지 더하면 91.7%라서 3개가 남습니다.",
+          renorm: ["54.7", "33.1", "12.2"],
+          pick: 1,
+          pickText: "이 확률대로 무작위로 하나를 뽑습니다. 예를 들어 `네트워크`가 뽑혔다고 합시다. 확률이 33.1%이므로, 1위가 아니어도 대략 세 번에 한 번은 뽑힙니다.",
+        }),
+        t20: build({
+          t: "2.0",
+          scaled: ["1.00", "0.75", "0.25", "0.00", "-0.75"],
+          scaleText: "logit을 T = 2.0으로 나눕니다. 점수가 모두 절반이 되어, 1위와 2위의 차이가 0.5에서 0.25로 줄어듭니다.",
+          probs: ["35.8", "27.9", "16.9", "13.2", "6.2"],
+          probText: "점수 차이가 줄어 고양이도 6.2%가 될 만큼 확률이 고르게 퍼졌습니다(평평한 분포).",
+          cums: ["35.8", "63.7", "80.6", "93.8", "100.0"],
+          cutText: "디스크까지 더하면 93.8%라서 4개가 남습니다. 관계없는 고양이는 빠집니다.",
+          renorm: ["38.2", "29.7", "18.0", "14.0"],
+          pick: 3,
+          pickText: "이 확률대로 무작위로 하나를 뽑습니다. 예를 들어 4위 `디스크`가 뽑혔다고 합시다. 확률은 14.0%로 낮지만, T가 크면 이런 하위 토큰이 뽑힐 확률이 커집니다.",
+        }),
+      };
+
+      SIM.run({
+        axes: [{
+          id: "t",
+          label: "temperature",
+          options: [
+            { id: "t02", label: "T = 0.2" },
+            { id: "t10", label: "T = 1.0" },
+            { id: "t20", label: "T = 2.0" },
+          ],
+        }],
+        scenarios,
+        footnote: "후보 5개와 logit은 설명을 위해 정한 값입니다. 확률은 macOS 26, Python 3.12.2, numpy 2.5.5로 계산해 소수 첫째 자리까지 반올림했습니다. 실제 모델은 어휘 전체에 logit을 냅니다.",
+      });
+    })();
+  </script>
+</body>
+</html>

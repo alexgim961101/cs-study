@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KV cache로 다시 계산 줄이기 · AI 엔지니어링</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/sim.css">
+  <style>
+    .tok { text-align: center; font-size: 13px; padding: 4px 2px; }
+    .tok small { font-size: 11.5px; }
+  </style>
+</head>
+<body class="sim-page">
+  <div class="wrap">
+    <header class="sim-head">
+      <nav class="crumb"><a href="../../note.html?s=ai&amp;ch=llm-basics&amp;t=kv-cache">KV cache와 prefill, decode</a></nav>
+      <h1>KV cache로 다시 계산 줄이기</h1>
+    </header>
+
+    <div class="sim-card" id="sim">
+      <div class="sim-top">
+        <p class="sim-title">인터랙티브 · KV cache로 다시 계산 줄이기</p>
+        <span class="badge" data-v="phase">준비</span>
+      </div>
+      <div id="stage">
+        <div class="lane user">
+          <span class="lane-label">프롬프트 토큰 4개</span>
+          <div class="cols" style="--n: 4">
+            <div class="node tok" data-k="p1 pp">서버<small data-v="p1">-</small></div>
+            <div class="node tok" data-k="p2 pp">타임아웃<small data-v="p2">-</small></div>
+            <div class="node tok" data-k="p3 pp">원인이<small data-v="p3">-</small></div>
+            <div class="node tok" data-k="p4 pp">뭘까요?<small data-v="p4">-</small></div>
+          </div>
+        </div>
+
+        <div class="lane kernel">
+          <span class="lane-label">새로 만든 토큰</span>
+          <div class="cols" style="--n: 3">
+            <div class="node tok reveal" data-k="g1">원인은<small data-v="g1">-</small></div>
+            <div class="node tok reveal" data-k="g2">네트워크<small data-v="g2">-</small></div>
+            <div class="node tok reveal" data-k="g3">지연<small data-v="g3">-</small></div>
+          </div>
+        </div>
+
+        <div class="lane hw">
+          <span class="lane-label">계산량</span>
+          <div class="node" data-k="sum">
+            <div class="kv"><span>이번에 K, V를 계산한 토큰</span><span class="mono" data-v="now">0</span></div>
+            <div class="kv"><span>계산한 토큰 합계</span><span class="mono" data-v="total">0</span></div>
+            <div class="kv"><span>KV cache에 든 토큰</span><span class="mono" data-v="cache">0</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/sim.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const P = ["p1", "p2", "p3", "p4"];
+      const START = {
+        text: "예시 질문이 토큰으로 들어왔습니다. 실제로는 13토큰이지만 설명을 위해 단어 단위 4토큰으로 줄였습니다. 이제 답의 토큰 3개를 하나씩 만드는데, 그러려면 앞 토큰마다 Key와 Value(K, V)를 계산해야 합니다.",
+        on: ["pp"],
+      };
+
+      const scenarios = {
+        use: [
+          START,
+          {
+            text: "prefill: 프롬프트 4토큰의 K, V를 한꺼번에 계산해 KV cache에 저장합니다. 그 결과로 첫 새 토큰 `원인은`이 나옵니다.",
+            on: ["pp"],
+            show: ["g1"],
+            set: { phase: "prefill", p1: "계산", p2: "계산", p3: "계산", p4: "계산", now: "4", total: "4", cache: "4" },
+          },
+          {
+            text: "decode 1: `원인은`을 입력 끝에 붙입니다. 앞 4토큰의 K, V는 KV cache에서 읽고(초록), `원인은` 하나만 새로 계산해 저장합니다. 다음 토큰 `네트워크`가 나옵니다.",
+            on: ["g1"],
+            ok: P,
+            show: ["g2"],
+            set: { phase: "decode", p1: "읽기", p2: "읽기", p3: "읽기", p4: "읽기", g1: "계산", now: "1", total: "5", cache: "5" },
+          },
+          {
+            text: "decode 2: 이번에도 앞 5토큰은 KV cache에서 읽고, `네트워크` 하나만 새로 계산합니다. 다음 토큰 `지연`이 나옵니다.",
+            on: ["g2"],
+            ok: P.concat(["g1"]),
+            show: ["g3"],
+            set: { g1: "읽기", g2: "계산", now: "1", total: "6", cache: "6" },
+          },
+          {
+            text: "새 토큰 3개를 만드는 동안 K, V를 계산한 토큰은 모두 6개입니다. 대신 KV cache가 토큰 6개 분량의 GPU 메모리를 차지하고, 답이 길어질수록 더 커집니다. 위 버튼으로 KV cache를 쓰지 않는 경우와 비교해 보십시오.",
+            ok: ["sum"],
+            set: { phase: "끝" },
+          },
+        ],
+        none: [
+          START,
+          {
+            text: "첫 단계: 프롬프트 4토큰의 K, V를 한꺼번에 계산해 첫 새 토큰 `원인은`을 만듭니다. 하지만 계산한 K, V를 저장하지 않고 버립니다.",
+            on: ["pp"],
+            show: ["g1"],
+            set: { phase: "1단계", p1: "계산", p2: "계산", p3: "계산", p4: "계산", now: "4", total: "4", cache: "저장 안 함" },
+          },
+          {
+            text: "두 번째 단계: `원인은`을 입력 끝에 붙입니다. 앞 4토큰의 K, V가 남아 있지 않으므로 처음부터 다시 계산합니다(빨강). `원인은`까지 5토큰을 계산해 `네트워크`가 나옵니다.",
+            on: ["g1"],
+            bad: P,
+            show: ["g2"],
+            set: { phase: "2단계", p1: "재계산", p2: "재계산", p3: "재계산", p4: "재계산", g1: "계산", now: "5", total: "9" },
+          },
+          {
+            text: "세 번째 단계: 또 처음부터 6토큰을 모두 계산해 `지연`이 나옵니다. 앞 토큰의 K, V는 이전 단계와 똑같은 값인데도 다시 구했습니다.",
+            on: ["g2"],
+            bad: P.concat(["g1"]),
+            show: ["g3"],
+            set: { phase: "3단계", g1: "재계산", g2: "계산", now: "6", total: "15" },
+          },
+          {
+            text: "새 토큰 3개를 만드는 데 15개를 계산했고, KV cache를 쓰면 6개였습니다. 단계마다 계산하는 토큰 수가 하나씩 늘어나므로 답이 길어질수록 차이가 커집니다. 대신 KV cache용 메모리는 쓰지 않습니다.",
+            bad: ["sum"],
+            set: { phase: "끝" },
+          },
+        ],
+      };
+
+      SIM.run({
+        axes: [{
+          id: "cache",
+          label: "KV cache",
+          options: [
+            { id: "use", label: "사용" },
+            { id: "none", label: "사용 안 함" },
+          ],
+        }],
+        scenarios,
+        footnote: "프롬프트는 설명을 위해 4토큰으로 줄였고, 토큰은 단어 단위로 그렸습니다. 계산한 토큰 수는 노트의 직접 확인하기 코드(macOS 26, Python 3.12.2)로 센 값과 같습니다.",
+      });
+    })();
+  </script>
+</body>
+</html>

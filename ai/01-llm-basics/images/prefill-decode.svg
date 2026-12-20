@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 450" width="360" height="450" role="img" aria-labelledby="title">
+  <title id="title">prefill로 프롬프트 전체를 한꺼번에 계산해 첫 토큰을 만들고, decode로 토큰을 하나씩 만들어 끝에 붙인다. 두 단계 모두 KV cache를 쓰며, KV cache는 토큰 수와 동시 요청 수에 비례해 GPU 메모리를 차지한다</title>
+  <style>
+    text { font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 15px; fill: #1d2126; text-anchor: middle; }
+    .sub { font-size: 14px; fill: #5e646c; }
+    .start { text-anchor: start; }
+    .b { font-weight: 700; }
+    .mode { font-size: 14px; font-weight: 700; fill: #2b6a58; text-anchor: start; }
+    .num { font-size: 14px; font-weight: 700; fill: #ffffff; }
+    .box { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .key { fill: none; stroke: #2b6a58; stroke-width: 2.5; }
+    .dot { fill: #2b6a58; }
+    .line { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .loop { fill: none; stroke: #2b6a58; stroke-width: 2; }
+    .rail { fill: none; stroke: #2b6a58; stroke-width: 2; }
+    .sep { fill: none; stroke: #2b6a58; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .head { fill: #5e646c; }
+    .heada { fill: #2b6a58; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e7e7e3; }
+      .sub { fill: #9ba1a8; }
+      .mode { fill: #79c2a9; }
+      .num { fill: #10241d; }
+      .box, .line { stroke: #9ba1a8; }
+      .key, .sep, .rail, .loop { stroke: #79c2a9; }
+      .dot, .heada { fill: #79c2a9; }
+      .head { fill: #9ba1a8; }
+    }
+  </style>
+
+  <rect class="box" x="40" y="10" width="280" height="44" rx="8"/>
+  <text x="180" y="37">프롬프트: 입력 토큰 전체</text>
+  <line class="line" x1="180" y1="54" x2="180" y2="76"/>
+  <polygon class="head" points="174,76 186,76 180,84"/>
+  <rect class="key" x="40" y="84" width="280" height="60" rx="8"/>
+  <text class="b" x="180" y="108">prefill</text>
+  <text class="sub" x="180" y="130">입력 전체를 한꺼번에 계산</text>
+  <line class="line" x1="180" y1="144" x2="180" y2="186"/>
+  <polygon class="head" points="174,186 186,186 180,194"/>
+  <text class="start sub" x="190" y="174">첫 토큰 (TTFT)</text>
+  <rect class="key" x="40" y="194" width="280" height="60" rx="8"/>
+  <text class="b" x="180" y="218">decode</text>
+  <text class="sub" x="180" y="240">토큰 하나를 만들고 끝에 붙임</text>
+  <path class="loop" d="M320,236 H340 V212 H328"/>
+  <polygon class="heada" points="328,206 328,218 320,212"/>
+  <line class="line" x1="180" y1="254" x2="180" y2="276"/>
+  <polygon class="head" points="174,276 186,276 180,284"/>
+  <rect class="box" x="40" y="284" width="280" height="44" rx="8"/>
+  <text x="180" y="311">끝 토큰이나 출력 한도에서 멈춤</text>
+  <path class="sep" d="M40,114 H20 V398 H38"/>
+  <path class="sep" d="M40,224 H20"/>
+  <polygon class="heada" points="38,392 38,404 46,398"/>
+  <rect class="key" x="46" y="356" width="294" height="84" rx="8"/>
+  <text class="b" x="193" y="382">KV cache (GPU 메모리)</text>
+  <text class="sub" x="193" y="403">prefill이 채우고 decode가 늘림</text>
+  <text class="sub" x="193" y="424">토큰 수 x 동시 요청 수에 비례</text>
+</svg>

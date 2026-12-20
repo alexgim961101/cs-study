@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 920" width="360" height="920" role="img" aria-labelledby="title">
+  <title id="title">01장 이야기 지도: 서버 타임아웃 원인을 묻는 질문이 답이 되기까지 열한 노트가 차례로 답하는 질문</title>
+  <style>
+    text { font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 15px; fill: #1d2126; text-anchor: middle; }
+    .sub { font-size: 14px; fill: #5e646c; }
+    .start { text-anchor: start; }
+    .b { font-weight: 700; }
+    .mode { font-size: 14px; font-weight: 700; fill: #2b6a58; text-anchor: start; }
+    .num { font-size: 14px; font-weight: 700; fill: #ffffff; }
+    .box { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .key { fill: none; stroke: #2b6a58; stroke-width: 2.5; }
+    .dot { fill: #2b6a58; }
+    .line { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .loop { fill: none; stroke: #2b6a58; stroke-width: 2; }
+    .rail { fill: none; stroke: #2b6a58; stroke-width: 2; }
+    .sep { fill: none; stroke: #2b6a58; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .head { fill: #5e646c; }
+    .heada { fill: #2b6a58; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e7e7e3; }
+      .sub { fill: #9ba1a8; }
+      .mode { fill: #79c2a9; }
+      .num { fill: #10241d; }
+      .box, .line { stroke: #9ba1a8; }
+      .key, .sep, .rail, .loop { stroke: #79c2a9; }
+      .dot, .heada { fill: #79c2a9; }
+      .head { fill: #9ba1a8; }
+    }
+  </style>
+
+  <rect class="key" x="20" y="10" width="320" height="44" rx="8"/>
+  <text x="180" y="37">서버 타임아웃 원인이 뭘까요?</text>
+  <line class="rail" x1="40" y1="54" x2="40" y2="858"/>
+  <circle class="dot" cx="40" cy="94" r="14"/>
+  <text class="num" x="40" y="99">1</text>
+  <text class="start b" x="66" y="92">LLM이 답을 만드는 과정</text>
+  <text class="start sub" x="66" y="114">답은 어떤 단계로 만들어지나</text>
+  <circle class="dot" cx="40" cy="166" r="14"/>
+  <text class="num" x="40" y="171">2</text>
+  <text class="start b" x="66" y="164">토큰과 토크나이저</text>
+  <text class="start sub" x="66" y="186">질문은 어떤 번호가 되나</text>
+  <circle class="dot" cx="40" cy="238" r="14"/>
+  <text class="num" x="40" y="243">3</text>
+  <text class="start b" x="66" y="236">BPE와 바이트 단위 토큰</text>
+  <text class="start sub" x="66" y="258">어휘에 없는 글자는 어떻게 나뉘나</text>
+  <circle class="dot" cx="40" cy="310" r="14"/>
+  <text class="num" x="40" y="315">4</text>
+  <text class="start b" x="66" y="308">임베딩</text>
+  <text class="start sub" x="66" y="330">번호에 뜻을 어떻게 담나</text>
+  <circle class="dot" cx="40" cy="382" r="14"/>
+  <text class="num" x="40" y="387">5</text>
+  <text class="start b" x="66" y="380">어텐션</text>
+  <text class="start sub" x="66" y="402">문맥은 어떻게 반영하나</text>
+  <circle class="dot" cx="40" cy="454" r="14"/>
+  <text class="num" x="40" y="459">6</text>
+  <text class="start b" x="66" y="452">트랜스포머 층과 다음 토큰 점수</text>
+  <text class="start sub" x="66" y="474">다음 토큰 점수는 어디서 나오나</text>
+  <circle class="dot" cx="40" cy="526" r="14"/>
+  <text class="num" x="40" y="531">7</text>
+  <text class="start b" x="66" y="524">샘플링(temperature, top-p)</text>
+  <text class="start sub" x="66" y="546">다음 토큰은 어떻게 고르나</text>
+  <circle class="dot" cx="40" cy="598" r="14"/>
+  <text class="num" x="40" y="603">8</text>
+  <text class="start b" x="66" y="596">context window</text>
+  <text class="start sub" x="66" y="618">입력은 얼마나 길어질 수 있나</text>
+  <circle class="dot" cx="40" cy="670" r="14"/>
+  <text class="num" x="40" y="675">9</text>
+  <text class="start b" x="66" y="668">KV cache와 prefill, decode</text>
+  <text class="start sub" x="66" y="690">반복 계산을 어떻게 줄이나</text>
+  <circle class="dot" cx="40" cy="742" r="14"/>
+  <text class="num" x="40" y="747">10</text>
+  <text class="start b" x="66" y="740">사전 학습과 사후 학습</text>
+  <text class="start sub" x="66" y="762">확률은 어디서 왔나</text>
+  <circle class="dot" cx="40" cy="814" r="14"/>
+  <text class="num" x="40" y="819">11</text>
+  <text class="start b" x="66" y="812">환각이 생기는 이유</text>
+  <text class="start sub" x="66" y="834">답은 왜 틀릴 수 있나</text>
+  <rect class="key" x="20" y="866" width="320" height="44" rx="8"/>
+  <text x="180" y="893">답이 나오지만 틀릴 수도 있음</text>
+</svg>

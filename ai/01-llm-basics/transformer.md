@@ -1,66 +1,69 @@
-# 트랜스포머와 어텐션 개요
+# 트랜스포머 층과 다음 토큰 점수
 
-> 트랜스포머는 각 토큰이 다른 토큰을 얼마나 참고할지 어텐션으로 계산해 토큰 표현을 고쳐 나가는 신경망 구조입니다.
+앞 노트에서 어텐션으로 각 토큰 벡터에 앞 토큰들의 정보를 섞었습니다. 그런데 어텐션은 토큰끼리 정보를 섞는 단계일 뿐입니다. 섞은 정보를 토큰마다 다시 계산하는 단계와, 벡터를 다음 토큰의 점수로 바꾸는 단계가 더 필요합니다. 예시 질문의 벡터 13개에서 다음 토큰의 점수는 어떻게 나올까요?
+
+> 트랜스포머(transformer)는 지금 대부분의 LLM이 쓰는 신경망 구조입니다. 어텐션과 피드포워드 신경망으로 된 층을 여러 겹 쌓아 토큰 벡터를 고쳐 나가고, 마지막 층의 벡터로 다음 토큰의 점수를 냅니다.
 
 ## 핵심
 
-### 어텐션의 동작
+### 층 하나는 어텐션과 피드포워드 신경망으로 이루어집니다
 
-- 토큰 벡터마다 가중치 행렬을 곱해 Query, Key, Value 세 벡터를 만듭니다.
-- 내 Query와 각 토큰의 Key를 내적해 점수를 내고, softmax로 합이 1인 가중치로 바꿉니다.
-- 이 가중치로 Value를 가중 평균해 새 표현을 만듭니다. 식은 `softmax(QKᵀ/√d_k)V`입니다.
-- 헤드 여러 개(multi-head)가 서로 다른 관계를 나눠 봅니다. 이런 층을 여러 겹 쌓습니다.
+층 하나에서는 먼저 어텐션이 토큰끼리 정보를 섞습니다. 어텐션은 헤드(head)라는 묶음 여러 개로 나뉘어 서로 다른 관계를 따로 봅니다(multi-head). 이어서 피드포워드 신경망(feed-forward network)이 각 토큰 벡터를 따로 계산합니다. 피드포워드 신경망은 벡터에 파라미터 행렬을 곱하고, 음수를 0으로 바꾸는 함수를 거친 뒤, 다시 행렬을 곱하는 계산입니다. 모든 토큰에 같은 파라미터를 쓰지만, 이 단계에서는 토큰끼리 정보를 주고받지 않습니다.
 
-### 텍스트를 생성하는 방식
+모델은 이런 층을 여러 겹 쌓습니다. 예를 들어 GPT-2는 크기에 따라 층을 12개에서 48개까지 쌓았습니다. 층을 지날수록 각 토큰 벡터에 문맥 정보가 더 쌓입니다.
 
-- 어텐션 자체는 순서를 모르므로 위치 정보를 따로 넣습니다.
-- 생성용 모델은 causal mask로 각 토큰이 자신과 앞쪽 토큰만 보게 합니다. 덕분에 학습할 때 모든 위치의 다음 토큰 예측을 한 번에 계산합니다.
-- 마지막 층의 출력을 어휘 전체의 점수(logit)로 바꾸고 다음 토큰 하나를 고릅니다. 고른 토큰을 입력 끝에 붙여 이 과정을 반복합니다(autoregressive).
+### 마지막 층에서 다음 토큰의 점수가 나옵니다
 
-### 운영 관점
+마지막 층을 거친 벡터 가운데 마지막 토큰의 벡터에 출력 행렬을 곱하면, 어휘 전체 토큰마다 점수가 하나씩 나옵니다. 이 점수를 logit이라고 합니다. logit에서 다음 토큰 하나를 고르고, 고른 토큰을 입력 끝에 붙여 반복합니다. 앞에서 만든 출력을 다시 입력으로 쓰는 이 방식을 자기회귀(autoregressive) 생성이라고 합니다.
 
-- 모든 토큰 쌍의 점수를 구하므로 층마다 계산량이 시퀀스 길이의 제곱에 비례합니다(`O(n²·d)`). 입력이 2배면 어텐션 점수 계산은 4배입니다.
-- 입력 토큰은 한꺼번에 병렬로 계산할 수 있어, 순서대로 처리하는 RNN보다 학습과 프롬프트 처리가 빠릅니다.
-- 출력 토큰은 하나씩 차례로 만들어야 합니다. 그래서 응답 시간은 출력 길이에 크게 좌우됩니다.
+### 실무에서 보이는 곳
+
+입력 토큰은 한꺼번에 병렬로 계산할 수 있습니다. 그래서 토큰을 하나씩 차례로 처리하던 이전 구조(RNN)보다 학습과 프롬프트 처리가 빠릅니다. 반면 출력 토큰은 앞 토큰이 나와야 만들 수 있어서 하나씩 차례로 만듭니다. 그래서 응답 시간은 출력 길이에 크게 좌우됩니다.
 
 ## 직접 확인하기
 
-실행 환경: macOS, Python 3.12, numpy 2.5.5
+실행 환경: macOS 26 (arm64), Python 3.12.2, numpy 2.5.5
+
+`ffn()`은 피드포워드 신경망이고, `np.maximum(0, ...)`이 음수를 0으로 바꿉니다. `W_out`은 출력 행렬입니다. 파라미터는 난수라서 값에는 뜻이 없고, 모양과 계산 방식만 봅니다. `np.allclose()`는 두 배열의 값이 거의 같은지 확인합니다.
 
 ```python
 import numpy as np
 
 rng = np.random.default_rng(0)
-n, d = 4, 8                           # 토큰 4개, 차원 8
-Q, K, V = (rng.normal(size=(n, d)) for _ in range(3))
+# 토큰 4개, 벡터 차원 8, 어휘 5개
+n, d, V = 4, 8, 5
+x = rng.normal(size=(n, d))
+W1 = rng.normal(size=(d, 32))
+W2 = rng.normal(size=(32, d))
 
-s = Q @ K.T / np.sqrt(d)              # 모든 토큰 쌍의 점수, n x n
-s[np.triu_indices(n, k=1)] = -np.inf  # 뒤쪽 토큰 가리기
-w = np.exp(s - s.max(axis=1, keepdims=True))
-w /= w.sum(axis=1, keepdims=True)     # 행마다 합이 1
-print(w.round(2))
-print((w @ V).shape)
+def ffn(v):
+    h = np.maximum(0, v @ W1)
+    return h @ W2
+
+out = ffn(x)
+print(out.shape)
+# 첫 토큰만 넣어도 결과가 같은지
+print(np.allclose(ffn(x[:1]), out[:1]))
+
+# 마지막 토큰 벡터 -> 어휘별 점수
+W_out = rng.normal(size=(d, V))
+logits = out[-1] @ W_out
+print(logits.shape)
 ```
 
 ```text
-[[1.   0.   0.   0.  ]
- [0.83 0.17 0.   0.  ]
- [0.34 0.41 0.25 0.  ]
- [0.1  0.03 0.68 0.18]]
 (4, 8)
+True
+(5,)
 ```
 
-- i번째 행은 i번째 토큰이 앞쪽 토큰에 준 가중치입니다. 대각선 위는 causal mask 때문에 0입니다.
-- 점수 행렬이 n x n이므로 토큰 수가 늘면 점수 계산량은 제곱으로 늘어납니다.
+`(4, 8)`은 토큰 4개가 각각 8차원 벡터를 받았다는 뜻입니다. 첫 토큰만 넣어 계산해도 첫 행이 같으므로(`True`), 피드포워드 신경망은 다른 토큰을 보지 않습니다. `(5,)`는 마지막 토큰 벡터 하나에서 어휘 5개마다 점수가 하나씩 나왔다는 뜻입니다. 실제 모델에서는 어휘 크기만큼, 예를 들어 약 20만 개가 나옵니다.
 
-## 관련 주제
+## 다음 이야기
 
-- [임베딩](embedding.md)
-- [샘플링(temperature, top-p)](sampling.md)
-- [context window와 KV cache](context-kv-cache.md)
+마지막 층은 어휘 전체 토큰에 logit을 냅니다. 이 가운데 실제로 출력할 토큰 하나는 어떻게 고를까요? [샘플링(temperature, top-p)](sampling.md)에서 이어집니다.
 
 ## 출처
 
-- [Attention Is All You Need](https://arxiv.org/abs/1706.03762) (Vaswani et al., 2017)
-- [Language Models are Unsupervised Multitask Learners](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) (Radford et al., 2019)
-- [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) (Anthropic, 2025)
+- [Attention Is All You Need](https://arxiv.org/abs/1706.03762) 3.1절 Encoder and Decoder Stacks, 3.3절 Position-wise Feed-Forward Networks (Vaswani et al., 2017)
+- [Language Models are Unsupervised Multitask Learners](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) 2.3절 Model, 표 2 (Radford et al., 2019)
