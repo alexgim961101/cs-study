@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>fd 1은 어디로 가나 · 운영체제</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/sim.css">
+  <style>
+    .fdt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 4px; }
+    .fdrow {
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      gap: 6px;
+      align-items: center;
+      padding: 2px 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      font-size: 13px;
+      transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+    }
+    .fdrow b { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); }
+    .fdrow.is-on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+    .fdrow.is-bad { border-color: var(--bad); background: var(--bad-soft); box-shadow: 0 0 0 2px var(--bad); }
+    .drv { text-align: center; font-size: 13px; }
+  </style>
+</head>
+<body class="sim-page">
+  <div class="wrap">
+    <header class="sim-head">
+      <nav class="crumb"><a href="../../note.html?s=os&amp;ch=overview&amp;t=standard-output">표준 출력과 파일 디스크립터</a></nav>
+      <h1>fd 1은 어디로 가나</h1>
+    </header>
+
+    <div class="sim-card" id="sim">
+      <div class="sim-top">
+        <p class="sim-title">인터랙티브 · fd 1은 어디로 가나</p>
+        <span class="badge mode" data-v="mode">사용자 모드</span>
+      </div>
+      <div id="stage">
+        <div class="lane user">
+          <span class="lane-label">사용자 공간</span>
+          <div class="cols" style="grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr)">
+            <div class="node" data-k="bash">bash<small class="mono" data-v="cmd">./hello</small><small data-v="bashdo">명령 입력</small></div>
+            <div class="node" data-k="prog">hello<small class="mono">write(1, "hello\n", 6)</small><small>반환값 <span class="mono" data-v="ret">?</span></small></div>
+          </div>
+        </div>
+
+        <div class="lane kernel">
+          <span class="lane-label">커널</span>
+          <div class="node" data-k="fdt">hello의 fd 표
+            <div class="fdt">
+              <div class="fdrow" data-k="fd0"><b>0</b><span data-v="fd0">터미널</span></div>
+              <div class="fdrow" data-k="fd1"><b>1</b><span data-v="fd1">터미널</span></div>
+              <div class="fdrow" data-k="fd2"><b>2</b><span data-v="fd2">터미널</span></div>
+              <div class="fdrow reveal" data-k="fd3"><b>3</b><span data-v="fd3">out.txt</span></div>
+            </div>
+          </div>
+          <div class="cols" style="--n: 3; margin-top: 6px">
+            <div class="node drv" data-k="tty">터미널 드라이버</div>
+            <div class="node drv" data-k="fs">파일 시스템</div>
+            <div class="node drv" data-k="pipe">파이프<small class="mono" data-v="pipebuf">비어 있음</small></div>
+          </div>
+        </div>
+
+        <div class="lane hw">
+          <span class="lane-label">결과</span>
+          <div class="node row-node" data-k="out"><span data-v="outname">화면</span><span class="term" data-v="out"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/sim.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const START = { fd0: "터미널", fd1: "터미널", fd2: "터미널", fd3: "out.txt", ret: "?", out: "", pipebuf: "비어 있음", mode: "사용자 모드" };
+      const USER = { mode: "user" };
+      const KERNEL = { mode: "kernel" };
+      const CALL = "hello가 `printf()`를 부릅니다. 출력 대상이 터미널이면 C 라이브러리는 줄바꿈을 만나는 즉시 `write(1, \"hello\\n\", 6)`을 부릅니다.";
+      // 출력 대상이 터미널이 아니면 printf()는 버퍼에만 담고, write()는 main이 끝난 뒤 exit 과정에서 불립니다.
+      const LATE = "출력 대상이 터미널이 아니므로 `printf()`는 글자를 C 라이브러리 버퍼에 모아 두기만 합니다. main이 끝나면 C 라이브러리가 `write(1, \"hello\\n\", 6)`을 부릅니다.";
+
+      const scenarios = {
+        tty: [
+          {
+            text: "터미널에 `./hello`를 입력했습니다. bash는 hello를 실행할 새 프로세스를 만듭니다. 새 프로세스는 bash의 fd 표를 그대로 복사해 받으므로 0, 1, 2번 칸이 모두 터미널에 연결되어 있습니다.",
+            on: ["bash", "fdt", "fd0", "fd1", "fd2"],
+            set: { ...START, cmd: "./hello", bashdo: "새 프로세스 생성", outname: "화면" },
+            attr: USER,
+          },
+          {
+            text: "`>`나 `|`가 없으므로 bash는 fd 표를 바꾸지 않고, 그 프로세스에서 hello를 실행합니다. 실행하는 프로그램이 hello로 바뀌어도 fd 표는 그대로 남습니다.",
+            on: ["bash", "fdt"],
+            set: { bashdo: "표 그대로 실행" },
+          },
+          {
+            text: `${CALL} hello가 아는 것은 1이라는 번호뿐입니다.`,
+            on: ["prog"],
+          },
+          {
+            text: "`write()`는 시스템 콜이므로 CPU가 커널 모드로 바뀌고 커널 코드가 실행됩니다. 커널은 hello의 fd 표에서 1번 칸을 찾습니다. 1번 칸은 터미널에 연결되어 있습니다.",
+            on: ["fdt", "fd1"],
+            set: { mode: "커널 모드" },
+            attr: KERNEL,
+          },
+          {
+            text: "커널은 터미널을 다루는 코드인 터미널 드라이버에 글자 6바이트를 넘깁니다. 터미널 화면에 hello가 나타납니다.",
+            on: ["tty", "out"],
+            set: { out: "hello" },
+          },
+          {
+            text: "`write()`는 쓴 바이트 수 6을 돌려주고, CPU는 사용자 모드로 돌아옵니다. 위 버튼으로 실행 방법을 바꿔 보십시오. hello 코드는 같아도 출력이 가는 곳이 바뀝니다.",
+            ok: ["prog", "out"],
+            set: { ret: "6", mode: "사용자 모드" },
+            attr: USER,
+          },
+        ],
+        file: [
+          {
+            text: "`./hello > out.txt`를 입력했습니다. `>`는 출력을 파일로 보내라는 뜻입니다. bash가 만든 새 프로세스는 처음에 bash처럼 0, 1, 2번 칸이 모두 터미널에 연결되어 있습니다.",
+            on: ["bash", "fdt", "fd0", "fd1", "fd2"],
+            set: { ...START, cmd: "./hello > out.txt", bashdo: "새 프로세스 생성", outname: "out.txt" },
+            attr: USER,
+          },
+          {
+            text: "bash는 hello를 실행하기 전에 out.txt를 엽니다. 커널은 비어 있는 칸 가운데 가장 작은 번호인 3번 칸에 out.txt를 연결합니다.",
+            on: ["bash", "fdt", "fd3"],
+            show: ["fd3"],
+            set: { bashdo: "out.txt 열기" },
+          },
+          {
+            text: "bash는 3번 칸의 연결을 1번 칸에 복사하고(`dup2(3, 1)`), 3번 칸은 닫습니다. 1번 칸의 터미널 연결은 끊기고, 이제 1번 칸이 out.txt를 가리킵니다. 그다음 이 프로세스에서 hello를 실행합니다.",
+            on: ["bash", "fdt", "fd1"],
+            hide: ["fd3"],
+            set: { bashdo: "1번 교체 후 실행", fd1: "out.txt" },
+          },
+          {
+            text: `${LATE} 코드는 터미널에서 실행할 때와 똑같습니다.`,
+            on: ["prog"],
+          },
+          {
+            text: "CPU가 커널 모드로 바뀌고, 커널이 hello의 fd 표에서 1번 칸을 찾습니다. 이번에는 1번 칸이 out.txt에 연결되어 있습니다.",
+            on: ["fdt", "fd1"],
+            set: { mode: "커널 모드" },
+            attr: KERNEL,
+          },
+          {
+            text: "커널은 파일을 다루는 코드인 파일 시스템에 일을 넘기고, 파일 시스템이 hello를 out.txt에 기록합니다. 화면에는 아무것도 나오지 않습니다.",
+            on: ["fs", "out"],
+            set: { out: "hello" },
+          },
+          {
+            text: "`write()`는 6을 돌려줍니다. hello 코드를 고치지 않았는데 출력이 파일로 갔습니다. 출력이 갈 곳은 bash가 fd 표를 바꿔서 정했습니다.",
+            ok: ["prog", "out"],
+            set: { ret: "6", mode: "사용자 모드" },
+            attr: USER,
+          },
+        ],
+        pipe: [
+          {
+            text: "`./hello | wc -c`를 입력했습니다. `|`(파이프)는 앞 명령의 출력을 뒤 명령의 입력으로 넘깁니다. `wc -c`는 입력받은 데이터가 몇 바이트인지 세는 명령입니다.",
+            on: ["bash"],
+            set: { ...START, cmd: "./hello | wc -c", bashdo: "명령 입력", outname: "화면" },
+            attr: USER,
+          },
+          {
+            text: "bash가 커널에 파이프를 만들어 달라고 합니다. 파이프는 커널 메모리에 있는 버퍼이고, 쓰는 쪽과 읽는 쪽에 fd가 하나씩 생깁니다. 이어서 bash는 hello와 wc를 실행할 프로세스를 하나씩 만듭니다.",
+            on: ["bash", "pipe"],
+            set: { bashdo: "파이프 만들기" },
+          },
+          {
+            text: "hello가 될 프로세스에서 bash는 1번 칸을 파이프의 쓰는 쪽으로 바꿉니다. wc가 될 프로세스에서는 0번 칸을 파이프의 읽는 쪽으로 바꿉니다. 그다음 각 프로세스에서 hello와 wc를 실행합니다.",
+            on: ["bash", "fdt", "fd1"],
+            set: { bashdo: "1번 교체 후 실행", fd1: "파이프 (쓰는 쪽)" },
+          },
+          {
+            text: `${LATE} 이번에도 코드는 같습니다.`,
+            on: ["prog"],
+          },
+          {
+            text: "CPU가 커널 모드로 바뀌고, 커널이 1번 칸을 찾으면 파이프의 쓰는 쪽이 나옵니다. 커널은 6바이트를 파이프 버퍼에 넣습니다.",
+            on: ["fdt", "fd1", "pipe"],
+            set: { mode: "커널 모드", pipebuf: "hello\\n" },
+            attr: KERNEL,
+          },
+          {
+            text: "`write()`는 6을 돌려주고 hello는 끝납니다. 아직 화면에는 아무것도 나오지 않았습니다.",
+            ok: ["prog"],
+            set: { ret: "6", mode: "사용자 모드" },
+            attr: USER,
+          },
+          {
+            text: "wc가 자기 0번 칸으로 파이프에서 6바이트를 읽고, 센 값을 자기 1번 칸(터미널)에 씁니다. 그래서 화면에는 hello 대신 6이 나옵니다.",
+            on: ["pipe"],
+            ok: ["out"],
+            set: { pipebuf: "비어 있음", out: "6" },
+          },
+        ],
+        closed: [
+          {
+            text: "`./hello >&-`를 입력했습니다. `>&-`는 1번 칸을 닫으라는 뜻입니다. bash가 만든 새 프로세스는 처음에 0, 1, 2번 칸이 모두 터미널에 연결되어 있습니다.",
+            on: ["bash", "fdt", "fd0", "fd1", "fd2"],
+            set: { ...START, cmd: "./hello >&-", bashdo: "새 프로세스 생성", outname: "화면" },
+            attr: USER,
+          },
+          {
+            text: "bash는 hello를 실행하기 전에 1번 칸을 닫습니다. 1번 칸이 비었습니다.",
+            on: ["bash", "fdt", "fd1"],
+            set: { bashdo: "1번 닫고 실행", fd1: "비어 있음" },
+          },
+          {
+            text: `${LATE} hello는 1번 칸이 닫힌 것을 모릅니다.`,
+            on: ["prog"],
+          },
+          {
+            text: "CPU가 커널 모드로 바뀌고, 커널이 1번 칸을 찾지만 비어 있습니다. 커널은 아무것도 쓰지 않고 오류 EBADF(잘못된 fd)를 돌려줍니다.",
+            on: ["fdt"],
+            bad: ["fd1"],
+            set: { mode: "커널 모드" },
+            attr: KERNEL,
+          },
+          {
+            text: "`write()`는 -1을 돌려주고 화면에는 아무것도 남지 않습니다. 이 실패는 main이 0을 돌려준 뒤에 일어나고 C 라이브러리가 종료 코드에 반영하지 않으므로, hello는 종료 코드 0으로 끝납니다. fd는 커널 표의 칸 번호일 뿐이라서, 칸이 비면 같은 코드도 실패합니다.",
+            bad: ["prog", "out"],
+            set: { ret: "-1 (EBADF)", mode: "사용자 모드" },
+            attr: USER,
+          },
+        ],
+      };
+
+      SIM.run({
+        attr: USER,
+        axes: [{
+          id: "to",
+          label: "실행 방법",
+          options: [
+            { id: "tty", label: "터미널" },
+            { id: "file", label: "파일" },
+            { id: "pipe", label: "파이프" },
+            { id: "closed", label: "닫힌 칸" },
+          ],
+        }],
+        scenarios,
+        footnote: "Ubuntu 24.04에서 확인했습니다. 터미널에 출력할 때는 C 라이브러리가 줄바꿈을 만날 때마다 `write()`를 부르고, 다른 대상에 출력할 때는 모아 두었다가 프로그램이 끝날 때 부릅니다.",
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -29,6 +29,7 @@ QUIZ.configure({
       ],
       // 인터랙티브 화면: { id, title, path: "sim/<과목 id>/<이름>.html", chapter: "<장 id>" }
       sims: [
+        { id: "file-descriptor", title: "fd 1은 어디로 가나", path: "sim/os/file-descriptor.html", chapter: "overview" },
         { id: "time-sharing", title: "CPU 하나를 나눠 쓰기", path: "sim/os/time-sharing.html", chapter: "overview" },
         { id: "kernel-structure", title: "커널 안에 무엇을 둘까", path: "sim/os/kernel-structure.html", chapter: "overview" },
         { id: "privilege", title: "이 명령을 실행할 수 있을까", path: "sim/os/privilege.html", chapter: "overview" },
