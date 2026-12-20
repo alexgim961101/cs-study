@@ -4,11 +4,19 @@
 규칙은 repo 루트 CLAUDE.md의 "학습 노트 작성 규칙"에 있습니다.
 """
 import re
+import unicodedata
 import sys
 from pathlib import Path
 
 LIMIT = 2000
 BANNED = [r"—"]
+# 390px 화면의 코드 블록 한 줄에 영문 39자, 한글 27자가 들어갑니다(13.5px 고정폭 글꼴로 잰 값).
+# 한글처럼 넓은 글자는 영문 1.5자로 셉니다.
+CODE_WIDTH = 39
+
+
+def line_width(line: str) -> float:
+    return sum(1.5 if unicodedata.east_asian_width(c) in "WF" else 1 for c in line)
 STATUSES = {"예정", "정리 완료", "복습 필요"}
 
 
@@ -72,11 +80,15 @@ def check_note(path: Path, chapter_dir: Path, errors: list, warnings: list) -> i
             continue
         if not (chapter_dir / target).resolve().exists():
             warnings.append(f"{name}: 링크 대상이 아직 없습니다 ({target})")
-    for block in re.findall(r"```[^\n]*\n(.*?)```", text, flags=re.S):
-        for line in block.splitlines():
-            if len(line) > 72:
-                warnings.append(f"{name}: 코드 줄이 72자를 넘습니다. 휴대폰에서 가로 스크롤이 생깁니다: {line[:40]}...")
-                break
+    for lang, block in re.findall(r"```([^\n]*)\n(.*?)```", text, flags=re.S):
+        wide = [line for line in block.splitlines() if line_width(line) > CODE_WIDTH]
+        if not wide:
+            continue
+        # 명령과 코드는 직접 줄일 수 있으므로 오류입니다. 실행 출력은 고칠 수 없으므로 경고만 합니다.
+        if lang.strip() == "text":
+            warnings.append(f"{name}: 출력 {len(wide)}줄이 휴대폰 한 줄(영문 {CODE_WIDTH}자)을 넘습니다. 필요한 열만 고르는 명령으로 줄일 수 있는지 봅니다: {wide[0][:30]}...")
+        else:
+            errors.append(f"{name}: 코드 {len(wide)}줄이 휴대폰 한 줄(영문 {CODE_WIDTH}자)을 넘습니다: {wide[0][:30]}...")
     for line in text.splitlines():
         if line.lstrip().startswith("|") and line.count("|") - 1 > 3 and not re.match(r"^\s*\|[\s:|-]+\|\s*$", line):
             warnings.append(f"{name}: 표의 열이 3개를 넘습니다. 휴대폰에서 읽기 어렵습니다")

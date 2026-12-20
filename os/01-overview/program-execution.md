@@ -69,7 +69,8 @@ ldd hw.out
 
 ```bash
 gcc -static hw.c -o hw-static.out
-ls -l hw.out hw-static.out | awk '{print $5, $9}'
+ls -l hw.out hw-static.out |
+  awk '{print $5, $9}'
 ldd hw-static.out
 ```
 
@@ -82,7 +83,9 @@ ldd hw-static.out
 없는 동적 링커 경로를 넣어 빌드하면 파일이 있어도 실행이 실패합니다.
 
 ```bash
-gcc hw.c -o bad.out -Wl,--dynamic-linker=/lib/ld-missing.so.1
+L=/lib/ld-missing.so.1
+gcc hw.c -o bad.out \
+  -Wl,--dynamic-linker=$L
 bash -c './bad.out; echo "exit=$?"'
 ```
 
@@ -94,8 +97,10 @@ exit=127
 Alpine 컨테이너에서는 동적 링크 파일만 실패합니다. 두 파일이 있는 디렉터리에서 실행합니다.
 
 ```bash
-docker run --rm -v "$PWD:/b" alpine:3.25 sh -c \
-  '/b/hw.out; echo "exit=$?"; /b/hw-static.out; echo "exit=$?"'
+C='/b/hw.out; echo "exit=$?"'
+S='/b/hw-static.out; echo "exit=$?"'
+docker run --rm -v "$PWD:/b" \
+  alpine:3.25 sh -c "$C; $S"
 ```
 
 ```text
@@ -111,7 +116,8 @@ exit=0
 `exec`는 PID를 바꾸지 않습니다.
 
 ```bash
-bash -c 'echo "bash pid=$$"; exec sh -c "echo \"sh pid=\$\$\""'
+bash -c 'echo "bash pid=$$"
+exec sh -c "echo \"sh pid=\$\$\""'
 ```
 
 ```text

@@ -68,7 +68,8 @@ gdb -batch -ex 'disassemble write' \
 `hw.out`은 `printf("hello\n")` 뒤에 `write(1, "world\n", 6)`을 부릅니다. 파일로 보내면 hello는 버퍼에 있다가 종료할 때 기록됩니다.
 
 ```bash
-strace -e trace=write ./hw.out > out.txt
+strace -e trace=write \
+  ./hw.out > out.txt
 ```
 
 ```text
@@ -81,9 +82,11 @@ write(1, "hello\n", 6)                  = 6
 
 ```bash
 strace -c -e trace=read,write \
-  dd if=/dev/zero of=/dev/null bs=1 count=65536
+  dd if=/dev/zero of=/dev/null \
+  bs=1 count=65536
 strace -c -e trace=read,write \
-  dd if=/dev/zero of=/dev/null bs=64K count=1
+  dd if=/dev/zero of=/dev/null \
+  bs=64K count=1
 ```
 
 ```text

@@ -190,7 +190,7 @@ a.primary { color: var(--accent-text); }
   border-radius: 8px;
   background: var(--code-bg);
   overflow-x: auto;
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.55;
 }
 .q-code code { padding: 0; background: none; font-size: inherit; white-space: pre; }

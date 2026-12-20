@@ -56,10 +56,12 @@ Linux 네트워크 드라이버는 NAPI로 두 방식을 섞습니다. 첫 인�
 
 ```bash
 awk 'NR==1 {print "IRQ", $1, $2; next}
-  $NF ~ /arch_timer|virtio[02]$/ {print $1, $2, $3, $NF}' \
+  $NF ~ /arch_timer|virtio[02]$/ {
+    print $1, $2, $3, $NF }' \
   /proc/interrupts
 awk 'NR==1 {print "TYPE", $1, $2; next}
-  /^ *(TIMER|NET_RX|BLOCK):/ {print $1, $2, $3}' /proc/softirqs
+  /^ *(TIMER|NET_RX|BLOCK):/ {
+    print $1, $2, $3 }' /proc/softirqs
 ```
 
 ```text

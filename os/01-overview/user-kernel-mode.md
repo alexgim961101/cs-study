@@ -57,8 +57,10 @@ hello와 커널은 같은 CPU에서 실행됩니다. hello가 커널 메모리�
 `dd`는 1바이트마다 `read`와 `write`를 부르고, `python3`는 계산만 합니다.
 
 ```bash
-time dd if=/dev/zero of=/dev/null bs=1 count=2000000
-time python3 -c 'sum(range(30_000_000))'
+time dd if=/dev/zero of=/dev/null \
+  bs=1 count=2000000
+time python3 -c \
+  'sum(range(30_000_000))'
 ```
 
 ```text
@@ -76,8 +78,11 @@ Python의 `time.monotonic()`은 `clock_gettime()`을 부릅니다. 1000번 불�
 
 ```bash
 grep vdso /proc/self/maps | tr -s ' '
-strace -e trace=clock_gettime python3 -c \
-  'import time; [time.monotonic() for _ in range(1000)]'
+strace -e trace=clock_gettime \
+  python3 -c '
+import time
+for _ in range(1000):
+    time.monotonic()'
 ```
 
 ```text
@@ -88,8 +93,11 @@ ffff8fcf3000-ffff8fcf4000 r-xp 00000000 00:00 0 [vdso]
 `kjump.c`는 커널 영역 주소를 함수 포인터로 호출합니다.
 
 ```c
+typedef void (*fn)(void);
+
 int main(void) {
-    ((void (*)(void))0xffff800080000000UL)();
+    fn f = (fn)0xffff800080000000UL;
+    f();
     return 0;
 }
 ```

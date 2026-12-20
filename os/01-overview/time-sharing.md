@@ -45,8 +45,10 @@ CPU를 되찾는 방법은 두 가지입니다.
 아무 일도 하지 않고 계속 도는 무한 루프 두 개를 CPU 0번에서만 실행합니다. `taskset -c 0`은 CPU 0번에서만 실행하라는 뜻입니다. `sh -c '...'`는 따옴표 안의 명령을 새 셸 프로세스로 실행하고, `while :; do :; done`이 무한 루프입니다. `&`를 붙이면 셸이 명령이 끝나기를 기다리지 않고 다음 줄을 실행하고, `$!`에는 방금 실행한 프로세스의 PID가 들어갑니다.
 
 ```bash
-taskset -c 0 sh -c 'while :; do :; done' & A=$!
-taskset -c 0 sh -c 'while :; do :; done' & B=$!
+taskset -c 0 \
+  sh -c 'while :; do :; done' & A=$!
+taskset -c 0 \
+  sh -c 'while :; do :; done' & B=$!
 sleep 3
 grep ctxt /proc/$A/status
 ps -o pid,psr,pcpu,comm -p $A,$B

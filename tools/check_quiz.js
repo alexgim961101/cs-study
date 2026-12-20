@@ -88,6 +88,11 @@ questions.forEach((q, i) => {
   if (typeof q.q !== "string" || q.q.trim().length < 8) errors.push(`${where}: q가 비었거나 너무 짧습니다`);
   if (typeof q.explain !== "string" || q.explain.trim().length < 40) errors.push(`${where}: explain이 없거나 40자 미만입니다`);
   if (q.code !== undefined && (typeof q.code !== "string" || !q.code.trim())) errors.push(`${where}: code는 비어 있지 않은 문자열이어야 합니다`);
+  // 노트의 코드 블록과 같은 기준입니다. 390px 화면에 영문 39자가 들어가고, 한글처럼 넓은 글자는 1.5자로 셉니다.
+  if (typeof q.code === "string") {
+    const wide = q.code.split("\n").find((l) => [...l].reduce((w, c) => w + (/[\u1100-\u11ff\u3000-\u9fff\uac00-\ud7a3\uff00-\uffef]/.test(c) ? 1.5 : 1), 0) > 39);
+    if (wide) warnings.push(`${where}: code 줄이 휴대폰 한 줄을 넘어 가로 스크롤이 생깁니다: ${wide.slice(0, 30)}...`);
+  }
   switch (q.type) {
     case "ox":
       if (typeof q.answer !== "boolean") errors.push(`${where}: ox answer는 true/false`);
