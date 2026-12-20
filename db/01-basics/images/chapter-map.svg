@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 776" width="360" height="776" role="img" aria-labelledby="title">
+  <title id="title">01장 이야기 지도: 회원이 주문 버튼을 누른 뒤 주문 한 건이 안전하게 저장되기까지 아홉 노트가 차례로 답하는 질문</title>
+  <style>
+    text { font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 15px; fill: #1d2126; text-anchor: middle; }
+    .sub { font-size: 14px; fill: #5e646c; }
+    .start { text-anchor: start; }
+    .b { font-weight: 700; }
+    .mode { font-size: 14px; font-weight: 700; fill: #2b6a58; text-anchor: start; }
+    .muted { font-size: 14px; font-weight: 700; fill: #5e646c; text-anchor: start; }
+    .num { font-size: 14px; font-weight: 700; fill: #ffffff; }
+    .box { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .key { fill: none; stroke: #2b6a58; stroke-width: 2.5; }
+    .dot { fill: #2b6a58; }
+    .line { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .rail { fill: none; stroke: #2b6a58; stroke-width: 2; }
+    .sep { fill: none; stroke: #2b6a58; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .head { fill: #5e646c; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e7e7e3; }
+      .sub, .muted { fill: #9ba1a8; }
+      .mode { fill: #79c2a9; }
+      .num { fill: #10241d; }
+      .box, .line { stroke: #9ba1a8; }
+      .key, .sep, .rail { stroke: #79c2a9; }
+      .dot { fill: #79c2a9; }
+      .head { fill: #9ba1a8; }
+    }
+  </style>
+
+  <rect class="key" x="20" y="10" width="320" height="44" rx="8"/>
+  <text x="180" y="37">회원이 주문 버튼을 누름</text>
+  <line class="rail" x1="40" y1="54" x2="40" y2="714"/>
+  <circle class="dot" cx="40" cy="94" r="14"/>
+  <text class="num" x="40" y="99">1</text>
+  <text class="start b" x="66" y="92">DBMS를 쓰는 이유</text>
+  <text class="start sub" x="66" y="114">주문을 파일에 저장하면 무엇이 문제인가</text>
+  <circle class="dot" cx="40" cy="166" r="14"/>
+  <text class="num" x="40" y="171">2</text>
+  <text class="start b" x="66" y="164">SQL과 데이터 독립성</text>
+  <text class="start sub" x="66" y="186">프로그램은 주문을 어떻게 요청하나</text>
+  <circle class="dot" cx="40" cy="238" r="14"/>
+  <text class="num" x="40" y="243">3</text>
+  <text class="start b" x="66" y="236">관계형 모델</text>
+  <text class="start sub" x="66" y="258">주문은 어떤 모양으로 저장되나</text>
+  <circle class="dot" cx="40" cy="310" r="14"/>
+  <text class="num" x="40" y="315">4</text>
+  <text class="start b" x="66" y="308">NULL과 3값 논리</text>
+  <text class="start sub" x="66" y="330">값이 없는 칸은 어떻게 비교하나</text>
+  <circle class="dot" cx="40" cy="382" r="14"/>
+  <text class="num" x="40" y="387">5</text>
+  <text class="start b" x="66" y="380">기본키와 후보키</text>
+  <text class="start sub" x="66" y="402">주문 한 건을 무엇으로 구별하나</text>
+  <circle class="dot" cx="40" cy="454" r="14"/>
+  <text class="num" x="40" y="459">6</text>
+  <text class="start b" x="66" y="452">외래키</text>
+  <text class="start sub" x="66" y="474">주문은 어떻게 회원을 가리키나</text>
+  <circle class="dot" cx="40" cy="526" r="14"/>
+  <text class="num" x="40" y="531">7</text>
+  <text class="start b" x="66" y="524">무결성 제약 조건</text>
+  <text class="start sub" x="66" y="546">규칙을 어긴 주문은 누가 막나</text>
+  <circle class="dot" cx="40" cy="598" r="14"/>
+  <text class="num" x="40" y="603">8</text>
+  <text class="start b" x="66" y="596">참조 동작</text>
+  <text class="start sub" x="66" y="618">회원을 지우면 주문은 어떻게 되나</text>
+  <circle class="dot" cx="40" cy="670" r="14"/>
+  <text class="num" x="40" y="675">9</text>
+  <text class="start b" x="66" y="668">DDL, DML, DCL</text>
+  <text class="start sub" x="66" y="690">ROLLBACK은 어디까지 되돌리나</text>
+  <rect class="key" x="20" y="722" width="320" height="44" rx="8"/>
+  <text x="180" y="749">주문 한 건이 안전하게 저장됨</text>
+</svg>

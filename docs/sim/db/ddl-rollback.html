@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ROLLBACK은 어디까지 되돌리나 · 데이터베이스</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/sim.css">
+  <style>
+    .lines { display: grid; gap: 3px; }
+    .line-sql {
+      padding: 3px 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s, opacity 0.25s;
+    }
+    .line-sql.is-on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+    .line-sql.is-bad { border-color: var(--bad); background: var(--bad-soft); box-shadow: 0 0 0 2px var(--bad); }
+    #stage.has-focus .line-sql:not(.is-on):not(.is-bad) { opacity: 0.55; }
+  </style>
+</head>
+<body class="sim-page">
+  <div class="wrap">
+    <header class="sim-head">
+      <nav class="crumb"><a href="../../note.html?s=db&amp;ch=basics&amp;t=sql-categories">DDL, DML, DCL</a></nav>
+      <h1>ROLLBACK은 어디까지 되돌리나</h1>
+    </header>
+
+    <div class="sim-card" id="sim">
+      <div class="sim-top">
+        <p class="sim-title">인터랙티브 · ROLLBACK은 어디까지 되돌리나</p>
+        <span class="badge" data-v="badge">트랜잭션 없음</span>
+      </div>
+      <div id="stage">
+        <div class="lane user">
+          <span class="lane-label">세션에서 실행하는 SQL</span>
+          <div class="lines">
+            <div class="line-sql" data-k="l1" data-v="l1">START TRANSACTION;</div>
+            <div class="line-sql" data-k="l2">INSERT INTO orders VALUES (2, 1, 8000);</div>
+            <div class="line-sql" data-k="l3">CREATE TABLE audit (id int);</div>
+            <div class="line-sql" data-k="l4">ROLLBACK;</div>
+            <div class="line-sql" data-k="l5">SELECT count(*) FROM orders;</div>
+          </div>
+        </div>
+
+        <div class="lane kernel">
+          <span class="lane-label">열린 트랜잭션</span>
+          <div class="node" data-k="tx">확정되지 않은 변경<small data-v="pending">없음</small></div>
+        </div>
+
+        <div class="lane hw">
+          <span class="lane-label">확정된 데이터</span>
+          <div class="cols">
+            <div class="node" data-k="orders">orders<small data-v="orders">주문 1</small></div>
+            <div class="node" data-k="audit">audit 테이블<small data-v="audit">없음</small></div>
+          </div>
+          <div class="node row-node" data-k="out" style="margin-top: 6px">결과<span class="term" data-v="out"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/sim.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const START = { badge: "트랜잭션 없음", pending: "없음", orders: "주문 1", audit: "없음", out: "" };
+
+      const scenarios = {
+        mysql: [
+          {
+            text: "orders에는 주문 1이 확정되어 있습니다. `START TRANSACTION`으로 트랜잭션을 엽니다. 트랜잭션은 전부 반영하거나 전부 취소하는 작업 단위입니다.",
+            on: ["l1", "tx"],
+            set: { ...START, l1: "START TRANSACTION;", badge: "트랜잭션 열림" },
+          },
+          {
+            text: "INSERT로 주문 2를 넣습니다. 아직 COMMIT하지 않았으므로 이 변경은 확정되지 않았습니다. 지금 ROLLBACK하면 주문 2는 사라집니다.",
+            on: ["l2", "tx"],
+            set: { pending: "주문 2 추가" },
+          },
+          {
+            text: "MySQL은 CREATE TABLE 같은 DDL을 실행하기 전에 열린 트랜잭션을 먼저 커밋(COMMIT으로 확정)합니다. 이것을 암묵적 커밋이라고 합니다. 주문 2가 확정되고 트랜잭션이 닫힙니다.",
+            bad: ["l3"],
+            on: ["orders"],
+            set: { pending: "없음", orders: "주문 1, 2", badge: "트랜잭션 없음" },
+          },
+          {
+            text: "이어서 CREATE TABLE이 실행되고 audit 테이블이 생깁니다. 이 DDL도 실행한 뒤 바로 확정됩니다.",
+            on: ["l3", "audit"],
+            set: { audit: "있음" },
+          },
+          {
+            text: "ROLLBACK을 실행합니다. 하지만 열린 트랜잭션이 없으므로 되돌릴 변경이 없습니다.",
+            on: ["l4", "tx"],
+          },
+          {
+            text: "주문을 세면 2건입니다. audit 테이블도 남아 있습니다. 위 버튼으로 PostgreSQL을 골라 같은 SQL의 결과를 비교해 보십시오.",
+            on: ["l5", "out"],
+            bad: ["orders", "audit"],
+            set: { out: "count(*) = 2" },
+          },
+        ],
+        pg: [
+          {
+            text: "orders에는 주문 1이 확정되어 있습니다. PostgreSQL에서는 `BEGIN`으로 트랜잭션을 엽니다. 트랜잭션은 전부 반영하거나 전부 취소하는 작업 단위입니다.",
+            on: ["l1", "tx"],
+            set: { ...START, l1: "BEGIN;", badge: "트랜잭션 열림" },
+          },
+          {
+            text: "INSERT로 주문 2를 넣습니다. 아직 COMMIT하지 않았으므로 이 변경은 확정되지 않았습니다.",
+            on: ["l2", "tx"],
+            set: { pending: "주문 2 추가" },
+          },
+          {
+            text: "PostgreSQL에서는 CREATE TABLE도 열린 트랜잭션 안에서 실행됩니다. audit 테이블도 아직 확정되지 않은 변경입니다.",
+            on: ["l3", "tx"],
+            set: { pending: "주문 2 추가, audit 생성" },
+          },
+          {
+            text: "ROLLBACK을 실행합니다. 트랜잭션의 변경을 모두 취소하므로 주문 2와 audit 테이블이 함께 사라집니다.",
+            on: ["l4", "tx"],
+            set: { pending: "없음", badge: "트랜잭션 없음" },
+          },
+          {
+            text: "주문을 세면 1건이고, audit 테이블도 없습니다. 트랜잭션을 열기 전 상태 그대로입니다.",
+            on: ["l5", "out"],
+            ok: ["orders", "audit"],
+            set: { out: "count = 1" },
+          },
+        ],
+      };
+
+      SIM.run({
+        axes: [{
+          id: "db",
+          label: "DBMS",
+          options: [
+            { id: "mysql", label: "MySQL 8.4" },
+            { id: "pg", label: "PostgreSQL 18" },
+          ],
+        }],
+        scenarios,
+        footnote: "MySQL 8.4.13과 PostgreSQL 18.7에서 확인했습니다. MySQL에서는 `TRUNCATE TABLE`과 `GRANT`도 열린 트랜잭션을 먼저 커밋합니다.",
+      });
+    })();
+  </script>
+</body>
+</html>
