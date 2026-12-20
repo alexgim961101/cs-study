@@ -56,7 +56,10 @@ QUIZ.configure({
         { id: "troubleshooting", no: "12", title: "네트워크 문제 해결", part: "인프라" },
       ],
       // 인터랙티브 화면: { id, title, path: "sim/<과목 id>/<이름>.html", chapter: "<장 id>" }
-      sims: [],
+      sims: [
+        { id: "encapsulation", title: "헤더가 붙고 벗겨지는 순서", path: "sim/network/encapsulation.html", chapter: "basics" },
+        { id: "router-hop", title: "라우터를 지나는 프레임", path: "sim/network/router-hop.html", chapter: "basics" },
+      ],
     },
     {
       id: "db",
@@ -78,7 +81,10 @@ QUIZ.configure({
         { id: "operation", no: "13", title: "운영", part: "실무" },
       ],
       // 인터랙티브 화면: { id, title, path: "sim/<과목 id>/<이름>.html", chapter: "<장 id>" }
-      sims: [],
+      sims: [
+        { id: "constraint-check", title: "이 주문을 저장할 수 있을까", path: "sim/db/constraint-check.html", chapter: "basics" },
+        { id: "ddl-rollback", title: "ROLLBACK은 어디까지 되돌리나", path: "sim/db/ddl-rollback.html", chapter: "basics" },
+      ],
     },
     {
       id: "design-pattern",
@@ -96,7 +102,10 @@ QUIZ.configure({
         { id: "refactoring", no: "09", title: "코드 스멜과 리팩토링", part: "실무" },
       ],
       // 인터랙티브 화면: { id, title, path: "sim/<과목 id>/<이름>.html", chapter: "<장 id>" }
-      sims: [],
+      sims: [
+        { id: "new-payment", title: "결제 수단 하나 더하기", path: "sim/design-pattern/new-payment.html", chapter: "oop" },
+        { id: "shared-code", title: "공통 코드 바꾸기", path: "sim/design-pattern/shared-code.html", chapter: "oop" },
+      ],
     },
     {
       id: "ai",
@@ -116,7 +125,10 @@ QUIZ.configure({
         { id: "system-design", no: "11", title: "LLM 시스템 설계", part: "응용 설계" },
       ],
       // 인터랙티브 화면: { id, title, path: "sim/<과목 id>/<이름>.html", chapter: "<장 id>" }
-      sims: [],
+      sims: [
+        { id: "sampling", title: "다음 토큰 고르기", path: "sim/ai/sampling.html", chapter: "llm-basics" },
+        { id: "kv-cache", title: "KV cache로 다시 계산 줄이기", path: "sim/ai/kv-cache.html", chapter: "llm-basics" },
+      ],
     },
   ],
 });
