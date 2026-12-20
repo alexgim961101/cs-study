@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 436" width="360" height="436" role="img" aria-labelledby="title">
+  <title id="title">01장 실습 구성: 네트워크 A(10.1.1.0/24)의 client(10.1.1.10)와 네트워크 B(10.1.2.0/24)의 web(10.1.2.10, 8000번 포트)을 두 네트워크에 모두 연결된 router(10.1.1.254, 10.1.2.254)가 잇는다. 각 네트워크 안은 스위치가 잇는다</title>
+  <style>
+    text { font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 15px; fill: #1d2126; text-anchor: middle; }
+    .sub { font-size: 14px; fill: #5e646c; }
+    .start { text-anchor: start; }
+    .b { font-weight: 700; }
+    .mode { font-size: 14px; font-weight: 700; fill: #2b6a58; text-anchor: start; }
+    .acc { font-size: 14px; font-weight: 700; fill: #2b6a58; }
+    .num { font-size: 14px; font-weight: 700; fill: #ffffff; }
+    .box { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .key { fill: none; stroke: #2b6a58; stroke-width: 2.5; }
+    .hdr { fill: #2b6a58; fill-opacity: 0.15; stroke: #2b6a58; stroke-width: 2; }
+    .dot { fill: #2b6a58; }
+    .line { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .rail { fill: none; stroke: #2b6a58; stroke-width: 2; }
+    .sep { fill: none; stroke: #2b6a58; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .head { fill: #5e646c; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e7e7e3; }
+      .sub { fill: #9ba1a8; }
+      .mode, .acc { fill: #79c2a9; }
+      .num { fill: #10241d; }
+      .box, .line { stroke: #9ba1a8; }
+      .key, .sep, .rail { stroke: #79c2a9; }
+      .hdr { fill: #79c2a9; fill-opacity: 0.18; stroke: #79c2a9; }
+      .dot { fill: #79c2a9; }
+      .head { fill: #9ba1a8; }
+    }
+  </style>
+
+  <text class="mode" x="20" y="18">네트워크 A (10.1.1.0/24)</text>
+  <rect class="sep" x="10" y="28" width="340" height="136" rx="10"/>
+  <rect class="box" x="30" y="40" width="300" height="48" rx="8"/>
+  <text class="b" x="180" y="61">client</text>
+  <text class="sub" x="180" y="80">10.1.1.10 · curl 실행</text>
+  <line class="line" x1="180" y1="88" x2="180" y2="108"/>
+  <rect class="box" x="90" y="108" width="180" height="40" rx="8"/>
+  <text x="180" y="133">스위치</text>
+  <line class="line" x1="180" y1="148" x2="180" y2="186"/>
+  <rect class="key" x="30" y="186" width="300" height="60" rx="8"/>
+  <text class="b" x="180" y="210">router</text>
+  <text class="sub" x="180" y="232">10.1.1.254 · 10.1.2.254</text>
+  <line class="line" x1="180" y1="246" x2="180" y2="284"/>
+  <rect class="sep" x="10" y="268" width="340" height="136" rx="10"/>
+  <rect class="box" x="90" y="284" width="180" height="40" rx="8"/>
+  <text x="180" y="309">스위치</text>
+  <line class="line" x1="180" y1="324" x2="180" y2="344"/>
+  <rect class="box" x="30" y="344" width="300" height="48" rx="8"/>
+  <text class="b" x="180" y="365">web</text>
+  <text class="sub" x="180" y="384">10.1.2.10 · 8000번 포트 웹 서버</text>
+  <text class="mode" x="20" y="426">네트워크 B (10.1.2.0/24)</text>
+</svg>

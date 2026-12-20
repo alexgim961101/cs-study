@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>헤더가 붙고 벗겨지는 순서 · 네트워크</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/sim.css">
+  <style>
+    .stack { display: grid; gap: 5px; }
+    .layer { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 6px; }
+    .layer b { font-weight: 700; }
+    .layer small { text-align: right; }
+    .frame { display: grid; grid-template-columns: 22fr 14fr 14fr 32fr 14fr; gap: 3px; }
+    .cell {
+      padding: 7px 2px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      font-size: 13px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s, opacity 0.25s;
+    }
+    .cell.hdr { border-color: var(--accent); background: var(--accent-soft); }
+    .cell.is-on { box-shadow: 0 0 0 2px var(--accent); font-weight: 700; }
+    .cell.is-ok { border-color: var(--ok); background: var(--ok-soft); box-shadow: 0 0 0 2px var(--ok); }
+  </style>
+</head>
+<body class="sim-page">
+  <div class="wrap">
+    <header class="sim-head">
+      <nav class="crumb"><a href="../../note.html?s=network&amp;ch=basics&amp;t=encapsulation">캡슐화와 PDU</a></nav>
+      <h1>헤더가 붙고 벗겨지는 순서</h1>
+    </header>
+
+    <div class="sim-card" id="sim">
+      <div class="sim-top">
+        <p class="sim-title">인터랙티브 · 헤더가 붙고 벗겨지는 순서</p>
+        <span class="badge" data-v="host">client</span>
+      </div>
+      <div id="stage">
+        <div class="lane user">
+          <span class="lane-label" data-v="lane">client의 네 계층</span>
+          <div class="stack">
+            <div class="node layer" data-k="app"><b>응용 · HTTP</b><small data-v="app">curl</small></div>
+            <div class="node layer" data-k="tp"><b>전송 · TCP</b><small data-v="tp">포트</small></div>
+            <div class="node layer" data-k="ip"><b>인터넷 · IP</b><small data-v="ip">IP 주소</small></div>
+            <div class="node layer" data-k="link"><b>링크 · 이더넷</b><small data-v="link">MAC 주소</small></div>
+          </div>
+        </div>
+
+        <div class="lane hw">
+          <span class="lane-label">데이터의 모양 · <span data-v="pdu">메시지</span></span>
+          <div class="frame">
+            <span class="cell hdr reveal" data-k="eth">이더넷</span>
+            <span class="cell hdr reveal" data-k="iph">IP</span>
+            <span class="cell hdr reveal" data-k="tcph">TCP</span>
+            <span class="cell reveal" data-k="http">HTTP 요청</span>
+            <span class="cell hdr reveal" data-k="fcs">FCS</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/sim.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const SEND = { host: "client", lane: "client의 네 계층", app: "curl", tp: "포트", ip: "IP 주소", link: "MAC 주소", pdu: "메시지" };
+      const RECV = { host: "web", lane: "web의 네 계층", app: "웹 서버 프로그램", tp: "포트", ip: "IP 주소", link: "MAC 주소", pdu: "프레임" };
+
+      const scenarios = {
+        send: [
+          {
+            text: "client에서 curl이 HTTP 요청 메시지 `GET / HTTP/1.1`을 만듭니다. 응용 계층에서 주고받는 데이터 단위는 메시지입니다.",
+            on: ["app", "http"],
+            show: ["http"],
+            set: { ...SEND, app: "GET / 요청을 만듦" },
+          },
+          {
+            text: "TCP가 메시지 앞에 TCP 헤더를 붙입니다. 헤더에는 출발지 포트와 목적지 포트 8000이 들어 있습니다. 이제 이 덩어리를 세그먼트라고 부릅니다.",
+            on: ["tp", "tcph"],
+            show: ["tcph"],
+            set: { tp: "목적지 포트 8000", pdu: "세그먼트" },
+          },
+          {
+            text: "IP가 세그먼트 앞에 IP 헤더를 붙입니다. 출발지 IP 10.1.1.10, 목적지 IP 10.1.2.10, 안에 TCP가 있다는 protocol 번호 6이 들어 있습니다. 이제 패킷입니다.",
+            on: ["ip", "iph"],
+            show: ["iph"],
+            set: { ip: "목적지 10.1.2.10", pdu: "패킷" },
+          },
+          {
+            text: "이더넷이 앞에 이더넷 헤더를, 끝에 오류 검사 값 FCS를 붙입니다. 목적지 MAC은 web이 아니라 같은 네트워크에 있는 router의 MAC입니다. 이제 프레임입니다.",
+            on: ["link", "eth", "fcs"],
+            show: ["eth", "fcs"],
+            set: { link: "목적지 MAC: router", pdu: "프레임" },
+          },
+          {
+            text: "프레임이 전선으로 나갑니다. 아래 계층은 위에서 받은 데이터를 해석하지 않고 그대로 실었으므로, HTTP 요청은 바뀌지 않은 채 맨 안쪽에 있습니다.",
+            ok: ["http"],
+          },
+        ],
+        recv: [
+          {
+            text: "router를 거친 프레임이 web에 도착했습니다. 이더넷 헤더의 목적지 MAC이 web 자신의 MAC이므로 web이 받습니다.",
+            on: ["link", "eth"],
+            show: ["eth", "iph", "tcph", "http", "fcs"],
+            set: { ...RECV, link: "목적지 MAC: web" },
+          },
+          {
+            text: "이더넷이 FCS로 데이터가 깨지지 않았는지 검사하고 이더넷 헤더와 FCS를 벗깁니다. EtherType `0x0800`을 보고 남은 패킷을 IP에 넘깁니다.",
+            on: ["ip", "iph"],
+            hide: ["eth", "fcs"],
+            set: { link: "EtherType 0x0800 → IP", pdu: "패킷" },
+          },
+          {
+            text: "IP가 목적지 IP 10.1.2.10이 자기 주소인지 확인하고 IP 헤더를 벗깁니다. protocol 번호 6을 보고 남은 세그먼트를 TCP에 넘깁니다.",
+            on: ["tp", "tcph"],
+            hide: ["iph"],
+            set: { ip: "protocol 6 → TCP", pdu: "세그먼트" },
+          },
+          {
+            text: "TCP가 목적지 포트 8000을 보고, 8000번 포트에서 연결을 기다리는 웹 서버 프로그램에 데이터를 넘깁니다.",
+            on: ["app", "http"],
+            hide: ["tcph"],
+            set: { tp: "포트 8000 → 웹 서버", pdu: "메시지" },
+          },
+          {
+            text: "웹 서버 프로그램이 `GET /` 요청을 읽고 응답을 만듭니다. 응답은 같은 순서로 헤더를 얻어 client로 돌아갑니다. 위 버튼으로 보내는 쪽과 받는 쪽을 바꿔 보십시오.",
+            ok: ["app", "http"],
+            set: { app: "GET / 요청을 읽음" },
+          },
+        ],
+      };
+
+      SIM.run({
+        axes: [{
+          id: "side",
+          label: "보는 쪽",
+          options: [
+            { id: "send", label: "보내는 쪽 (client)" },
+            { id: "recv", label: "받는 쪽 (web)" },
+          ],
+        }],
+        scenarios,
+        footnote: "Ubuntu 24.04 Docker 컨테이너(client, router, web)에서 tcpdump로 헤더 값을 확인했습니다. 칸 너비는 실제 바이트 수에 비례하지 않습니다.",
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 560" width="360" height="560" role="img" aria-labelledby="title">
+  <title id="title">01장 이야기 지도: client에서 curl로 web에 요청한 뒤 응답이 나오기까지 여섯 노트가 차례로 답하는 질문</title>
+  <style>
+    text { font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 15px; fill: #1d2126; text-anchor: middle; }
+    .sub { font-size: 14px; fill: #5e646c; }
+    .start { text-anchor: start; }
+    .b { font-weight: 700; }
+    .mode { font-size: 14px; font-weight: 700; fill: #2b6a58; text-anchor: start; }
+    .acc { font-size: 14px; font-weight: 700; fill: #2b6a58; }
+    .num { font-size: 14px; font-weight: 700; fill: #ffffff; }
+    .box { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .key { fill: none; stroke: #2b6a58; stroke-width: 2.5; }
+    .hdr { fill: #2b6a58; fill-opacity: 0.15; stroke: #2b6a58; stroke-width: 2; }
+    .dot { fill: #2b6a58; }
+    .line { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .rail { fill: none; stroke: #2b6a58; stroke-width: 2; }
+    .sep { fill: none; stroke: #2b6a58; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .head { fill: #5e646c; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e7e7e3; }
+      .sub { fill: #9ba1a8; }
+      .mode, .acc { fill: #79c2a9; }
+      .num { fill: #10241d; }
+      .box, .line { stroke: #9ba1a8; }
+      .key, .sep, .rail { stroke: #79c2a9; }
+      .hdr { fill: #79c2a9; fill-opacity: 0.18; stroke: #79c2a9; }
+      .dot { fill: #79c2a9; }
+      .head { fill: #9ba1a8; }
+    }
+  </style>
+
+  <rect class="key" x="20" y="10" width="320" height="44" rx="8"/>
+  <text x="180" y="37">client에서 curl로 web에 요청</text>
+  <line class="rail" x1="40" y1="54" x2="40" y2="498"/>
+  <circle class="dot" cx="40" cy="94" r="14"/>
+  <text class="num" x="40" y="99">1</text>
+  <text class="start b" x="66" y="92">계층 모델(OSI, TCP/IP)</text>
+  <text class="start sub" x="66" y="114">요청을 보내는 일은 어떻게 나뉘나</text>
+  <circle class="dot" cx="40" cy="166" r="14"/>
+  <text class="num" x="40" y="171">2</text>
+  <text class="start b" x="66" y="164">캡슐화와 PDU</text>
+  <text class="start sub" x="66" y="186">요청은 어떤 모양으로 전선에 실리나</text>
+  <circle class="dot" cx="40" cy="238" r="14"/>
+  <text class="num" x="40" y="243">3</text>
+  <text class="start b" x="66" y="236">서브넷과 게이트웨이</text>
+  <text class="start sub" x="66" y="258">web으로 가는 프레임은 왜 router로 가나</text>
+  <circle class="dot" cx="40" cy="310" r="14"/>
+  <text class="num" x="40" y="315">4</text>
+  <text class="start b" x="66" y="308">네트워크 장비(스위치, 라우터)</text>
+  <text class="start sub" x="66" y="330">스위치와 router는 무엇을 보고 넘기나</text>
+  <circle class="dot" cx="40" cy="382" r="14"/>
+  <text class="num" x="40" y="387">5</text>
+  <text class="start b" x="66" y="380">지연과 대역폭</text>
+  <text class="start sub" x="66" y="402">응답이 오기까지 왜 시간이 걸리나</text>
+  <circle class="dot" cx="40" cy="454" r="14"/>
+  <text class="num" x="40" y="459">6</text>
+  <text class="start b" x="66" y="452">계층으로 장애 범위 좁히기</text>
+  <text class="start sub" x="66" y="474">응답이 안 오면 어디부터 보나</text>
+  <rect class="key" x="20" y="506" width="320" height="44" rx="8"/>
+  <text x="180" y="533">client 화면에 응답이 나옴</text>
+</svg>

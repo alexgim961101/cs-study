@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>라우터를 지나는 프레임 · 네트워크</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/sim.css">
+  <style>
+    .hop { padding: 6px 2px; font-size: 13px; text-align: center; }
+    .hop small { font-size: 11px; }
+    .fields { display: grid; gap: 2px; }
+    .fields .kv { padding: 2px 6px; border-radius: 6px; transition: background-color 0.2s, box-shadow 0.2s; }
+    .fields .kv.is-on { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); box-shadow: 0 0 0 1.5px var(--accent); }
+    .fields .kv.is-ok { background: var(--ok-soft); box-shadow: 0 0 0 1.5px var(--ok); }
+    .lookup { font-size: 13px; }
+  </style>
+</head>
+<body class="sim-page">
+  <div class="wrap">
+    <header class="sim-head">
+      <nav class="crumb"><a href="../../note.html?s=network&amp;ch=basics&amp;t=network-devices">네트워크 장비(스위치, 라우터)</a></nav>
+      <h1>라우터를 지나는 프레임</h1>
+    </header>
+
+    <div class="sim-card" id="sim">
+      <div class="sim-top">
+        <p class="sim-title">인터랙티브 · 라우터를 지나는 프레임</p>
+      </div>
+      <div id="stage">
+        <div class="lane user">
+          <span class="lane-label">지나는 장비</span>
+          <div class="cols" style="--n: 5">
+            <div class="node hop" data-k="client">client<small>.1.10</small></div>
+            <div class="node hop" data-k="swa">스위치<small>A</small></div>
+            <div class="node hop" data-k="router">router<small>A와 B</small></div>
+            <div class="node hop" data-k="swb">스위치<small>B</small></div>
+            <div class="node hop" data-k="web">web<small>.2.10</small></div>
+          </div>
+        </div>
+
+        <div class="lane kernel">
+          <span class="lane-label">지금 프레임의 헤더</span>
+          <div class="node fields" data-k="hdr">
+            <div class="kv" data-k="smac"><span>출발지 MAC</span><span class="mono" data-v="smac">-</span></div>
+            <div class="kv" data-k="dmac"><span>목적지 MAC</span><span class="mono" data-v="dmac">-</span></div>
+            <div class="kv" data-k="sip"><span>출발지 IP</span><span class="mono" data-v="sip">-</span></div>
+            <div class="kv" data-k="dip"><span>목적지 IP</span><span class="mono" data-v="dip">-</span></div>
+            <div class="kv" data-k="ttl"><span>TTL</span><span class="mono" data-v="ttl">-</span></div>
+          </div>
+        </div>
+
+        <div class="lane hw">
+          <span class="lane-label">참고한 표</span>
+          <div class="node lookup" data-k="table"><span class="mono" data-v="table">-</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/sim.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const EMPTY = { smac: "-", dmac: "-", sip: "-", dip: "-", ttl: "-", table: "-" };
+      const CLIENT = "client (…01:0a)";
+      const R0 = "router eth0 (…01:fe)";
+
+      const scenarios = {
+        web: [
+          {
+            text: "client가 web(10.1.2.10)에 보낼 패킷을 만듭니다. 커널이 라우팅 테이블을 보니 10.1.2.0/24는 `via 10.1.1.254`, 즉 router를 거치는 경로입니다.",
+            on: ["client", "table"],
+            set: { ...EMPTY, table: "10.1.2.0/24 via 10.1.1.254" },
+          },
+          {
+            text: "프레임은 같은 서브넷 안의 장비에게만 바로 보낼 수 있습니다. client는 이웃 표에서 router의 MAC을 찾아, 목적지 MAC은 router, 목적지 IP는 web인 프레임을 만듭니다.",
+            on: ["client", "dmac", "dip"],
+            set: { smac: CLIENT, dmac: R0, sip: "10.1.1.10", dip: "10.1.2.10", ttl: "64", table: "이웃 표: 10.1.1.254 → …01:fe" },
+          },
+          {
+            text: "스위치 A는 IP 헤더를 보지 않습니다. 목적지 MAC을 MAC 테이블에서 찾아, router가 연결된 스위치 포트로만 프레임을 보냅니다.",
+            on: ["swa", "dmac"],
+            set: { table: "MAC 테이블: …01:fe → router 쪽" },
+          },
+          {
+            text: "router는 목적지 MAC이 자기 것이므로 프레임을 받고 이더넷 헤더를 벗깁니다. 목적지 IP 10.1.2.10을 라우팅 테이블에서 찾으면 eth1에 바로 붙은 서브넷입니다.",
+            on: ["router", "dip", "table"],
+            set: { table: "10.1.2.0/24 dev eth1" },
+          },
+          {
+            text: "router는 TTL을 64에서 63으로 줄이고, 바뀐 IP 헤더의 체크섬을 다시 계산합니다. 출발지 IP와 목적지 IP는 그대로입니다.",
+            on: ["router", "ttl"],
+            set: { ttl: "63" },
+          },
+          {
+            text: "router는 eth1로 내보낼 이더넷 헤더를 새로 붙입니다. 출발지 MAC은 router의 eth1, 목적지 MAC은 web입니다. web의 MAC은 router가 자기 이웃 표에서 찾습니다.",
+            on: ["router", "smac", "dmac"],
+            set: { smac: "router eth1 (…02:fe)", dmac: "web (…02:0a)", table: "이웃 표: 10.1.2.10 → …02:0a" },
+          },
+          {
+            text: "스위치 B가 목적지 MAC을 보고 web으로 넘기고, web은 목적지 MAC과 목적지 IP가 모두 자기 것이므로 받습니다. MAC 주소는 구간마다 바뀌었고 IP 주소는 끝까지 같았습니다.",
+            on: ["swb", "sip", "dip"],
+            ok: ["web"],
+            set: { table: "MAC 테이블: …02:0a → web 쪽" },
+          },
+        ],
+        same: [
+          {
+            text: "client가 router의 주소 10.1.1.254로 보낼 패킷을 만듭니다. 10.1.1.254는 client와 같은 10.1.1.0/24 서브넷이므로 `via` 없이 eth0으로 바로 보냅니다.",
+            on: ["client", "table"],
+            set: { ...EMPTY, table: "10.1.1.0/24 dev eth0" },
+          },
+          {
+            text: "client는 이웃 표에서 router의 MAC을 찾아 프레임을 만듭니다. 이번에는 목적지 MAC과 목적지 IP가 모두 router입니다.",
+            on: ["client", "dmac", "dip"],
+            set: { smac: CLIENT, dmac: R0, sip: "10.1.1.10", dip: "10.1.1.254", ttl: "64", table: "이웃 표: 10.1.1.254 → …01:fe" },
+          },
+          {
+            text: "스위치 A가 목적지 MAC을 보고 router가 연결된 스위치 포트로 프레임을 보냅니다.",
+            on: ["swa", "dmac"],
+            set: { table: "MAC 테이블: …01:fe → router 쪽" },
+          },
+          {
+            text: "router는 목적지 MAC과 목적지 IP가 모두 자기 것이므로 패킷을 받습니다. 다른 네트워크로 넘기지 않으므로 TTL은 줄지 않습니다. 같은 서브넷 안의 통신은 스위치만 거칩니다.",
+            on: ["ttl"],
+            ok: ["router"],
+          },
+        ],
+      };
+
+      SIM.run({
+        axes: [{
+          id: "to",
+          label: "목적지",
+          options: [
+            { id: "web", label: "다른 서브넷 (web)" },
+            { id: "same", label: "같은 서브넷 (router)" },
+          ],
+        }],
+        scenarios,
+        footnote: "Ubuntu 24.04 Docker 컨테이너(client, router, web)에서 tcpdump, ip route, ip neigh로 확인했습니다. 스위치 자리에는 Docker 네트워크의 Linux bridge가 있습니다. MAC은 실습 값의 끝자리만 적었고, 이웃 표에 없으면 먼저 ARP로 묻습니다.",
+      });
+    })();
+  </script>
+</body>
+</html>
