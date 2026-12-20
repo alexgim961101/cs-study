@@ -11,6 +11,9 @@ const CACHE = PREFIX + VERSION;
 const NETWORK_TIMEOUT_MS = 3000;
 const WARM_CONCURRENCY = 6;
 const WARM_LIMIT = 2000;
+const WARM_INTERVAL_MS = 12 * 60 * 60 * 1000;
+// 마지막으로 미리 받은 시각을 캐시 안에 저장합니다. 첫 화면은 열 때마다 요청을 보내므로, 여기서 받는 횟수를 줄입니다.
+const WARM_STAMP = new URL("__warm-at", self.registration.scope).href;
 
 const SHELL = [
   "./",
@@ -89,6 +92,11 @@ async function networkFirst(req) {
 
 async function warm(urls) {
   const cache = await caches.open(CACHE);
+  const stamp = await cache.match(WARM_STAMP);
+  const last = stamp ? Number(await stamp.text()) : 0;
+  if (Date.now() - last < WARM_INTERVAL_MS) return;
+  // 받는 도중에 첫 화면을 다시 열어도 한 번만 받도록 시각을 먼저 저장합니다.
+  await cache.put(WARM_STAMP, new Response(String(Date.now())));
   const targets = [];
   urls.slice(0, WARM_LIMIT).forEach((raw) => {
     try {

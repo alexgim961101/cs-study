@@ -1,5 +1,6 @@
 // 장별 문제 풀이 페이지입니다. quiz.html?s=<과목 id>&ch=<장 id> 형식으로 엽니다.
 // 노트 화면에서 열 때는 &topic=<소주제 slug>가 붙고, 그 소주제가 미리 선택됩니다.
+// 풀이 기록은 저장하지 않습니다. "틀린 문제 다시 풀기"는 방금 푼 결과만 씁니다.
 (function () {
   "use strict";
 
@@ -11,7 +12,6 @@
   const topicParam = params.get("topic");
 
   let bank = null;
-  let mode = "all";
   let level = "";
   let session = null;
 
@@ -37,7 +37,6 @@
       showMessage("이 장은 아직 문제가 없습니다.");
       return;
     }
-    $("storage-notice").hidden = QUIZ.isStorageAvailable();
     setupControls();
     showSetup();
   });
@@ -77,9 +76,6 @@
       }
     }
 
-    bindSegmented("mode", (value) => {
-      mode = value;
-    });
     bindSegmented("level", (value) => {
       level = value;
     });
@@ -105,15 +101,10 @@
   }
 
   function filtered() {
-    const progress = QUIZ.getProgress(sid);
     const topic = $("topic").value;
     return bank.questions.filter((q) => {
       if (topic && q.topic !== topic) return false;
-      if (level && String(q.level || "") !== level) return false;
-      const r = progress[q.id];
-      if (mode === "unsolved") return !r;
-      if (mode === "wrong") return Boolean(r) && !r.correct;
-      return true;
+      return !level || String(q.level || "") === level;
     });
   }
 
@@ -214,7 +205,6 @@
 
     const q = session.queue[session.index];
     const correct = QUIZ.check(q, response);
-    QUIZ.record(sid, q.id, correct);
     session.results.push({ q, correct });
 
     const box = $("answers");

@@ -1,9 +1,8 @@
-// 학습 노트 공통 모듈입니다. 장 README의 소주제 표 읽기, 노트 파일 불러오기, 읽은 노트 기록, 오프라인 저장 요청을 맡습니다.
+// 학습 노트 공통 모듈입니다. 장 README의 소주제 표 읽기, 노트 파일 불러오기, 오프라인 저장 요청을 맡습니다.
 (function () {
   "use strict";
 
   const outlines = {};
-  const WARM_INTERVAL_MS = 12 * 60 * 60 * 1000;
   let workingBase = null;
 
   function dirOf(ch) {
@@ -92,10 +91,6 @@
     return result;
   }
 
-  function reading(subjectId) {
-    return QUIZ.store(subjectId, "reading");
-  }
-
   function query(subjectId, chId) {
     return `s=${encodeURIComponent(subjectId)}&ch=${encodeURIComponent(chId)}`;
   }
@@ -129,67 +124,17 @@
       return slug ? `${q}&topic=${encodeURIComponent(slug)}` : q;
     },
 
-    isRead(subjectId, chId, slug) {
-      const data = reading(subjectId).read();
-      return Boolean(data.read && data.read[chId] && data.read[chId][slug]);
-    },
-
-    markRead(subjectId, chId, slug) {
-      const s = reading(subjectId);
-      const data = s.read();
-      data.read = data.read || {};
-      data.read[chId] = data.read[chId] || {};
-      if (data.read[chId][slug]) return;
-      data.read[chId][slug] = new Date().toISOString();
-      s.write(data);
-    },
-
-    setLast(subjectId, chId, slug) {
-      const s = reading(subjectId);
-      const data = s.read();
-      data.last = { ch: chId, t: slug, at: new Date().toISOString() };
-      s.write(data);
-    },
-
-    getLast(subjectId) {
-      const last = reading(subjectId).read().last;
-      return last && QUIZ.getChapter(subjectId, last.ch) ? last : null;
-    },
-
-    resetReading(subjectId) {
-      reading(subjectId).clear();
-    },
-
-    topicStats(subjectId, chId, slug) {
+    // 장 하나의 문제 수입니다. slug를 주면 그 소주제의 문제만 셉니다.
+    questionCount(subjectId, chId, slug) {
       const bank = QUIZ.getBank(subjectId, chId);
-      const progress = QUIZ.getProgress(subjectId);
-      const questions = bank ? bank.questions.filter((q) => !slug || q.topic === slug) : [];
-      let solved = 0;
-      let wrong = 0;
-      questions.forEach((q) => {
-        const r = progress[q.id];
-        if (!r) return;
-        solved += 1;
-        if (!r.correct) wrong += 1;
-      });
-      return { total: questions.length, solved, wrong };
+      return bank ? bank.questions.filter((q) => !slug || q.topic === slug).length : 0;
     },
 
     // 서비스 워커에 노트와 문제 파일을 미리 받아 두라고 요청합니다. 지하철 터널처럼 신호가 끊기는 곳에서도 열리게 하려는 목적입니다.
-    warm(urls, force) {
-      if (!("serviceWorker" in navigator) || !navigator.serviceWorker.controller) return false;
-      const s = QUIZ.store(null, "warm");
-      const data = s.read();
-      const now = Date.now();
-      if (!force && data.at && now - data.at < WARM_INTERVAL_MS) return false;
+    // 얼마나 자주 받을지는 서비스 워커가 정합니다.
+    warm(urls) {
+      if (!("serviceWorker" in navigator) || !navigator.serviceWorker.controller) return;
       navigator.serviceWorker.controller.postMessage({ type: "warm", urls });
-      data.at = now;
-      s.write(data);
-      return true;
-    },
-
-    resetWarm() {
-      QUIZ.store(null, "warm").clear();
     },
   };
 

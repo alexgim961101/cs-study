@@ -88,7 +88,7 @@
     document.body.classList.add("has-dock");
   }
 
-  // 장 화면: 소주제 목록과 읽음, 문제 풀이 현황을 보여 줍니다.
+  // 장 화면: 소주제 목록과 소주제별 문제 수를 보여 줍니다.
   function showOutline(outline) {
     document.title = `${chapter.no}. ${chapter.title} · ${subject.title}`;
     $("eyebrow").textContent = `${subject.title} · ${chapter.no}장`;
@@ -114,19 +114,19 @@
       const li = document.createElement("li");
       const item = el(t.hasNote ? "a" : "div", t.hasNote ? "topic" : "topic is-empty");
       if (t.hasNote) item.href = STUDY.noteUrl(sid, chapter.id, t.slug);
-      const read = t.hasNote && STUDY.isRead(sid, chapter.id, t.slug);
-      if (read) item.classList.add("is-read");
-      const s = STUDY.topicStats(sid, chapter.id, t.slug);
-      const meta = [t.hasNote ? (read ? "읽음" : "안 읽음") : "준비 중"];
-      if (s.total) meta.push(`문제 ${s.solved}/${s.total}`);
-      item.append(el("span", "no", String(t.order)), el("span", "name", t.name), el("span", "meta", meta.join(" · ")));
+      const n = STUDY.questionCount(sid, chapter.id, t.slug);
+      const meta = [];
+      if (!t.hasNote) meta.push("준비 중");
+      if (n) meta.push(`문제 ${n}`);
+      item.append(el("span", "no", String(t.order)), el("span", "name", t.name));
+      if (meta.length) item.appendChild(el("span", "meta", meta.join(" · ")));
       li.appendChild(item);
       list.appendChild(li);
     });
 
     const actions = $("outline-actions");
     actions.textContent = "";
-    const total = STUDY.topicStats(sid, chapter.id).total;
+    const total = STUDY.questionCount(sid, chapter.id);
     if (total) {
       const a = el("a", "secondary", `장 전체 문제 ${total}개 풀기`);
       a.href = STUDY.quizUrl(sid, chapter.id);
@@ -145,10 +145,8 @@
       $("outline").hidden = false;
       return;
     }
-    const nextUnread = notes.find((t) => !STUDY.isRead(sid, chapter.id, t.slug));
     setDock("dock-prev", "목록", STUDY.subjectUrl(sid));
-    if (nextUnread) setDock("dock-main", `읽기: ${nextUnread.name}`, STUDY.noteUrl(sid, chapter.id, nextUnread.slug));
-    else setDock("dock-main", total ? "장 문제 풀기" : "질문 연습", total ? STUDY.quizUrl(sid, chapter.id) : STUDY.noteUrl(sid, chapter.id, QUESTIONS));
+    setDock("dock-main", `읽기: ${notes[0].name}`, STUDY.noteUrl(sid, chapter.id, notes[0].slug));
     setDock("dock-next", "질문", STUDY.noteUrl(sid, chapter.id, QUESTIONS));
     showDock();
   }
@@ -186,39 +184,21 @@
     if (isQuestions) {
       const last = notes[notes.length - 1];
       setDock("dock-prev", "이전", last ? STUDY.noteUrl(sid, chapter.id, last.slug) : "");
-      const total = STUDY.topicStats(sid, chapter.id).total;
+      const total = STUDY.questionCount(sid, chapter.id);
       setDock("dock-main", total ? `장 문제 ${total}개 풀기` : "문제 준비 중", total ? STUDY.quizUrl(sid, chapter.id) : "");
       setDock("dock-next", "장 목록", STUDY.noteUrl(sid, chapter.id));
       showDock();
       return;
     }
 
-    STUDY.setLast(sid, chapter.id, topic.slug);
-    observeEnd(topic.slug);
-
     const i = notes.indexOf(topic);
     const prev = notes[i - 1];
     const next = notes[i + 1];
-    const s = STUDY.topicStats(sid, chapter.id, topic.slug);
+    const n = STUDY.questionCount(sid, chapter.id, topic.slug);
     setDock("dock-prev", prev ? "이전" : "장 목록", prev ? STUDY.noteUrl(sid, chapter.id, prev.slug) : STUDY.noteUrl(sid, chapter.id));
-    setDock("dock-main", s.total ? `문제 ${s.total}개 풀기` : "문제 준비 중", s.total ? STUDY.quizUrl(sid, chapter.id, topic.slug) : "");
+    setDock("dock-main", n ? `문제 ${n}개 풀기` : "문제 준비 중", n ? STUDY.quizUrl(sid, chapter.id, topic.slug) : "");
     setDock("dock-next", next ? "다음" : "질문", next ? STUDY.noteUrl(sid, chapter.id, next.slug) : STUDY.noteUrl(sid, chapter.id, QUESTIONS));
     showDock();
-  }
-
-  // 노트 끝이 화면에 보이면 읽은 것으로 기록합니다.
-  function observeEnd(topicSlug) {
-    if (!("IntersectionObserver" in window)) {
-      STUDY.markRead(sid, chapter.id, topicSlug);
-      return;
-    }
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) {
-        STUDY.markRead(sid, chapter.id, topicSlug);
-        io.disconnect();
-      }
-    });
-    io.observe($("doc-end"));
   }
 
   function fixDocument(root, path, base) {

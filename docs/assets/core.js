@@ -1,83 +1,29 @@
-// 문제집 공통 모듈입니다. 과목과 장 목록, 문제 등록, 풀이 기록, 안전한 텍스트 렌더링을 맡습니다.
+// 문제집 공통 모듈입니다. 과목과 장 목록, 문제 등록, 안전한 텍스트 렌더링을 맡습니다.
+// 읽은 노트와 풀이 기록은 브라우저에 저장하지 않습니다.
 // ES module을 쓰지 않는 이유: 파일을 직접 열면(file://) 브라우저가 module 로딩을 막습니다.
 (function () {
   "use strict";
 
-  const STORAGE_VERSION = "v1";
   const QUESTION_TYPES = ["ox", "choice", "short"];
   const LEVELS = { 1: "기본", 2: "응용", 3: "심화" };
+  // 예전 버전이 localStorage에 남긴 기록(읽은 노트, 풀이 기록, 오프라인 저장 시각)의 키 접두사입니다.
+  const OLD_RECORD_PREFIX = "cs-study:";
 
   let config = null;
   const banks = {};
-  const stores = {};
 
-  // 과목 전체에 걸친 기록(오프라인 저장 시각 등)에 쓰는 namespace입니다.
-  const SITE_NAMESPACE = "_site";
-
-  // namespace와 name별 저장소입니다. 풀이 기록(progress)과 읽은 노트 기록(reading)이 같은 방식으로 저장됩니다.
-  function makeStore(namespace, name) {
-    let ok = true;
-    let memory = {};
-
-    function key() {
-      // 같은 계정의 GitHub Pages는 모두 origin(<계정>.github.io)이 같아서 localStorage를 공유합니다.
-      // 과목마다 문제 id가 겹칠 수 있으므로(예: basics-001) 과목별 namespace로 키를 나눕니다.
-      return `cs-study:${STORAGE_VERSION}:${namespace}:${name}`;
+  // 예전 버전이 남긴 기록을 지웁니다. 같은 계정의 GitHub Pages는 origin이 같아서 localStorage를 함께 쓰므로,
+  // 이 사이트의 접두사가 붙은 키만 지웁니다.
+  function clearOldRecords() {
+    try {
+      const ls = window.localStorage;
+      for (let i = ls.length - 1; i >= 0; i -= 1) {
+        const k = ls.key(i);
+        if (k && k.startsWith(OLD_RECORD_PREFIX)) ls.removeItem(k);
+      }
+    } catch (e) {
+      // 사생활 보호 모드처럼 저장소 접근이 막힌 브라우저에는 지울 기록도 없습니다.
     }
-
-    return {
-      read() {
-        if (!ok) return memory;
-        let raw;
-        try {
-          raw = window.localStorage.getItem(key());
-        } catch (e) {
-          // 사생활 보호 모드처럼 저장소 접근이 막히면, 이번 방문 동안만 메모리에 기록합니다.
-          ok = false;
-          return memory;
-        }
-        if (!raw) return {};
-        try {
-          const data = JSON.parse(raw);
-          return data && typeof data === "object" && !Array.isArray(data) ? data : {};
-        } catch (e) {
-          // 깨진 기록은 다음 저장 때 덮어씁니다.
-          return {};
-        }
-      },
-      write(data) {
-        memory = data;
-        if (!ok) return;
-        try {
-          window.localStorage.setItem(key(), JSON.stringify(data));
-        } catch (e) {
-          ok = false;
-        }
-      },
-      clear() {
-        memory = {};
-        if (!ok) return;
-        try {
-          window.localStorage.removeItem(key());
-        } catch (e) {
-          ok = false;
-        }
-      },
-      available() {
-        this.read();
-        return ok;
-      },
-    };
-  }
-
-  // subjectId가 없으면 과목 전체에 걸친 저장소를 돌려줍니다.
-  function store(subjectId, name) {
-    const subject = subjectId ? getSubject(subjectId) : null;
-    if (subjectId && !subject) throw new Error(`unknown subject: ${subjectId}`);
-    const namespace = subject ? subject.namespace : SITE_NAMESPACE;
-    const k = `${namespace}:${name}`;
-    if (!stores[k]) stores[k] = makeStore(namespace, name);
-    return stores[k];
   }
 
   function getSubject(id) {
@@ -169,28 +115,6 @@
       return subject ? Promise.all(subject.chapters.map((c) => QUIZ.loadChapter(subjectId, c.id))) : Promise.resolve([]);
     },
 
-    store,
-
-    getProgress(subjectId) {
-      return store(subjectId, "progress").read();
-    },
-
-    record(subjectId, id, correct) {
-      const s = store(subjectId, "progress");
-      const data = s.read();
-      const prev = data[id];
-      data[id] = { correct, tries: (prev && prev.tries ? prev.tries : 0) + 1, at: new Date().toISOString() };
-      s.write(data);
-    },
-
-    resetProgress(subjectId) {
-      store(subjectId, "progress").clear();
-    },
-
-    isStorageAvailable() {
-      return store(null, "site").available();
-    },
-
     check(q, response) {
       if (q.type === "short") {
         const accepted = [].concat(q.answer).map(normalize);
@@ -224,5 +148,6 @@
     },
   };
 
+  clearOldRecords();
   window.QUIZ = QUIZ;
 })();

@@ -1,5 +1,6 @@
 // 과목과 장 목록입니다. 장을 추가하면 과목 README의 목차도 함께 고칩니다.
 // 과목 id는 repo의 과목 폴더 이름, 장 폴더는 <과목 id>/<no>-<장 id>/입니다.
+// 과목의 sims에 등록한 인터랙티브 화면은 첫 화면을 열 때 서비스 워커가 오프라인용으로 미리 받아 둡니다.
 QUIZ.configure({
   repoUrl: "https://github.com/alexgim961101/cs-study",
   subjects: [
@@ -7,9 +8,6 @@ QUIZ.configure({
       id: "os",
       short: "OS",
       title: "운영체제",
-      // 기록 저장 키에 쓰는 이름입니다. 과목별 repo였을 때의 키를 그대로 써서 같은 브라우저의 기존 기록을 이어 갑니다.
-      // 바꾸면 이 과목의 풀이 기록과 읽은 노트 기록을 잃습니다.
-      namespace: "OS",
       chapters: [
         { id: "overview", no: "01", title: "운영체제 개요", part: "기초" },
         { id: "process", no: "02", title: "프로세스", part: "CPU" },
@@ -43,9 +41,6 @@ QUIZ.configure({
       id: "network",
       short: "NET",
       title: "네트워크",
-      // 기록 저장 키에 쓰는 이름입니다. 과목별 repo였을 때의 키를 그대로 써서 같은 브라우저의 기존 기록을 이어 갑니다.
-      // 바꾸면 이 과목의 풀이 기록과 읽은 노트 기록을 잃습니다.
-      namespace: "Network",
       chapters: [
         { id: "basics", no: "01", title: "네트워크 기초", part: "기초" },
         { id: "link", no: "02", title: "링크 계층과 LAN", part: "하위 계층" },
@@ -67,9 +62,6 @@ QUIZ.configure({
       id: "db",
       short: "DB",
       title: "데이터베이스",
-      // 기록 저장 키에 쓰는 이름입니다. 과목별 repo였을 때의 키를 그대로 써서 같은 브라우저의 기존 기록을 이어 갑니다.
-      // 바꾸면 이 과목의 풀이 기록과 읽은 노트 기록을 잃습니다.
-      namespace: "DB",
       chapters: [
         { id: "basics", no: "01", title: "데이터베이스 기초", part: "기초" },
         { id: "sql", no: "02", title: "SQL", part: "기초" },
@@ -92,9 +84,6 @@ QUIZ.configure({
       id: "design-pattern",
       short: "DP",
       title: "디자인 패턴",
-      // 기록 저장 키에 쓰는 이름입니다. 과목별 repo였을 때의 키를 그대로 써서 같은 브라우저의 기존 기록을 이어 갑니다.
-      // 바꾸면 이 과목의 풀이 기록과 읽은 노트 기록을 잃습니다.
-      namespace: "DesignPattern",
       chapters: [
         { id: "oop", no: "01", title: "객체지향 기초", part: "기초" },
         { id: "principles", no: "02", title: "설계 원칙", part: "기초" },
@@ -113,9 +102,6 @@ QUIZ.configure({
       id: "ai",
       short: "AI",
       title: "AI 엔지니어링",
-      // 기록 저장 키에 쓰는 이름입니다. 과목별 repo였을 때의 키를 그대로 써서 같은 브라우저의 기존 기록을 이어 갑니다.
-      // 바꾸면 이 과목의 풀이 기록과 읽은 노트 기록을 잃습니다.
-      namespace: "AI",
       chapters: [
         { id: "llm-basics", no: "01", title: "LLM 기초", part: "기초 개념" },
         { id: "prompt-context", no: "02", title: "프롬프트와 컨텍스트 엔지니어링", part: "기초 개념" },
