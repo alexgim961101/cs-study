@@ -10,7 +10,7 @@
 <body class="sim-page">
   <div class="wrap">
     <header class="sim-head">
-      <nav class="crumb"><a href="../../note.html?s=os&amp;ch=overview&amp;t=os-role">운영체제의 역할</a></nav>
+      <nav class="crumb"><a href="../../note.html?s=os&amp;ch=overview&amp;t=time-sharing">시분할과 타이머 인터럽트</a></nav>
       <h1>CPU 하나를 나눠 쓰기</h1>
     </header>
 
@@ -54,11 +54,11 @@
       "use strict";
       const coop = [
         {
-          text: "CPU 하나는 한 순간에 실행 흐름 하나만 실행합니다. 지금은 B가 요청을 처리하고 있습니다.",
+          text: "CPU 하나는 한 순간에 프로세스 하나만 실행합니다. 지금은 B가 들어온 요청을 처리하고 있습니다. B는 요청을 처리한 뒤 다음 요청이 올 때까지 기다리는 서버 프로그램입니다.",
           on: ["b", "t1"], show: ["t1"], set: { mode: "사용자 모드" }, attr: { mode: "user", order: "bkaaaaaaaaaa" },
         },
         {
-          text: "B가 다음 요청을 기다리려고 `read()` 시스템 콜을 부릅니다. CPU가 커널로 넘어오고, 스케줄러가 기다리는 B 대신 A를 고릅니다. B가 스스로 CPU를 내놓았으므로 자발적 전환입니다.",
+          text: "B가 다음 요청을 기다리려고 `read()` 시스템 콜을 부릅니다. CPU가 커널 코드를 실행하고, 스케줄러가 기다리는 B 대신 A를 고릅니다. B가 스스로 CPU를 내놓았으므로 자발적 전환입니다.",
           on: ["b", "sched", "t2"], show: ["t2"], set: { mode: "커널 모드", bvol: "1", bstate: "다음 요청 대기", sched: "B 대기, A 실행" }, attr: { mode: "kernel" },
         },
         {
@@ -77,7 +77,7 @@
 
       const timer = [
         {
-          text: "커널이 부팅할 때 타이머를 설정합니다. 이제 정해진 간격(보통 수 밀리초)마다 타이머 인터럽트가 CPU를 커널로 데려옵니다.",
+          text: "컴퓨터가 켜질 때 커널이 하드웨어 타이머를 설정합니다. 이제 정해진 간격(보통 1~10밀리초)마다 타이머 인터럽트가 오고, 그때마다 CPU가 커널 코드를 실행합니다.",
           on: ["timer"], set: { timer: "주기적으로 인터럽트", mode: "커널 모드" }, attr: { mode: "kernel", order: "aakbkakakbbb" },
         },
         {
@@ -85,7 +85,7 @@
           on: ["a", "t1", "t2"], show: ["t1", "t2"], set: { mode: "사용자 모드" }, attr: { mode: "user" },
         },
         {
-          text: "타이머 인터럽트가 옵니다. A가 원하지 않아도 CPU가 커널로 넘어가고, 스케줄러가 A를 내리고 B를 고릅니다. 빼앗긴 전환이므로 A의 비자발적 전환이 1 늘어납니다.",
+          text: "타이머 인터럽트가 옵니다. A가 원하지 않아도 CPU가 커널 코드를 실행하고, 스케줄러가 A를 내리고 B를 고릅니다. 빼앗긴 전환이므로 A의 비자발적 전환이 1 늘어납니다.",
           on: ["timer", "sched", "t3"], show: ["t3"], set: { mode: "커널 모드", ainv: "1", sched: "A를 내리고 B 실행" }, attr: { mode: "kernel" },
         },
         {
@@ -101,18 +101,18 @@
           on: ["a", "t6", "t7", "t8"], show: ["t6", "t7", "t8"], set: { mode: "사용자 모드", sched: "B 대기, A 계속" }, attr: { mode: "user" },
         },
         {
-          text: "B에게 요청이 도착해 B가 다시 실행할 수 있게 됩니다. 커널이 A를 내리고 B를 실행합니다. A의 비자발적 전환이 2가 됩니다.",
-          on: ["sched", "t9"], show: ["t9"], set: { mode: "커널 모드", ainv: "2", bstate: "요청 도착", sched: "A를 내리고 B 실행" }, attr: { mode: "kernel" },
+          text: "다음 타이머 인터럽트가 왔을 때 B에게 요청이 도착해 있습니다. 스케줄러가 A를 내리고 B를 고르므로 A의 비자발적 전환이 2가 됩니다.",
+          on: ["timer", "sched", "t9"], show: ["t9"], set: { mode: "커널 모드", ainv: "2", bstate: "요청 도착", sched: "A를 내리고 B 실행" }, attr: { mode: "kernel" },
         },
         {
-          text: "무한 루프가 있어도 B는 요청이 올 때마다 CPU를 받습니다. `/proc/<PID>/status`의 `nonvoluntary_ctxt_switches`가 A가 CPU를 빼앗긴 이 횟수입니다.",
+          text: "무한 루프가 있어도 B는 요청이 올 때마다 CPU를 받습니다. A가 CPU를 빼앗긴 횟수는 `/proc/<PID>/status`의 `nonvoluntary_ctxt_switches`에 나옵니다.",
           on: ["b", "t10", "t11", "t12"], ok: ["b"], show: ["t10", "t11", "t12"], set: { mode: "사용자 모드" }, attr: { mode: "user" },
         },
       ];
 
       SIM.run({
         attr: { mode: "user" },
-        axes: [{ id: "way", label: "CPU를 되찾는 방식", options: [{ id: "coop", label: "협력 방식" }, { id: "timer", label: "타이머 인터럽트" }] }],
+        axes: [{ id: "way", label: "CPU를 되찾는 방식", options: [{ id: "coop", label: "협력 방식" }, { id: "timer", label: "타이머 방식" }] }],
         scenarios: { coop, timer },
         // 칸마다 누가 CPU를 썼는지(a, b, k=커널)를 attr.order 글자로 정하고, 단계마다 색과 글자를 다시 칠합니다.
         onStep(step, index, stage) {

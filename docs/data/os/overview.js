@@ -2,6 +2,8 @@
 QUIZ.register("os", "overview", {
   topics: {
     "os-role": "운영체제의 역할",
+    "standard-output": "표준 출력과 파일 디스크립터",
+    "time-sharing": "시분할과 타이머 인터럽트",
     "kernel-structure": "커널 구조와 커널 모듈",
     "user-kernel-mode": "사용자 모드와 커널 모드",
     "interrupt": "인터럽트와 예외",
@@ -26,8 +28,76 @@ QUIZ.register("os", "overview", {
       explain: "네트워크 장치는 소켓으로 추상화합니다. 페이지 테이블은 가상 주소 공간을 구현하는 자료구조이고, 네트워크 장치의 추상화가 아닙니다.",
     },
     {
-      id: "overview-007",
+      id: "overview-034",
       topic: "os-role",
+      level: 1,
+      type: "choice",
+      q: "hello가 다른 프로세스의 메모리를 읽으려 하자 운영체제가 막았다. 운영체제의 세 가지 일 가운데 어느 것인가?",
+      choices: ["추상화", "자원 관리", "파일 관리", "보호"],
+      answer: 3,
+      explain: "한 프로그램이 다른 프로그램이나 하드웨어를 망가뜨리지 못하게 막는 일이 보호입니다. 추상화는 하드웨어의 세부를 감추고 쉬운 사용법을 보여 주는 일이고, 자원 관리는 CPU와 메모리 같은 하드웨어를 여러 프로그램에 나눠 주는 일입니다. 파일 관리는 세 가지 일에 들지 않습니다.",
+    },
+    {
+      id: "overview-035",
+      topic: "os-role",
+      level: 2,
+      type: "choice",
+      q: "커널(kernel)을 설명한 것으로 옳은 것은?",
+      choices: [
+        "컴퓨터가 켜질 때 메모리에 올라와 꺼질 때까지 머무는 운영체제의 핵심 프로그램",
+        "터미널에서 명령을 받아 다른 프로그램을 실행해 주는 프로그램",
+        "`printf()` 같은 함수를 모아 두고 프로그램이 불러 쓰게 하는 라이브러리",
+        "C 코드를 CPU가 실행할 수 있는 실행 파일로 바꾸는 프로그램",
+      ],
+      answer: 0,
+      explain: "커널은 추상화, 자원 관리, 보호를 맡는 운영체제의 핵심 프로그램이고, 컴퓨터가 켜진 동안 메모리에 머뭅니다. 두 번째는 셸(bash), 세 번째는 C 라이브러리(glibc), 네 번째는 컴파일러(gcc)의 설명입니다. 셸과 C 라이브러리는 사용자 모드에서 실행되는 보통 프로그램이고 커널이 아닙니다.",
+    },
+
+    // 표준 출력과 파일 디스크립터
+    {
+      id: "overview-031",
+      topic: "standard-output",
+      level: 2,
+      type: "choice",
+      q: "`./hello > out.txt`로 실행하면 hello 코드를 고치지 않아도 출력이 out.txt에 저장된다. 그 이유로 옳은 것은?",
+      choices: [
+        "`printf()`가 실행될 때마다 셸 명령줄을 읽어 출력 대상을 고르기 때문",
+        "셸이 hello를 실행하기 전에 fd 1번 칸을 out.txt에 연결해 두기 때문",
+        "커널이 터미널에 나온 글자를 hello가 끝난 뒤 out.txt로 복사하기 때문",
+        "컴파일러가 `>` 기호를 보고 파일에 쓰는 코드로 hello를 다시 빌드하기 때문",
+      ],
+      answer: 1,
+      explain: "hello는 `write(1, ...)`로 1번 칸에 쓸 뿐이고, 1번 칸에 무엇이 연결되었는지 모릅니다. 셸은 hello를 실행할 새 프로세스를 만든 뒤 out.txt를 열고, `dup2()`로 1번 칸이 이 파일을 가리키게 바꾼 다음 hello를 실행합니다. 커널은 `write()`를 받으면 1번 칸에 연결된 파일에 씁니다. 터미널을 거쳐 복사하는 단계가 없으므로 화면에는 아무것도 나오지 않습니다.",
+    },
+    {
+      id: "overview-032",
+      topic: "standard-output",
+      level: 2,
+      type: "choice",
+      q: "hello가 fd 1에 글자를 쓰려면 `write()` 시스템 콜을 불러야 한다. 그 이유로 가장 알맞은 것은?",
+      choices: [
+        "fd 번호는 시스템 콜을 부를 때마다 커널이 새로 정하기 때문",
+        "시스템 콜이 일반 함수 호출보다 빠르게 실행되기 때문",
+        "fd 표와 장치는 커널만 다룰 수 있어 커널에 부탁해야 하기 때문",
+        "`printf()`는 C 표준 함수라서 Linux 터미널에 쓸 수 없기 때문",
+      ],
+      answer: 2,
+      explain: "fd는 커널이 프로세스마다 관리하는 fd 표의 칸 번호입니다. 이 표는 커널 메모리에 있고 터미널 같은 장치도 커널만 다룰 수 있어서, 사용자 모드의 hello는 둘 다 직접 건드리지 못합니다. 그래서 `write()` 시스템 콜로 번호와 데이터를 넘기고, 커널이 그 칸에 연결된 대상을 찾아 씁니다. 시스템 콜은 CPU가 커널 모드로 바뀌었다 돌아오는 비용 때문에 일반 함수 호출보다 느립니다. fd 번호는 대상을 열 때 정해지고 닫을 때까지 바뀌지 않습니다. `printf()`도 안에서 `write()`를 불러 터미널에 씁니다.",
+    },
+    {
+      id: "overview-033",
+      topic: "standard-output",
+      level: 3,
+      type: "ox",
+      q: "셸에서 `./hello >&-`처럼 fd 1을 닫고 실행하면, `printf(\"hello\\n\")` 후 `return 0`으로 끝나는 hello는 아무것도 출력하지 못하지만 종료 코드는 0이다.",
+      answer: true,
+      explain: "1번 칸이 비어 있으므로 커널은 `write(1, ...)`에 -1(EBADF, 잘못된 fd)을 돌려줍니다. 출력 대상이 터미널이 아니면 `printf()`는 글자를 C 라이브러리 버퍼에 담고 6을 돌려주어 성공한 것처럼 보입니다. `write()`는 main이 0을 돌려준 뒤 C 라이브러리가 부르고, 이때의 실패는 종료 코드에 반영되지 않습니다. Ubuntu 24.04에서 `strace`로 보면 `write(1, \"hello\\n\", 6) = -1 EBADF`가 찍히고 종료 코드는 0입니다. 출력 실패를 놓치지 않으려면 `fflush()`나 `fclose()`의 반환값을 확인합니다.",
+    },
+
+    // 시분할과 타이머 인터럽트
+    {
+      id: "overview-007",
+      topic: "time-sharing",
       level: 2,
       type: "short",
       q: "논리 CPU가 2개인 서버에서, 시스템 콜을 부르지 않는 단일 스레드 무한 루프 프로세스 4개를 실행했다. 다른 부하가 없을 때, 몇 초 뒤 `ps -o pcpu`로 본 프로세스 하나의 CPU 사용률은 대략 몇 %인가?",
@@ -36,7 +106,7 @@ QUIZ.register("os", "overview", {
     },
     {
       id: "overview-008",
-      topic: "os-role",
+      topic: "time-sharing",
       level: 2,
       type: "choice",
       q: "사용자 프로그램이 무한 루프에 빠져 시스템 콜을 전혀 호출하지 않는다. 그래도 운영체제가 CPU를 되찾을 수 있는 이유는?",
@@ -51,12 +121,12 @@ QUIZ.register("os", "overview", {
     },
     {
       id: "overview-002",
-      topic: "os-role",
+      topic: "time-sharing",
       level: 2,
       type: "ox",
-      q: "`/proc/<PID>/status`에서 `nonvoluntary_ctxt_switches`가 빠르게 늘어나는 프로세스는, 주로 I/O나 락을 기다리며 스스로 CPU를 내놓고 있다.",
+      q: "`/proc/<PID>/status`에서 `nonvoluntary_ctxt_switches`가 빠르게 늘어나는 프로세스는, 주로 디스크나 네트워크의 응답을 기다리며 스스로 CPU를 내놓고 있다.",
       answer: false,
-      explain: "I/O나 락을 기다리며 스스로 잠들 때 늘어나는 값은 `voluntary_ctxt_switches`입니다. `nonvoluntary_ctxt_switches`는 더 실행할 수 있는데도 커널이 CPU를 빼앗아 다른 작업에 넘긴 횟수입니다. 그래서 CPU를 오래 쓰는 프로세스가 다른 작업과 CPU를 나눠 쓸 때 빠르게 늘어납니다. 무한 루프 두 개를 같은 CPU에 묶으면 3초 동안 수백 번 늘지만, 루프 하나만 빈 CPU에서 돌리면 거의 늘지 않습니다.",
+      explain: "디스크나 네트워크의 응답을 기다리며 스스로 CPU를 내놓을 때 늘어나는 값은 `voluntary_ctxt_switches`입니다. `nonvoluntary_ctxt_switches`는 더 실행할 수 있는데도 커널이 CPU를 빼앗아 다른 작업에 넘긴 횟수입니다. 그래서 CPU를 오래 쓰는 프로세스가 다른 작업과 CPU를 나눠 쓸 때 빠르게 늘어납니다. 무한 루프 두 개를 같은 CPU에 묶으면 3초 동안 수백 번 늘지만, 루프 하나만 빈 CPU에서 돌리면 거의 늘지 않습니다.",
     },
 
     // 커널 구조와 커널 모듈
