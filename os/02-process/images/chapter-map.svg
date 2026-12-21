@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 992" width="360" height="992" role="img" aria-labelledby="title">
+  <title id="title">02장 이야기 지도: ./tick을 실행해 끝나고 정리되기까지 열두 노트가 차례로 답하는 질문</title>
+  <style>
+    text { font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 15px; fill: #1d2126; text-anchor: middle; }
+    .sub { font-size: 14px; fill: #5e646c; }
+    .start { text-anchor: start; }
+    .end { text-anchor: end; }
+    .b { font-weight: 700; }
+    .mode { font-size: 14px; font-weight: 700; fill: #2b6a58; text-anchor: start; }
+    .muted { font-size: 14px; font-weight: 700; fill: #5e646c; text-anchor: start; }
+    .num { font-size: 14px; font-weight: 700; fill: #ffffff; }
+    .box { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .key { fill: none; stroke: #2b6a58; stroke-width: 2.5; }
+    .dot { fill: #2b6a58; }
+    .line { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .rail { fill: none; stroke: #2b6a58; stroke-width: 2; }
+    .sep { fill: none; stroke: #2b6a58; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .gap { fill: none; stroke: #5e646c; stroke-width: 1; stroke-dasharray: 3 4; }
+    .head { fill: #5e646c; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e7e7e3; }
+      .sub, .muted { fill: #9ba1a8; }
+      .mode { fill: #79c2a9; }
+      .num { fill: #10241d; }
+      .box, .line, .gap { stroke: #9ba1a8; }
+      .key, .sep, .rail { stroke: #79c2a9; }
+      .dot { fill: #79c2a9; }
+      .head { fill: #9ba1a8; }
+    }
+  </style>
+
+  <rect class="key" x="20" y="10" width="320" height="44" rx="8"/>
+  <text x="180" y="37">터미널에 ./tick 입력</text>
+  <line class="rail" x1="40" y1="54" x2="40" y2="930"/>
+  <circle class="dot" cx="40" cy="94" r="14"/>
+  <text class="num" x="40" y="99">1</text>
+  <text class="start b" x="66" y="92">프로그램과 프로세스</text>
+  <text class="start sub" x="66" y="114">같은 파일을 두 번 실행하면 어떻게 되나</text>
+  <circle class="dot" cx="40" cy="166" r="14"/>
+  <text class="num" x="40" y="171">2</text>
+  <text class="start b" x="66" y="164">프로세스 상태</text>
+  <text class="start sub" x="66" y="186">기다리는 동안에도 CPU를 쓰나</text>
+  <circle class="dot" cx="40" cy="238" r="14"/>
+  <text class="num" x="40" y="243">3</text>
+  <text class="start b" x="66" y="236">PCB</text>
+  <text class="start sub" x="66" y="258">커널은 프로세스를 어디에 기록하나</text>
+  <circle class="dot" cx="40" cy="310" r="14"/>
+  <text class="num" x="40" y="315">4</text>
+  <text class="start b" x="66" y="308">프로세스 주소 공간</text>
+  <text class="start sub" x="66" y="330">tick의 메모리에는 무엇이 있나</text>
+  <circle class="dot" cx="40" cy="382" r="14"/>
+  <text class="num" x="40" y="387">5</text>
+  <text class="start b" x="66" y="380">fork와 exec</text>
+  <text class="start sub" x="66" y="402">복제한 자식은 어떻게 다른 일을 하나</text>
+  <circle class="dot" cx="40" cy="454" r="14"/>
+  <text class="num" x="40" y="459">6</text>
+  <text class="start b" x="66" y="452">파이프</text>
+  <text class="start sub" x="66" y="474">tick의 출력은 어떻게 head로 가나</text>
+  <circle class="dot" cx="40" cy="526" r="14"/>
+  <text class="num" x="40" y="531">7</text>
+  <text class="start b" x="66" y="524">IPC</text>
+  <text class="start sub" x="66" y="546">관계없는 프로세스는 어떻게 주고받나</text>
+  <circle class="dot" cx="40" cy="598" r="14"/>
+  <text class="num" x="40" y="603">8</text>
+  <text class="start b" x="66" y="596">시그널</text>
+  <text class="start sub" x="66" y="618">Ctrl+C는 어떻게 tick을 끝내나</text>
+  <circle class="dot" cx="40" cy="670" r="14"/>
+  <text class="num" x="40" y="675">9</text>
+  <text class="start b" x="66" y="668">시그널 핸들러</text>
+  <text class="start sub" x="66" y="690">끝나기 전에 정리할 수 있나</text>
+  <circle class="dot" cx="40" cy="742" r="14"/>
+  <text class="num" x="40" y="747">10</text>
+  <text class="start b" x="66" y="740">graceful shutdown</text>
+  <text class="start sub" x="66" y="762">서비스는 어떤 순서로 멈추나</text>
+  <circle class="dot" cx="40" cy="814" r="14"/>
+  <text class="num" x="40" y="819">11</text>
+  <text class="start b" x="66" y="812">프로세스 종료와 wait</text>
+  <text class="start sub" x="66" y="834">bash는 종료 코드를 어떻게 받나</text>
+  <circle class="dot" cx="40" cy="886" r="14"/>
+  <text class="num" x="40" y="891">12</text>
+  <text class="start b" x="66" y="884">좀비 프로세스와 고아 프로세스</text>
+  <text class="start sub" x="66" y="906">부모가 결과를 받지 않으면 어떻게 되나</text>
+  <rect class="key" x="20" y="938" width="320" height="44" rx="8"/>
+  <text x="180" y="965">tick이 끝나고 커널이 정리함</text>
+</svg>

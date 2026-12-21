@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>./tick | head -3 · 운영체제</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/sim.css">
+  <style>
+    .buf { min-height: 1.6em; margin-top: 4px; padding: 4px 8px; border: 1.5px dashed var(--border); border-radius: 6px; font-size: 13px; white-space: pre-wrap; }
+    .term { min-height: 4.6em; }
+  </style>
+</head>
+<body class="sim-page">
+  <div class="wrap">
+    <header class="sim-head">
+      <nav class="crumb"><a href="../../note.html?s=os&amp;ch=process&amp;t=pipe">파이프</a></nav>
+      <h1>./tick | head -3</h1>
+    </header>
+
+    <div class="sim-card" id="sim">
+      <div class="sim-top">
+        <p class="sim-title">인터랙티브 · 파이프로 잇기</p>
+        <span class="badge mono" data-v="cmd">./tick | head -3</span>
+      </div>
+      <div id="stage">
+        <div class="lane user">
+          <span class="lane-label">프로세스</span>
+          <div class="node" data-k="bash" style="margin-bottom: 6px">bash<small data-v="bash">명령 입력</small></div>
+          <div class="cols">
+            <div class="node" data-k="w"><span data-v="wname">첫째 자식</span><small>1번 칸: 쓰는 쪽</small><small data-v="wdo">-</small></div>
+            <div class="node" data-k="r"><span data-v="rname">둘째 자식</span><small>0번 칸: 읽는 쪽</small><small data-v="rdo">-</small></div>
+          </div>
+        </div>
+        <div class="lane kernel">
+          <span class="lane-label">커널</span>
+          <div class="node" data-k="pipe">파이프 버퍼 (64KiB)
+            <div class="buf mono" data-v="buf"></div>
+            <small>쓰는 쪽 fd: <b data-v="wend">없음</b> · 읽는 쪽 fd: <b data-v="rend">없음</b></small>
+          </div>
+        </div>
+        <div class="lane hw">
+          <span class="lane-label">터미널</span>
+          <div class="term" data-k="term" data-v="term"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/sim.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const head = [
+        {
+          text: "bash가 `pipe()` 시스템 콜을 부릅니다. 커널은 파이프를 만들고, 읽는 쪽 fd와 쓰는 쪽 fd를 하나씩 bash에 돌려줍니다.",
+          on: ["bash", "pipe"], set: { bash: "pipe() 부름", wend: "열림", rend: "열림" },
+        },
+        {
+          text: "bash가 `fork()`로 자식 둘을 만듭니다. 첫째는 1번 칸을 쓰는 쪽으로 바꾸고 tick을, 둘째는 0번 칸을 읽는 쪽으로 바꾸고 head를 실행합니다. 쓰지 않는 파이프 fd는 모두 닫습니다.",
+          on: ["bash", "w", "r"], set: { bash: "두 자식이 끝나기를 기다림", wname: "tick", rname: "head -3", wdo: "실행 시작", rdo: "실행 시작" },
+        },
+        {
+          text: "tick이 `write(1, ...)`로 `tick 1`을 씁니다. 바이트는 터미널이 아니라 커널의 파이프 버퍼에 들어갑니다.",
+          on: ["w", "pipe"], set: { wdo: "tick 1 씀", buf: "tick 1" },
+        },
+        {
+          text: "head가 `read(0, ...)`로 버퍼에서 `tick 1`을 꺼내 화면에 출력합니다. 다시 `read()`를 부르지만 파이프가 비어 있으므로 head는 대기 상태가 됩니다.",
+          on: ["r", "pipe", "term"], set: { rdo: "빈 파이프에서 대기", buf: "", term: "tick 1", wdo: "sleep(1)로 대기" },
+        },
+        {
+          text: "1초마다 tick이 `tick 2`, `tick 3`을 쓰면, 그때마다 head가 깨어나 꺼내 갑니다. 세 줄을 출력한 head는 끝나고, 파이프의 읽는 쪽 fd가 모두 닫힙니다.",
+          on: ["r", "term", "pipe"], set: { rdo: "세 줄 출력하고 끝남", term: "tick 1\ntick 2\ntick 3", rend: "모두 닫힘", wdo: "sleep(1)로 대기" },
+        },
+        {
+          text: "1초 뒤 tick이 `tick 4`를 쓰려고 하자, 읽는 쪽이 없으므로 커널이 tick에 SIGPIPE를 보냅니다. 기본 동작은 종료입니다.",
+          on: ["w", "pipe"], bad: ["w"], set: { wdo: "SIGPIPE로 종료" },
+        },
+        {
+          text: "bash는 두 자식이 모두 끝난 뒤 다음 명령을 받습니다. `${PIPESTATUS[@]}`는 tick이 141(128 + SIGPIPE 번호 13), head가 0으로 끝났다고 보여 줍니다.",
+          on: ["bash"], ok: ["bash"], set: { bash: "종료 코드 141 0" },
+        },
+      ];
+
+      const cat = [
+        {
+          text: "이번에는 `./hello | cat`입니다. bash가 파이프를 만들고, 첫째 자식은 hello를, 둘째 자식은 `cat`을 실행합니다. `cat`은 0번 칸에서 읽은 것을 1번 칸으로 출력합니다.",
+          on: ["bash", "w", "r", "pipe"], set: { cmd: "./hello | cat", bash: "두 자식이 끝나기를 기다림", wname: "hello", rname: "cat", wdo: "실행 시작", rdo: "실행 시작", wend: "열림", rend: "열림" },
+        },
+        {
+          text: "hello가 `write(1, \"hello\\n\", 6)`로 6바이트를 씁니다. 바이트는 파이프 버퍼에 들어갑니다.",
+          on: ["w", "pipe"], set: { wdo: "hello 씀", buf: "hello" },
+        },
+        {
+          text: "`cat`이 `read(0, ...)`로 6바이트를 꺼내 화면에 출력합니다.",
+          on: ["r", "pipe", "term"], set: { rdo: "6바이트 읽고 출력", buf: "", term: "hello" },
+        },
+        {
+          text: "hello가 끝나면서 커널이 hello의 fd를 모두 닫습니다. 이제 파이프의 쓰는 쪽 fd가 하나도 남지 않았습니다.",
+          on: ["w", "pipe"], set: { wdo: "끝남", wend: "모두 닫힘" },
+        },
+        {
+          text: "`cat`이 다시 `read()`를 부르면 0이 돌아옵니다. 더 쓸 프로세스가 없으므로 입력이 끝났다는 뜻(EOF)이고, `cat`은 종료 코드 0으로 끝납니다.",
+          on: ["r", "pipe"], ok: ["r"], set: { rdo: "read()가 0 돌려줌, 끝남" },
+        },
+        {
+          text: "쓰는 쪽 fd가 하나라도 열려 있으면 `read()`는 0을 돌려주지 않고 기다립니다. 그래서 bash와 자식들은 쓰지 않는 파이프 fd를 닫아 둡니다.",
+          on: ["bash"], ok: ["bash"], set: { bash: "종료 코드 0 0" },
+        },
+      ];
+
+      SIM.run({
+        axes: [{ id: "case", label: "읽는 쪽", options: [{ id: "head", label: "head -3" }, { id: "cat", label: "cat" }] }],
+        scenarios: { head, cat },
+        footnote: "Ubuntu 24.04(Docker, aarch64)에서 확인한 동작입니다. `${PIPESTATUS[@]}`는 141 0과 0 0으로 나왔고, 빈 파이프를 기다리는 head의 wchan은 `pipe_read`였습니다. hello가 끝나는 때와 `cat`이 읽는 때의 순서는 실행할 때마다 달라질 수 있습니다.",
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>fork는 두 번 돌아옵니다 · 운영체제</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/sim.css">
+  <style>
+    .term { min-height: 3.2em; }
+  </style>
+</head>
+<body class="sim-page">
+  <div class="wrap">
+    <header class="sim-head">
+      <nav class="crumb"><a href="../../note.html?s=os&amp;ch=process&amp;t=fork-exec">fork와 exec</a></nav>
+      <h1>fork는 두 번 돌아옵니다</h1>
+    </header>
+
+    <div class="sim-card" id="sim">
+      <div class="sim-top">
+        <p class="sim-title">인터랙티브 · fork는 두 번 돌아옵니다</p>
+        <span class="badge mode" data-v="mode">사용자 모드</span>
+      </div>
+      <div id="stage">
+        <div class="lane user">
+          <span class="lane-label">프로세스</span>
+          <div class="cols">
+            <div class="node" data-k="parent"><span data-v="pname">fork.out</span><small>PID 6</small><small data-v="pdo">fork() 부름</small></div>
+            <div class="node" data-k="child"><span data-v="cname">자식 없음</span><small data-v="cpid">-</small><small data-v="cdo">-</small></div>
+          </div>
+        </div>
+        <div class="lane kernel">
+          <span class="lane-label">물리 메모리</span>
+          <div class="cols">
+            <div class="node" data-k="page1"><span data-v="p1name">페이지 1: x=1</span><small data-v="p1use">부모가 씀</small><small data-v="p1ro">쓰기 가능</small></div>
+            <div class="node reveal" data-k="page2"><span data-v="p2name">페이지 2: x=1</span><small data-v="p2use">자식만 씀</small><small>쓰기 가능</small></div>
+          </div>
+        </div>
+        <div class="lane hw">
+          <span class="lane-label">터미널</span>
+          <div class="term" data-k="term" data-v="term"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/sim.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const write = [
+        {
+          text: "`fork.out`(PID 6)이 전역 변수 `x = 1`을 두고 `fork()`를 부릅니다. `x`는 물리 메모리의 페이지 1에 있습니다.",
+          on: ["parent", "page1"], attr: { mode: "user" },
+        },
+        {
+          text: "커널이 자식(PID 7)을 만듭니다. 메모리는 복사하지 않고, 자식도 페이지 1을 가리키게 합니다. 대신 페이지 1을 읽기만 할 수 있게 표시합니다.",
+          on: ["child", "page1"], set: { mode: "커널 모드", cname: "fork.out", cpid: "PID 7", cdo: "방금 만들어짐", p1use: "부모와 자식이 함께 씀", p1ro: "읽기 전용 표시" }, attr: { mode: "kernel" },
+        },
+        {
+          text: "`fork()`가 두 번 돌아옵니다. 부모는 자식의 PID 7을, 자식은 0을 받습니다. 둘 다 `fork()`가 돌아온 지점부터 실행합니다.",
+          on: ["parent", "child"], set: { mode: "사용자 모드", pdo: "반환값 7, wait() 부름", cdo: "반환값 0" }, attr: { mode: "user" },
+        },
+        {
+          text: "자식이 `x = 2`를 쓰려고 합니다. 페이지 1은 읽기 전용으로 표시되어 있으므로 페이지 폴트가 일어나고, CPU가 커널 코드를 실행합니다.",
+          on: ["child", "page1"], bad: ["page1"], set: { mode: "커널 모드", cdo: "x = 2 쓰기 시도" }, attr: { mode: "kernel" },
+        },
+        {
+          text: "커널이 페이지 1을 복사한 페이지 2를 만들어 자식에게 줍니다. 복사는 이 페이지 하나만 합니다. 자식은 다시 실행되어 페이지 2에 `x = 2`를 씁니다.",
+          on: ["page2", "child"], show: ["page2"], set: { mode: "사용자 모드", p2name: "페이지 2: x=2", p1use: "부모만 씀", cdo: "x = 2 씀" }, attr: { mode: "user" },
+        },
+        {
+          text: "자식과 부모가 출력합니다. `&x`는 같은 주소이지만, 부모의 주소는 페이지 1을, 자식의 주소는 페이지 2를 가리키므로 값이 다릅니다.",
+          on: ["term", "parent", "child"], ok: ["term"], set: { cdo: "출력하고 끝남", pdo: "출력", term: "child ret=0 x=2\nparent ret=7 x=1" },
+        },
+      ];
+
+      const exec = [
+        {
+          text: "터미널에 `./tick`을 입력하면 bash(PID 6)가 `fork()`를 부릅니다. bash의 메모리는 물리 메모리의 페이지들에 있습니다.",
+          on: ["parent"], set: { pname: "bash", pdo: "fork() 부름", p1name: "bash의 페이지들", p1use: "bash가 씀" }, attr: { mode: "user" },
+        },
+        {
+          text: "커널이 자식(PID 7)을 만듭니다. 자식은 bash의 페이지를 복사하지 않고 함께 가리키며, fd 표는 복사해 받습니다.",
+          on: ["child", "page1"], set: { mode: "커널 모드", cname: "bash", cpid: "PID 7", cdo: "방금 만들어짐", p1use: "부모와 자식이 함께 씀", p1ro: "읽기 전용 표시" }, attr: { mode: "kernel" },
+        },
+        {
+          text: "부모 bash는 7을 받고 자식이 끝나기를 기다립니다. 자식은 0을 받고, 곧바로 `execve(\"./tick\", ...)`를 부릅니다.",
+          on: ["parent", "child"], set: { mode: "사용자 모드", pdo: "반환값 7, wait() 부름", cdo: "반환값 0, execve() 부름" }, attr: { mode: "user" },
+        },
+        {
+          text: "커널이 자식의 주소 공간을 버리고 tick의 코드, 데이터, 스택을 새 페이지에 채웁니다. 자식은 `execve()` 전까지 스택 같은 몇 페이지에만 썼으므로, 복사한 페이지는 몇 개뿐입니다.",
+          on: ["child", "page2"], show: ["page2"], set: { mode: "커널 모드", cname: "tick", cdo: "주소 공간 바뀜", p2name: "tick의 페이지들", p2use: "tick이 씀", p1use: "bash만 씀" }, attr: { mode: "kernel" },
+        },
+        {
+          text: "PID 7과 부모 PID 6, fd 표는 그대로 남습니다. tick이 `main()`부터 실행되어 1번 칸으로 출력합니다.",
+          on: ["child", "term"], ok: ["child"], set: { mode: "사용자 모드", cdo: "PID 7 그대로, tick 실행", term: "tick 1" }, attr: { mode: "user" },
+        },
+      ];
+
+      SIM.run({
+        attr: { mode: "user" },
+        axes: [{ id: "case", label: "fork 뒤", options: [{ id: "write", label: "자식이 씀" }, { id: "exec", label: "exec" }] }],
+        scenarios: { write, exec },
+        footnote: "PID 6과 7은 예시입니다. 반환값과 출력은 Ubuntu 24.04(Docker, aarch64)에서 확인했고, 출력의 주소 부분은 줄였습니다. 실제로는 주소 공간의 모든 페이지가 같은 방식으로 함께 쓰이고, 그림은 페이지를 묶어서 보여 줍니다. 페이지를 쓰는 프로세스가 하나만 남으면, 그 프로세스가 처음 쓸 때 커널은 복사하지 않고 쓰기를 허용합니다.",
+      });
+    })();
+  </script>
+</body>
+</html>

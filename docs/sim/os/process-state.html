@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>프로세스 상태가 바뀌는 때 · 운영체제</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/sim.css">
+  <style>
+    .states { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .states .node { text-align: center; padding: 6px 4px; }
+    .states .node b { display: block; font-size: 15px; }
+    .who { display: block; min-height: 1.4em; font-size: 12px; font-weight: 700; color: var(--accent); }
+  </style>
+</head>
+<body class="sim-page">
+  <div class="wrap">
+    <header class="sim-head">
+      <nav class="crumb"><a href="../../note.html?s=os&amp;ch=process&amp;t=process-state">프로세스 상태</a></nav>
+      <h1>프로세스 상태가 바뀌는 때</h1>
+    </header>
+
+    <div class="sim-card" id="sim">
+      <div class="sim-top">
+        <p class="sim-title">인터랙티브 · 프로세스 상태가 바뀌는 때</p>
+        <span class="badge" data-v="clock">0.000초</span>
+      </div>
+      <div id="stage">
+        <div class="lane user">
+          <span class="lane-label">프로세스</span>
+          <div class="cols">
+            <div class="node" data-k="tick">tick<small data-v="tickdo">tick 1 출력</small></div>
+            <div class="node" data-k="other"><span data-v="othername">busy</span><small data-v="otherdo">무한 루프</small></div>
+          </div>
+        </div>
+        <div class="lane kernel">
+          <span class="lane-label">커널이 기록한 상태</span>
+          <div class="states">
+            <div class="node" data-k="ready"><b>준비</b><small>CPU 차례 기다림</small><span class="who" data-v="ready">busy</span></div>
+            <div class="node" data-k="run"><b>실행</b><small>CPU에서 실행</small><span class="who" data-v="run">tick</span></div>
+            <div class="node" data-k="wait"><b>대기</b><small>다른 일 기다림</small><span class="who" data-v="wait">-</span></div>
+          </div>
+          <div class="node" data-k="sched" style="margin-top: 6px">스케줄러<small data-v="sched">준비 상태에서 다음 프로세스를 고름</small></div>
+        </div>
+        <div class="lane hw">
+          <span class="lane-label">CPU 하나</span>
+          <div class="node" data-k="cpu">지금 실행: <b data-v="cpu">tick</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/sim.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const sleep = [
+        {
+          text: "CPU는 하나이고, tick이 실행 상태입니다. busy는 실행할 수 있지만 CPU가 비기를 기다리므로 준비 상태입니다. tick이 `tick 1`을 출력합니다.",
+          on: ["tick", "run", "cpu"],
+        },
+        {
+          text: "tick이 `sleep(1)`을 부릅니다. 커널은 tick을 대기 상태로 바꿉니다. 1초가 지나기 전에는 CPU를 줘도 tick이 할 일이 없기 때문입니다.",
+          on: ["tick", "wait"], set: { clock: "0.001초", tickdo: "sleep(1) 부름", run: "-", wait: "tick" },
+        },
+        {
+          text: "CPU가 비었으므로 스케줄러가 준비 상태의 busy를 실행 상태로 바꿉니다. 대기 상태인 tick은 고르지 않습니다.",
+          on: ["sched", "ready", "run", "cpu"], set: { sched: "준비 상태의 busy를 고름", ready: "-", run: "busy", cpu: "busy", tickdo: "1초 기다림" },
+        },
+        {
+          text: "1초 동안 busy만 CPU를 씁니다. tick은 이 시간 동안 CPU를 전혀 쓰지 않습니다. `ps`에서 tick의 TIME이 0초로 나오는 이유입니다.",
+          on: ["other", "cpu"], set: { clock: "0.500초", sched: "-" },
+        },
+        {
+          text: "1초가 지나 타이머 인터럽트가 오면, 커널은 tick을 준비 상태로 바꿉니다. CPU에서는 아직 busy가 실행 중이므로 tick은 바로 실행되지 않습니다.",
+          on: ["tick", "ready"], set: { clock: "1.001초", wait: "-", ready: "tick", tickdo: "CPU 차례 기다림" },
+        },
+        {
+          text: "스케줄러가 tick을 고르면 tick은 실행 상태가 되어 `sleep(1)` 다음 줄부터 이어서 실행하고, `tick 2`를 출력합니다. busy는 다시 준비 상태가 됩니다.",
+          on: ["sched", "run", "tick", "cpu"], ok: ["tick"], set: { sched: "준비 상태의 tick을 고름", ready: "busy", run: "tick", cpu: "tick", tickdo: "tick 2 출력" },
+        },
+      ];
+
+      const busy = [
+        {
+          text: "busy가 실행 상태입니다. busy는 `for (;;) {}` 무한 루프라서 시스템 콜을 부르지 않고, 스스로 기다림을 시작하지 않습니다.",
+          on: ["other", "run", "cpu"], set: { run: "busy", ready: "tick", cpu: "busy", tickdo: "CPU 차례 기다림" },
+        },
+        {
+          text: "타이머 인터럽트가 오면 커널이 CPU를 돌려받습니다. busy가 정해진 시간을 다 썼다면, 커널은 busy를 실행 상태에서 준비 상태로 바꿉니다.",
+          on: ["other", "ready", "sched"], set: { clock: "0.004초", run: "-", ready: "busy, tick", cpu: "커널", sched: "busy의 차례가 끝남" },
+        },
+        {
+          text: "스케줄러가 준비 상태의 tick을 고릅니다. busy는 기다리는 일이 없으므로 대기 상태로 가지 않고, 준비 상태에서 다음 차례를 기다립니다.",
+          on: ["sched", "run", "tick", "cpu"], set: { run: "tick", ready: "busy", cpu: "tick", sched: "준비 상태의 tick을 고름", tickdo: "tick 출력" },
+        },
+        {
+          text: "busy는 실행과 준비만 오갑니다. 그래서 `ps`에서 늘 `R`로 보이고, 실행한 시간만큼 TIME이 늘어납니다.",
+          on: ["other", "ready", "run"], set: { sched: "-" },
+        },
+      ];
+
+      const input = [
+        {
+          text: "이번에는 키보드 입력을 기다리는 `cat`을 봅니다. `cat`이 실행 상태에서 `read(0, ...)` 시스템 콜을 부릅니다.",
+          on: ["other", "run", "cpu"], set: { othername: "cat", otherdo: "read(0) 부름", run: "cat", ready: "tick", cpu: "cat", tickdo: "CPU 차례 기다림" },
+        },
+        {
+          text: "아직 입력이 없으므로 커널은 `cat`을 대기 상태로 바꾸고, 스케줄러가 준비 상태의 tick을 고릅니다.",
+          on: ["other", "wait", "sched", "run"], set: { clock: "0.001초", otherdo: "입력 기다림", wait: "cat", run: "tick", ready: "-", cpu: "tick", sched: "준비 상태의 tick을 고름", tickdo: "tick 출력" },
+        },
+        {
+          text: "사용자가 키를 누르고 Enter를 치면, 키보드 인터럽트로 커널이 입력을 받습니다. 커널은 `cat`을 대기 상태에서 준비 상태로 바꿉니다.",
+          on: ["other", "ready"], set: { clock: "3.200초", otherdo: "입력 도착", wait: "-", ready: "cat", sched: "-", tickdo: "sleep(1)로 대기" },
+        },
+        {
+          text: "스케줄러가 `cat`을 고르면 `read()`가 입력을 돌려주고, `cat`은 받은 줄을 출력합니다. 기다리던 일이 끝나도 먼저 준비 상태를 거칩니다.",
+          on: ["sched", "run", "other", "cpu"], ok: ["other"], set: { run: "cat", ready: "-", cpu: "cat", otherdo: "받은 줄 출력", sched: "준비 상태의 cat을 고름" },
+        },
+      ];
+
+      SIM.run({
+        axes: [{ id: "case", label: "상황", options: [{ id: "sleep", label: "잠자기" }, { id: "busy", label: "계산" }, { id: "input", label: "입력" }] }],
+        scenarios: { sleep, busy, input },
+        footnote: "CPU 하나를 가정한 그림이고, 시각은 예시입니다. 생성과 종료 상태는 생략했습니다. `ps`에서 tick은 `S`, busy는 `R`로 나오는 것을 Ubuntu 24.04(Docker, aarch64)에서 확인했습니다.",
+      });
+    })();
+  </script>
+</body>
+</html>

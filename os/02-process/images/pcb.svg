@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 372" width="360" height="372" role="img" aria-labelledby="title">
+  <title id="title">tick의 task_struct: PID, 상태, UID, 레지스터 값과 커널 스택 위치, 와 있는 시그널 표시를 담고, 메모리 정보 mm_struct와 fd 표 files_struct는 따로 두고 가리킨다</title>
+  <style>
+    text { font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 15px; fill: #1d2126; text-anchor: middle; }
+    .sub { font-size: 14px; fill: #5e646c; }
+    .start { text-anchor: start; }
+    .end { text-anchor: end; }
+    .b { font-weight: 700; }
+    .mode { font-size: 14px; font-weight: 700; fill: #2b6a58; text-anchor: start; }
+    .muted { font-size: 14px; font-weight: 700; fill: #5e646c; text-anchor: start; }
+    .num { font-size: 14px; font-weight: 700; fill: #ffffff; }
+    .box { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .key { fill: none; stroke: #2b6a58; stroke-width: 2.5; }
+    .dot { fill: #2b6a58; }
+    .line { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .rail { fill: none; stroke: #2b6a58; stroke-width: 2; }
+    .sep { fill: none; stroke: #2b6a58; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .gap { fill: none; stroke: #5e646c; stroke-width: 1; stroke-dasharray: 3 4; }
+    .head { fill: #5e646c; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e7e7e3; }
+      .sub, .muted { fill: #9ba1a8; }
+      .mode { fill: #79c2a9; }
+      .num { fill: #10241d; }
+      .box, .line, .gap { stroke: #9ba1a8; }
+      .key, .sep, .rail { stroke: #79c2a9; }
+      .dot { fill: #79c2a9; }
+      .head { fill: #9ba1a8; }
+    }
+  </style>
+
+  <rect class="key" x="20" y="10" width="320" height="240" rx="8"/>
+  <text class="b" x="180" y="36">tick의 task_struct</text>
+  <line class="line" x1="20" y1="50" x2="340" y2="50"/>
+  <text class="start" x="36" y="76">PID 7, 부모 PID 1</text>
+  <text class="start" x="36" y="102">상태 S (대기)</text>
+  <text class="start" x="36" y="128">사용자 번호 UID 0</text>
+  <text class="start" x="36" y="154">레지스터 값, 커널 스택 위치</text>
+  <text class="start" x="36" y="180">와 있는 시그널 표시</text>
+  <rect class="box" x="36" y="198" width="128" height="36" rx="6"/>
+  <text x="100" y="221">mm</text>
+  <rect class="box" x="206" y="198" width="128" height="36" rx="6"/>
+  <text x="270" y="221">files</text>
+  <line class="line" x1="100" y1="234" x2="100" y2="280"/>
+  <polygon class="head" points="94,280 106,280 100,288"/>
+  <line class="line" x1="270" y1="234" x2="270" y2="280"/>
+  <polygon class="head" points="264,280 276,280 270,288"/>
+  <rect class="box" x="20" y="288" width="160" height="72" rx="8"/>
+  <text class="b" x="100" y="316">mm_struct</text>
+  <text class="sub" x="100" y="340">메모리 영역 목록</text>
+  <rect class="box" x="200" y="288" width="140" height="72" rx="8"/>
+  <text class="b" x="270" y="316">files_struct</text>
+  <text class="sub" x="270" y="340">fd 표 (0, 1, 2번)</text>
+</svg>

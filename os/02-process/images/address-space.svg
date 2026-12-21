@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 408" width="360" height="408" role="img" aria-labelledby="title">
+  <title id="title">tick의 주소 공간: 낮은 주소부터 코드, 데이터, 힙, 비어 있는 주소, 공유 라이브러리, 비어 있는 주소, 스택이 놓이고, 가장 높은 주소에는 사용자 모드에서 접근할 수 없는 커널 영역이 있다. 힙은 높은 주소 쪽으로, 스택은 낮은 주소 쪽으로 늘어난다</title>
+  <style>
+    text { font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 15px; fill: #1d2126; text-anchor: middle; }
+    .sub { font-size: 14px; fill: #5e646c; }
+    .start { text-anchor: start; }
+    .end { text-anchor: end; }
+    .b { font-weight: 700; }
+    .mode { font-size: 14px; font-weight: 700; fill: #2b6a58; text-anchor: start; }
+    .muted { font-size: 14px; font-weight: 700; fill: #5e646c; text-anchor: start; }
+    .num { font-size: 14px; font-weight: 700; fill: #ffffff; }
+    .box { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .key { fill: none; stroke: #2b6a58; stroke-width: 2.5; }
+    .dot { fill: #2b6a58; }
+    .line { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .rail { fill: none; stroke: #2b6a58; stroke-width: 2; }
+    .sep { fill: none; stroke: #2b6a58; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .gap { fill: none; stroke: #5e646c; stroke-width: 1; stroke-dasharray: 3 4; }
+    .head { fill: #5e646c; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e7e7e3; }
+      .sub, .muted { fill: #9ba1a8; }
+      .mode { fill: #79c2a9; }
+      .num { fill: #10241d; }
+      .box, .line, .gap { stroke: #9ba1a8; }
+      .key, .sep, .rail { stroke: #79c2a9; }
+      .dot { fill: #79c2a9; }
+      .head { fill: #9ba1a8; }
+    }
+  </style>
+
+  <text class="muted" x="20" y="20">높은 주소</text>
+  <rect class="sep" x="20" y="30" width="320" height="40" rx="6"/>
+  <text class="start b" x="36" y="55">커널 영역</text>
+  <text class="end sub" x="324" y="55">사용자 모드에서 접근 불가</text>
+  <rect class="key" x="20" y="82" width="320" height="40" rx="6"/>
+  <text class="start b" x="36" y="107">스택</text>
+  <text class="end sub" x="324" y="107">↓ 함수를 부르면 늘어남</text>
+  <rect class="gap" x="20" y="126" width="320" height="36" rx="6"/>
+  <text class="sub" x="180" y="149">비어 있는 주소</text>
+  <rect class="key" x="20" y="166" width="320" height="40" rx="6"/>
+  <text class="start b" x="36" y="191">공유 라이브러리</text>
+  <rect class="gap" x="20" y="210" width="320" height="36" rx="6"/>
+  <text class="sub" x="180" y="233">비어 있는 주소</text>
+  <rect class="key" x="20" y="250" width="320" height="40" rx="6"/>
+  <text class="start b" x="36" y="275">힙</text>
+  <text class="end sub" x="324" y="275">↑ malloc()으로 늘어남</text>
+  <rect class="key" x="20" y="294" width="320" height="40" rx="6"/>
+  <text class="start b" x="36" y="319">데이터</text>
+  <rect class="key" x="20" y="338" width="320" height="40" rx="6"/>
+  <text class="start b" x="36" y="363">코드</text>
+  <text class="muted" x="20" y="400">낮은 주소</text>
+</svg>

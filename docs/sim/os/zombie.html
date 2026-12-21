@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>자식이 끝난 뒤 · 운영체제</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/sim.css">
+  <style>
+    .term { min-height: 5.6em; }
+  </style>
+</head>
+<body class="sim-page">
+  <div class="wrap">
+    <header class="sim-head">
+      <nav class="crumb"><a href="../../note.html?s=os&amp;ch=process&amp;t=zombie-orphan">좀비 프로세스와 고아 프로세스</a></nav>
+      <h1>자식이 끝난 뒤</h1>
+    </header>
+
+    <div class="sim-card" id="sim">
+      <div class="sim-top">
+        <p class="sim-title">인터랙티브 · 자식이 끝난 뒤</p>
+        <span class="badge" data-v="badge">자식 실행 중</span>
+      </div>
+      <div id="stage">
+        <div class="lane user">
+          <span class="lane-label">프로세스</span>
+          <div class="cols" style="--n: 3">
+            <div class="node" data-k="init">PID 1<small>bash</small><small data-v="init">자식 기다림</small></div>
+            <div class="node" data-k="parent">부모<small>PID 7</small><small data-v="parent">-</small></div>
+            <div class="node" data-k="child">자식<small>PID 9</small><small data-v="child">실행 중</small></div>
+          </div>
+        </div>
+        <div class="lane kernel">
+          <span class="lane-label">커널</span>
+          <div class="node" data-k="task">자식의 task_struct<small>부모 PID: <b data-v="ppid">7</b></small><small data-v="task">주소 공간, fd 표, 종료 코드 자리</small></div>
+        </div>
+        <div class="lane hw">
+          <span class="lane-label">ps -o pid,ppid,stat</span>
+          <div class="term" data-k="term" data-v="term">PID PPID STAT
+  1    0 Ss
+  7    1 S
+  9    7 R</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/sim.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const waits = [
+        {
+          text: "부모(PID 7)가 `fork()`로 자식(PID 9)을 만들고, `wait()`를 불러 자식이 끝나기를 기다립니다. 부모는 대기 상태입니다.",
+          on: ["parent", "child"], set: { parent: "wait()로 대기", term: "PID PPID STAT\n  1    0 Ss\n  7    1 S\n  9    7 R" },
+        },
+        {
+          text: "자식이 `exit(0)`으로 끝납니다. 커널은 자식의 주소 공간을 되찾고 fd를 닫고, PID와 종료 코드가 적힌 `task_struct`만 남깁니다. 자식은 좀비(`Z`)가 됩니다.",
+          on: ["child", "task"], set: { badge: "자식 좀비", child: "끝남, 좀비", task: "남은 것: PID 9, 종료 코드 0", term: "PID PPID STAT\n  1    0 Ss\n  7    1 S\n  9    7 Z" },
+        },
+        {
+          text: "커널은 부모에게 SIGCHLD를 보내고, `wait()`에서 기다리던 부모를 깨웁니다.",
+          on: ["parent", "task"], set: { parent: "깨어남" },
+        },
+        {
+          text: "부모의 `wait()`가 PID 9와 종료 코드 0을 받아 돌아옵니다. 결과를 넘긴 커널은 자식의 `task_struct`를 지우고, PID 9는 다시 쓸 수 있게 됩니다.",
+          on: ["parent", "task"], ok: ["parent"], set: { badge: "정리됨", parent: "종료 코드 0 받음", child: "사라짐", task: "지워짐", term: "PID PPID STAT\n  1    0 Ss\n  7    1 S" },
+        },
+      ];
+
+      const nowait = [
+        {
+          text: "이번 부모는 `wait()`를 부르지 않고 `sleep(30)`으로 기다립니다. `zombie.c`와 같은 상황입니다.",
+          on: ["parent", "child"], set: { parent: "sleep(30)으로 대기", term: "PID PPID STAT\n  1    0 Ss\n  7    1 S\n  9    7 R" },
+        },
+        {
+          text: "자식이 `exit(0)`으로 끝나 좀비가 됩니다. 커널이 부모에게 SIGCHLD를 보내지만, SIGCHLD의 기본 동작은 무시이므로 부모는 계속 잡니다.",
+          on: ["child", "task"], bad: ["child"], set: { badge: "자식 좀비", child: "끝남, 좀비", task: "남은 것: PID 9, 종료 코드 0", term: "PID PPID STAT\n  1    0 Ss\n  7    1 S\n  9    7 Z" },
+        },
+        {
+          text: "좀비에 `kill -9`를 보내도 그대로입니다. 이미 끝난 프로세스라서 시그널로 끝낼 대상이 없고, 부모가 결과를 받아 가야 사라집니다.",
+          on: ["child", "term"], bad: ["child"], set: { child: "kill -9 받아도 좀비" },
+        },
+        {
+          text: "이제 부모를 끝냅니다. 커널은 좀비의 부모를 PID 1로 바꿉니다. 이것을 입양이라고 합니다.",
+          on: ["parent", "task", "init"], set: { parent: "끝남", ppid: "1", term: "PID PPID STAT\n  1    0 Ss\n  9    1 Z" },
+        },
+        {
+          text: "PID 1인 bash가 입양한 자식의 결과를 받아 가고, 커널이 좀비의 `task_struct`를 지웁니다. 부모 프로그램이 계속 실행 중이라면 좀비는 사라지지 않고 쌓입니다.",
+          on: ["init", "task"], ok: ["init"], set: { badge: "정리됨", init: "결과 받아 감", child: "사라짐", parent: "사라짐", task: "지워짐", term: "PID PPID STAT\n  1    0 Ss" },
+        },
+      ];
+
+      const orphan = [
+        {
+          text: "부모(PID 7)가 자식(PID 9)을 만든 뒤, 자식보다 먼저 끝납니다.",
+          on: ["parent", "child"], set: { parent: "먼저 끝남", term: "PID PPID STAT\n  1    0 Ss\n  9    7 S" },
+        },
+        {
+          text: "커널은 부모가 없는 자식(고아)의 부모를 PID 1로 바꿉니다. 자식은 계속 실행되고, `ps`의 PPID가 1로 바뀝니다.",
+          on: ["task", "init", "child"], set: { ppid: "1", parent: "사라짐", term: "PID PPID STAT\n  1    0 Ss\n  9    1 S" },
+        },
+        {
+          text: "자식이 끝나면 좀비가 되고, 커널은 새 부모인 PID 1에 SIGCHLD를 보냅니다.",
+          on: ["child", "init", "task"], set: { badge: "자식 좀비", child: "끝남, 좀비", task: "남은 것: PID 9, 종료 코드 0", term: "PID PPID STAT\n  1    0 Ss\n  9    1 Z" },
+        },
+        {
+          text: "PID 1이 결과를 받아 가면 좀비가 사라집니다. PID 1이 자식의 결과를 받아 가지 않는 프로그램이면, 고아는 끝난 뒤 좀비로 남습니다.",
+          on: ["init", "task"], ok: ["init"], set: { badge: "정리됨", init: "결과 받아 감", child: "사라짐", task: "지워짐", term: "PID PPID STAT\n  1    0 Ss" },
+        },
+      ];
+
+      SIM.run({
+        axes: [{ id: "case", label: "부모가 하는 일", options: [{ id: "waits", label: "wait()" }, { id: "nowait", label: "wait 안 함" }, { id: "orphan", label: "먼저 끝남" }] }],
+        scenarios: { waits, nowait, orphan },
+        footnote: "컨테이너 안에서 bash를 PID 1로 실행한 경우이고, 좀비가 PID 1에 입양되어 사라지는 것을 Ubuntu 24.04(Docker, aarch64)에서 확인했습니다. PID는 예시이고 `ps` 출력은 줄였습니다. `prctl(PR_SET_CHILD_SUBREAPER)`로 입양을 맡겠다고 등록한 조상 프로세스가 있으면, 커널은 PID 1 대신 가장 가까운 그 프로세스를 새 부모로 정합니다.",
+      });
+    })();
+  </script>
+</body>
+</html>

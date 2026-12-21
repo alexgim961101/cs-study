@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>시그널이 도착하면 · 운영체제</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/sim.css">
+  <style>
+    .term { min-height: 4.6em; }
+  </style>
+</head>
+<body class="sim-page">
+  <div class="wrap">
+    <header class="sim-head">
+      <nav class="crumb"><a href="../../note.html?s=os&amp;ch=process&amp;t=signal-handler">시그널 핸들러</a></nav>
+      <h1>시그널이 도착하면</h1>
+    </header>
+
+    <div class="sim-card" id="sim">
+      <div class="sim-top">
+        <p class="sim-title">인터랙티브 · 시그널이 도착하면</p>
+        <span class="badge mode" data-v="mode">사용자 모드</span>
+      </div>
+      <div id="stage">
+        <div class="lane user">
+          <span class="lane-label">프로세스</span>
+          <div class="cols">
+            <div class="node" data-k="proc"><span data-v="pname">tick</span><small data-v="pdo">sleep(1)로 대기</small></div>
+            <div class="node" data-k="handler">핸들러<small class="mono" data-v="hname">등록 안 함</small><small data-v="hdo">-</small></div>
+          </div>
+        </div>
+        <div class="lane kernel">
+          <span class="lane-label">커널</span>
+          <div class="cols">
+            <div class="node" data-k="sender">보내는 쪽<small data-v="sender">-</small></div>
+            <div class="node" data-k="task"><span data-v="tname">tick</span>의 task_struct<small>와 있는 시그널: <b data-v="pending">없음</b></small><small data-v="disp">SIGINT: 기본 동작</small></div>
+          </div>
+        </div>
+        <div class="lane hw">
+          <span class="lane-label">터미널</span>
+          <div class="term" data-k="term" data-v="term">$ ./tick
+tick 1</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/sim.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const sigint = [
+        {
+          text: "tick이 `sleep(1)`로 대기 상태입니다. tick은 핸들러를 등록하지 않았으므로, 모든 시그널에 기본 동작이 정해져 있습니다.",
+          on: ["proc", "task"], attr: { mode: "user" },
+        },
+        {
+          text: "사용자가 Ctrl+C를 누릅니다. 터미널 드라이버가 포그라운드 작업인 tick에 SIGINT를 보내고, 커널은 tick의 `task_struct`에 SIGINT가 와 있다고 표시합니다.",
+          on: ["sender", "task"], set: { mode: "커널 모드", sender: "터미널 드라이버: SIGINT", pending: "SIGINT", term: "$ ./tick\ntick 1\n^C" }, attr: { mode: "kernel" },
+        },
+        {
+          text: "대기 중이던 tick이 깨어납니다. 커널은 tick을 사용자 모드로 돌려보내기 직전에 표시를 확인합니다. SIGINT에는 핸들러가 없으므로 기본 동작인 종료를 합니다.",
+          on: ["task", "proc"], bad: ["proc"], set: { pdo: "SIGINT로 종료" },
+        },
+        {
+          text: "tick의 다음 줄은 실행되지 않습니다. bash는 tick이 SIGINT로 끝난 것을 알고, 종료 코드를 130(128 + SIGINT 번호 2)으로 둡니다.",
+          on: ["term"], set: { term: "$ ./tick\ntick 1\n^C\n$ echo $?\n130" },
+        },
+      ];
+
+      const term = [
+        {
+          text: "`term.out`은 시작할 때 `signal(SIGTERM, on_term)`을 불렀습니다. 커널은 이 프로세스의 `task_struct`에 SIGTERM이 오면 `on_term()`을 실행한다고 기록해 두었습니다.",
+          on: ["handler", "task"], set: { pname: "term.out", tname: "term.out", hname: "on_term()", hdo: "SIGTERM에 등록", disp: "SIGTERM: on_term()", term: "$ ./term.out & A=$!\ntick 1" }, attr: { mode: "user" },
+        },
+        {
+          text: "`kill -TERM $A`로 SIGTERM을 보냅니다. 커널은 `task_struct`에 SIGTERM이 와 있다고 표시합니다.",
+          on: ["sender", "task"], set: { mode: "커널 모드", sender: "kill -TERM: SIGTERM", pending: "SIGTERM", term: "$ ./term.out & A=$!\ntick 1\n$ kill -TERM $A" }, attr: { mode: "kernel" },
+        },
+        {
+          text: "커널은 `term.out`을 사용자 모드로 돌려보내기 직전에 표시를 확인하고, 원래 실행하던 곳 대신 `on_term()`으로 보냅니다.",
+          on: ["task", "handler"], set: { mode: "사용자 모드", pending: "없음", hdo: "stop = 1 표시" }, attr: { mode: "user" },
+        },
+        {
+          text: "`on_term()`이 끝나면 커널이 원래 실행하던 곳으로 돌려보냅니다. `sleep()`은 1초를 다 채우지 않고 돌아옵니다.",
+          on: ["proc", "handler"], set: { hdo: "끝남", pdo: "sleep()이 일찍 돌아옴" },
+        },
+        {
+          text: "반복문이 `stop`이 1인 것을 보고 끝납니다. `term.out`은 `bye`를 출력하고 종료 코드 0으로 끝납니다.",
+          on: ["proc", "term"], ok: ["proc"], set: { pdo: "bye 출력, 종료 코드 0", term: "$ ./term.out & A=$!\ntick 1\n$ kill -TERM $A\nbye" },
+        },
+      ];
+
+      const kill = [
+        {
+          text: "`term.out`은 SIGTERM 핸들러 `on_term()`을 등록해 두었습니다. SIGKILL에는 핸들러를 등록할 수 없으므로, SIGKILL의 처리 방법은 언제나 종료입니다.",
+          on: ["handler", "task"], set: { pname: "term.out", tname: "term.out", hname: "on_term()", hdo: "SIGTERM에 등록", disp: "SIGKILL: 종료(바꿀 수 없음)", term: "$ ./term.out & A=$!\ntick 1" }, attr: { mode: "user" },
+        },
+        {
+          text: "`kill -KILL $A`로 SIGKILL을 보냅니다. 커널은 `task_struct`에 SIGKILL이 와 있다고 표시합니다.",
+          on: ["sender", "task"], set: { mode: "커널 모드", sender: "kill -KILL: SIGKILL", pending: "SIGKILL", term: "$ ./term.out & A=$!\ntick 1\n$ kill -KILL $A" }, attr: { mode: "kernel" },
+        },
+        {
+          text: "커널은 `term.out`을 사용자 모드로 돌려보내지 않고 끝냅니다. `on_term()`은 SIGTERM에만 등록되어 있으므로 실행되지 않습니다.",
+          on: ["task", "proc"], bad: ["proc"], set: { pdo: "SIGKILL로 종료", hdo: "실행되지 않음" },
+        },
+        {
+          text: "`bye`는 출력되지 않습니다. 종료 코드는 137(128 + SIGKILL 번호 9)입니다. 정리할 기회가 없으므로, 서비스를 멈출 때는 SIGTERM을 먼저 보냅니다.",
+          on: ["term"], set: { term: "$ ./term.out & A=$!\ntick 1\n$ kill -KILL $A\n$ wait $A; echo \"exit=$?\"\nexit=137" },
+        },
+      ];
+
+      SIM.run({
+        attr: { mode: "user" },
+        axes: [{ id: "sig", label: "시그널", options: [{ id: "sigint", label: "Ctrl+C" }, { id: "term", label: "SIGTERM" }, { id: "kill", label: "SIGKILL" }] }],
+        scenarios: { sigint, term, kill },
+        footnote: "Ubuntu 24.04(Docker, aarch64)에서 종료 코드 130, 0, 137과 `bye` 출력을 확인했습니다. 터미널 내용은 줄여서 보여 줍니다. 시그널을 보내는 쪽이 같은 사용자의 프로세스인지 확인하는 단계는 생략했습니다.",
+      });
+    })();
+  </script>
+</body>
+</html>

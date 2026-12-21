@@ -13,5 +13,6 @@
 - 실습마다 실행 환경(macOS, Ubuntu)을 표시합니다.
 - 노트의 "Linux에서 확인하기"는 `lab-env/`의 `os-lab` 이미지(Ubuntu 24.04)에서 실행하고, 실제 출력을 붙입니다. `/dev/pts`처럼 터미널 장치가 필요한 명령은 `docker run -t`로 실행합니다.
 - 운영체제 01장 노트는 `./hello`(`printf("hello\n")` 한 줄을 출력하는 C 프로그램)를 장 전체의 예시로 씁니다.
+- 운영체제 02장 노트는 `./tick`(1초마다 `tick 1`, `tick 2`처럼 한 줄씩 출력하고 스스로 끝나지 않는 C 프로그램)을 장 전체의 예시로 씁니다.
 - `/proc`, epoll, namespace, cgroup처럼 Linux 전용 기능은 Ubuntu(Docker 또는 VM)에서 실행합니다.
 - 실습은 `NN-<장 id>/labs/<실습 이름>/`에 두고, README에 실행 환경과 실행 방법을 적습니다. 실행 파일은 `.out` 확장자로 빌드합니다.

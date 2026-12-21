@@ -36,6 +36,11 @@ QUIZ.configure({
         { id: "system-call", title: "write() 따라가기", path: "sim/os/system-call.html", chapter: "overview" },
         { id: "stdio-buffer", title: "printf와 write의 출력 순서", path: "sim/os/stdio-buffer.html", chapter: "overview" },
         { id: "program-execution", title: "./hello가 실행되기까지", path: "sim/os/program-execution.html", chapter: "overview" },
+        { id: "process-state", title: "프로세스 상태가 바뀌는 때", path: "sim/os/process-state.html", chapter: "process" },
+        { id: "fork", title: "fork는 두 번 돌아옵니다", path: "sim/os/fork.html", chapter: "process" },
+        { id: "pipe", title: "./tick | head -3", path: "sim/os/pipe.html", chapter: "process" },
+        { id: "signal", title: "시그널이 도착하면", path: "sim/os/signal.html", chapter: "process" },
+        { id: "zombie", title: "자식이 끝난 뒤", path: "sim/os/zombie.html", chapter: "process" },
       ],
     },
     {
