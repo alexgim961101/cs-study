@@ -114,6 +114,25 @@ QUIZ.configure({
       ],
     },
     {
+      id: "architecture",
+      short: "SA",
+      title: "소프트웨어 아키텍처",
+      chapters: [
+        { id: "overview", no: "01", title: "아키텍처 개요", part: "기초" },
+        { id: "quality", no: "02", title: "요구사항과 품질", part: "기초" },
+        { id: "design", no: "03", title: "설계 원칙과 방법", part: "설계" },
+        { id: "tactics", no: "04", title: "품질 속성별 전술", part: "설계" },
+        { id: "style", no: "05", title: "아키텍처 스타일", part: "설계" },
+        { id: "documentation", no: "06", title: "문서화", part: "기록과 평가" },
+        { id: "evaluation", no: "07", title: "평가와 진화", part: "기록과 평가" },
+        { id: "operation", no: "08", title: "운영을 고려한 설계", part: "실무" },
+        { id: "case", no: "09", title: "설계 사례", part: "실무" },
+        { id: "organization", no: "10", title: "아키텍트와 조직", part: "실무" },
+      ],
+      // 인터랙티브 화면: { id, title, path: "sim/<과목 id>/<이름>.html", chapter: "<장 id>" }
+      sims: [],
+    },
+    {
       id: "ai",
       short: "AI",
       title: "AI 엔지니어링",
