@@ -93,6 +93,42 @@ QUIZ.configure({
       ],
     },
     {
+      id: "redis",
+      short: "RD",
+      title: "Redis",
+      chapters: [
+        { id: "basics", no: "01", title: "Redis 기초", part: "기초" },
+        { id: "data-types", no: "02", title: "자료구조", part: "기초" },
+        { id: "atomicity", no: "03", title: "원자성과 스크립트", part: "동작 원리" },
+        { id: "memory", no: "04", title: "메모리 관리", part: "동작 원리" },
+        { id: "persistence", no: "05", title: "영속성", part: "동작 원리" },
+        { id: "replication", no: "06", title: "복제와 Sentinel", part: "확장과 가용성" },
+        { id: "cluster", no: "07", title: "Cluster", part: "확장과 가용성" },
+        { id: "patterns", no: "08", title: "활용 패턴", part: "활용과 운영" },
+        { id: "operation", no: "09", title: "운영", part: "활용과 운영" },
+      ],
+      // 인터랙티브 화면: { id, title, path: "sim/<과목 id>/<이름>.html", chapter: "<장 id>" }
+      sims: [],
+    },
+    {
+      id: "mongodb",
+      short: "MG",
+      title: "MongoDB",
+      chapters: [
+        { id: "basics", no: "01", title: "MongoDB 기초", part: "기초" },
+        { id: "query", no: "02", title: "조회와 집계", part: "기초" },
+        { id: "modeling", no: "03", title: "데이터 모델링", part: "설계" },
+        { id: "index", no: "04", title: "인덱스", part: "설계" },
+        { id: "storage", no: "05", title: "WiredTiger 저장 엔진", part: "내부 구조" },
+        { id: "replication", no: "06", title: "복제", part: "정합성과 분산" },
+        { id: "consistency", no: "07", title: "정합성과 트랜잭션", part: "정합성과 분산" },
+        { id: "sharding", no: "08", title: "샤딩", part: "정합성과 분산" },
+        { id: "operation", no: "09", title: "운영", part: "운영" },
+      ],
+      // 인터랙티브 화면: { id, title, path: "sim/<과목 id>/<이름>.html", chapter: "<장 id>" }
+      sims: [],
+    },
+    {
       id: "design-pattern",
       short: "DP",
       title: "디자인 패턴",

@@ -1,0 +1,19 @@
+# 실습 전용 Redis입니다. 비밀번호 없이 실행하므로 외부에 노출하지 않습니다.
+name: redis-lab
+
+services:
+  redis:
+    image: redis:8.12
+    # db/lab-env의 Redis가 6379를 쓰므로 호스트 포트를 다르게 둡니다.
+    ports:
+      - "127.0.0.1:6380:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  redis-data:

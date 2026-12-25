@@ -10,8 +10,8 @@
 |---|---|---|---|---|
 | 1 | NoSQL의 종류 | `nosql-types.md` | O | 예정 |
 | 2 | RDB와 NoSQL 선택 기준 | `rdb-vs-nosql.md` | O | 예정 |
-| 3 | Redis 자료구조와 활용 | `redis-basics.md` | O | 예정 |
-| 4 | 캐시 전략과 무효화 | `cache-strategy.md` | O | 예정 |
-| 5 | Redis 영속성과 복제 | `redis-persistence.md` |  | 예정 |
+| 3 | 캐시 전략과 무효화 | `cache-strategy.md` | O | 예정 |
 
 우선 표시는 자주 다루는 핵심 주제입니다. 상태는 `예정`, `정리 완료`, `복습 필요` 중 하나입니다.
+
+제품마다 다른 동작과 사용법은 [Redis](../../redis/)와 [MongoDB](../../mongodb/) 과목에서 다룹니다.

@@ -1,0 +1,52 @@
+# 실습 전용 MongoDB입니다. 인증 없이 실행하므로 외부에 노출하지 않습니다.
+# 트랜잭션은 서버가 여러 대인 레플리카 셋을 요구하므로 세 대로 구성합니다.
+name: mongodb-lab
+
+x-mongod: &mongod
+  image: mongo:9.0
+  # 한 컴퓨터에서 세 대를 실행하므로 서버마다 캐시 크기를 제한합니다.
+  command: ["mongod", "--replSet", "rs0", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+
+services:
+  mongo1:
+    <<: *mongod
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo1-data:/data/db
+    depends_on:
+      - mongo2
+      - mongo3
+    # 첫 실행 때는 레플리카 셋 설정이 없어서 쓰기를 받지 않습니다.
+    # 설정이 없으면 만들고, 쓰기를 받는 primary가 뽑힌 뒤에만 healthy가 됩니다.
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - >-
+          try { rs.status() } catch (e) {
+          rs.initiate({ _id: "rs0", members: [
+          { _id: 0, host: "mongo1:27017" },
+          { _id: 1, host: "mongo2:27017" },
+          { _id: 2, host: "mongo3:27017" }] }) }
+          if (!rs.status().members.some((m) => m.stateStr === "PRIMARY")) quit(1)
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  mongo2:
+    <<: *mongod
+    volumes:
+      - mongo2-data:/data/db
+
+  mongo3:
+    <<: *mongod
+    volumes:
+      - mongo3-data:/data/db
+
+volumes:
+  mongo1-data:
+  mongo2-data:
+  mongo3-data:
