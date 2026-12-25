@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 344" width="360" height="344" role="img" aria-labelledby="title">
+  <title id="title">01장 이야기 지도: 쿠폰 발급 서비스를 만들기 전에 무엇을 누가 정하는지 세 노트가 차례로 답하는 질문</title>
+  <style>
+    text { font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 15px; fill: #1d2126; text-anchor: middle; }
+    .sub { font-size: 14px; fill: #5e646c; }
+    .start { text-anchor: start; }
+    .b { font-weight: 700; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+    .mode { font-size: 14px; font-weight: 700; fill: #2b6a58; text-anchor: start; }
+    .num { font-size: 14px; font-weight: 700; fill: #ffffff; }
+    .box { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .key { fill: none; stroke: #2b6a58; stroke-width: 2.5; }
+    .dash { fill: none; stroke: #2b6a58; stroke-width: 2; stroke-dasharray: 6 4; }
+    .dot { fill: #2b6a58; }
+    .line { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .rail { fill: none; stroke: #2b6a58; stroke-width: 2; }
+    .sep { fill: none; stroke: #2b6a58; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .head { fill: #5e646c; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e7e7e3; }
+      .sub { fill: #9ba1a8; }
+      .mode { fill: #79c2a9; }
+      .num { fill: #10241d; }
+      .box, .line { stroke: #9ba1a8; }
+      .key, .sep, .rail, .dash { stroke: #79c2a9; }
+      .dot { fill: #79c2a9; }
+      .head { fill: #9ba1a8; }
+    }
+  </style>
+
+  <rect class="key" x="20" y="10" width="320" height="44" rx="8"/>
+  <text x="180" y="37">선착순 쿠폰 발급 서비스를 만들기로 함</text>
+  <line class="rail" x1="40" y1="54" x2="40" y2="282"/>
+  <circle class="dot" cx="40" cy="94" r="14"/>
+  <text class="num" x="40" y="99">1</text>
+  <text class="start b" x="66" y="92">소프트웨어 아키텍처의 정의</text>
+  <text class="start sub" x="66" y="114">무엇을 먼저 정해야 하나</text>
+  <circle class="dot" cx="40" cy="166" r="14"/>
+  <text class="num" x="40" y="171">2</text>
+  <text class="start b" x="66" y="164">아키텍처와 설계의 차이</text>
+  <text class="start sub" x="66" y="186">어디까지가 아키텍처 결정인가</text>
+  <circle class="dot" cx="40" cy="238" r="14"/>
+  <text class="num" x="40" y="243">3</text>
+  <text class="start b" x="66" y="236">아키텍트의 역할과 책임</text>
+  <text class="start sub" x="66" y="258">그 결정을 누가 어떻게 내리나</text>
+  <rect class="key" x="20" y="290" width="320" height="44" rx="8"/>
+  <text x="180" y="317">코드를 쓰기 전에 정할 것을 알게 됨</text>
+</svg>

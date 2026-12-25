@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 414" width="360" height="414" role="img" aria-labelledby="title">
+  <title id="title">쿠폰 발급 서비스의 두 구조: A는 앱의 요청을 API 서버가 받아 DB에 바로 저장한다. B는 API 서버가 요청을 큐에 넣고, 발급 처리기가 큐에서 꺼내 DB에 저장한다</title>
+  <style>
+    text { font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 15px; fill: #1d2126; text-anchor: middle; }
+    .sub { font-size: 14px; fill: #5e646c; }
+    .start { text-anchor: start; }
+    .b { font-weight: 700; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+    .mode { font-size: 14px; font-weight: 700; fill: #2b6a58; text-anchor: start; }
+    .num { font-size: 14px; font-weight: 700; fill: #ffffff; }
+    .box { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .key { fill: none; stroke: #2b6a58; stroke-width: 2.5; }
+    .dash { fill: none; stroke: #2b6a58; stroke-width: 2; stroke-dasharray: 6 4; }
+    .dot { fill: #2b6a58; }
+    .line { fill: none; stroke: #5e646c; stroke-width: 1.5; }
+    .rail { fill: none; stroke: #2b6a58; stroke-width: 2; }
+    .sep { fill: none; stroke: #2b6a58; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .head { fill: #5e646c; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e7e7e3; }
+      .sub { fill: #9ba1a8; }
+      .mode { fill: #79c2a9; }
+      .num { fill: #10241d; }
+      .box, .line { stroke: #9ba1a8; }
+      .key, .sep, .rail, .dash { stroke: #79c2a9; }
+      .dot { fill: #79c2a9; }
+      .head { fill: #9ba1a8; }
+    }
+  </style>
+
+  <text class="b" x="95" y="22">구조 A</text>
+  <text class="sub" x="95" y="42">결과를 바로 답함</text>
+  <rect class="dash" x="15" y="124" width="160" height="254" rx="8"/>
+  <rect class="box" x="35" y="58" width="120" height="36" rx="8"/>
+  <text x="95" y="81">앱</text>
+  <line class="line" x1="95" y1="94" x2="95" y2="136"/>
+  <polygon class="head" points="89,136 101,136 95,144"/>
+  <rect class="box" x="35" y="144" width="120" height="36" rx="8"/>
+  <text x="95" y="167">API 서버</text>
+  <text class="b" x="265" y="22">구조 B</text>
+  <text class="sub" x="265" y="42">접수만 먼저 답함</text>
+  <rect class="dash" x="185" y="124" width="160" height="254" rx="8"/>
+  <rect class="box" x="205" y="58" width="120" height="36" rx="8"/>
+  <text x="265" y="81">앱</text>
+  <line class="line" x1="265" y1="94" x2="265" y2="136"/>
+  <polygon class="head" points="259,136 271,136 265,144"/>
+  <rect class="box" x="205" y="144" width="120" height="36" rx="8"/>
+  <text x="265" y="167">API 서버</text>
+  <line class="line" x1="95" y1="180" x2="95" y2="316"/>
+  <polygon class="head" points="89,316 101,316 95,324"/>
+  <rect class="box" x="35" y="324" width="120" height="36" rx="8"/>
+  <text x="95" y="347">DB</text>
+  <line class="line" x1="265" y1="180" x2="265" y2="196"/>
+  <polygon class="head" points="259,196 271,196 265,204"/>
+  <rect class="key" x="205" y="204" width="120" height="36" rx="8"/>
+  <text x="265" y="227">큐</text>
+  <line class="line" x1="265" y1="240" x2="265" y2="256"/>
+  <polygon class="head" points="259,256 271,256 265,264"/>
+  <rect class="key" x="205" y="264" width="120" height="36" rx="8"/>
+  <text x="265" y="287">발급 처리기</text>
+  <line class="line" x1="265" y1="300" x2="265" y2="316"/>
+  <polygon class="head" points="259,316 271,316 265,324"/>
+  <rect class="box" x="205" y="324" width="120" height="36" rx="8"/>
+  <text x="265" y="347">DB</text>
+  <text class="sub" x="180" y="402">점선 안이 쿠폰 발급 서비스</text>
+</svg>

@@ -15,7 +15,7 @@
 
 | 단위 | 반영할 곳 | 상태 |
 |---|---|---|
-| 소프트웨어 아키텍처 정의 | `01-overview/architecture-definition.md` | 대기 |
+| 소프트웨어 아키텍처 정의 | `01-overview/architecture-definition.md` | 반영 |
 | 아키텍처와 설계의 차이점 | `01-overview/architecture-vs-design.md` | 대기 |
 | 건축과 소프트웨어 | `01-overview/architect-role.md` | 대기 |
 | 아키텍트의 역할과 책임 | `01-overview/architect-role.md` | 대기 |
